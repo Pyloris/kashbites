@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useGetProductsQuery, useGetCategoriesQuery } from '../../services/products.api.js';
 import {
-  HeroSection,
+  HeroSectionV2,
   TrustSection,
   CategoryBar,
   SignatureBoxBanner,
@@ -60,11 +60,7 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
   return (
     <div className="bg-brand-canvas">
       {/* 1. Hero Section */}
-      <HeroSection
-        onExplore={handleHeroExplore}
-        onSelectProduct={handleSelectProduct}
-        products={allProducts.length ? allProducts : products}
-      />
+      <HeroSectionV2 onExplore={handleHeroExplore} />
 
       {/* 2. Trust Pillars Bar */}
       {/* <TrustSection /> */}

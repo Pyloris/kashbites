@@ -1,0 +1,22 @@
+{
+  "name": "kashbites",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KashBites Kashmir Dry Fruits e-commerce platform",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:containers": "docker compose -f docker-compose.dev.yml up -d",
+    "dev:containers:logs": "docker compose -f docker-compose.dev.yml logs -f",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:workers": "npm --prefix backend run workers",
+    "dev:crons": "npm --prefix backend run crons",
+    "start:dev": "npm run dev:containers && bash -c \"trap 'kill 0' INT TERM EXIT; npm run dev:backend & npm run dev:frontend & wait\"",
+    "start:dev:all": "npm run dev:containers && bash -c \"trap 'kill 0' INT TERM EXIT; npm run dev:backend & npm run dev:frontend & npm run dev:workers & npm run dev:crons & wait\"",
+    "stop:dev": "docker compose -f docker-compose.dev.yml down",
+    "start:prod": "docker compose up -d",
+    "stop:prod": "docker compose down",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test"
+  }
+}
