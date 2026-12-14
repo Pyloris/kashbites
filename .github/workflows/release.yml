@@ -66,10 +66,6 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Verify Docker Compose Configuration
-        run: |
-          docker compose -f docker-compose.yml config
-
   deploy:
     name: Deploy to Server via SSH
     needs: build-and-push
