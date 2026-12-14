@@ -84,14 +84,17 @@ export const executeSeed = async () => {
     await Review.insertMany(cleanReviews);
 
     // 4. Admins
-    await Admin.deleteMany({});
     const cleanAdmins = adminsStore.map(({ _id, ...rest }) => rest);
-    await Admin.insertMany(cleanAdmins);
+    if (cleanAdmins.length > 0) {
+        await Admin.deleteMany({});
+        await Admin.insertMany(cleanAdmins);
+    }
 
-    // 5. Users
-    await User.deleteMany({});
+    // 5. Users (do not seed or wipe customer accounts)
     const cleanUsers = usersStore.map(({ _id, ...rest }) => rest);
-    await User.insertMany(cleanUsers);
+    if (cleanUsers.length > 0) {
+        await User.insertMany(cleanUsers);
+    }
 
     // 6. Coupons
     await Coupon.deleteMany({});

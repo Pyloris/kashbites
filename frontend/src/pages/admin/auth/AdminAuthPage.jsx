@@ -9,8 +9,8 @@ export const AdminAuthPage = () => {
   const location = useLocation();
   const { login, isAuthenticated, isLoading } = useAdminAuth();
 
-  const [username, setUsername] = useState('shoaibwani');
-  const [password, setPassword] = useState('kashbites@admin2026');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 

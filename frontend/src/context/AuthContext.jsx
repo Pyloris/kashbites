@@ -143,10 +143,6 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const quickLoginAsOwais = async () => {
-        await login('mohammadowais616@gmail.com', 'password123');
-    };
-
     return (
         <AuthContext.Provider
             value={{
@@ -163,7 +159,6 @@ export const AuthProvider = ({ children }) => {
                 addAddress,
                 deleteAddress,
                 setDefaultAddress,
-                quickLoginAsOwais,
             }}
         >
             {children}

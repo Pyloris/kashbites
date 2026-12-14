@@ -24,6 +24,8 @@ export const appConfig = {
     // Security & Auth Keys
     JWT_SECRET: Config.get("JWT_SECRET", "kashbites_kashmir_authentic_secret_key_2026"),
     SERVICE_KEY: Config.get("SERVICE_KEY", "kashbites_internal_service_key_2026"),
+    ADMIN_DEFAULT_USER: Config.get("ADMIN_DEFAULT_USER", ""),
+    ADMIN_DEFAULT_PASSWORD: Config.get("ADMIN_DEFAULT_PASSWORD", ""),
 
     // Downstream / CORS Whitelist
     CORS_ORIGIN: Config.get("CORS_ORIGIN", "http://localhost:3000,http://localhost:3001,http://localhost:9099"),

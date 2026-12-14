@@ -4,10 +4,10 @@ import { Modal, Input, Button, Alert, Logo } from '../ui/index.js';
 import { Lock, Mail, User as UserIcon, Phone, Sparkles, ArrowRight } from 'lucide-react';
 
 export const AuthModal = () => {
-  const { isAuthModalOpen, setIsAuthModalOpen, login, register, quickLoginAsOwais } = useAuth();
+  const { isAuthModalOpen, setIsAuthModalOpen, login, register } = useAuth();
   const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('mohammadowais616@gmail.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');

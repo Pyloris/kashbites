@@ -157,7 +157,7 @@ export const AdminUsersPage = () => {
                       <button
                         onClick={() => {
                           setSelectedUser(u);
-                          setNewPassword('kashbites@2026');
+                          setNewPassword('');
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-brand-sand text-brand-text-subtle hover:text-brand-emerald hover:bg-brand-emerald-tint transition-colors cursor-pointer text-[11px] font-semibold"
                         title="Reset customer password"

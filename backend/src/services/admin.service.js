@@ -200,7 +200,7 @@ export class AdminService {
         const cleanUsername = String(username).trim().toLowerCase();
         const admin = adminsStore.find((a) => a.username.toLowerCase() === cleanUsername && a.password === password);
         if (!admin) {
-            throw ApiError.unauthorized('Invalid admin credentials. Default user: shoaibwani');
+            throw ApiError.unauthorized('Invalid admin credentials');
         }
 
         admin.lastLogin = new Date().toISOString();

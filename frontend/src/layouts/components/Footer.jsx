@@ -37,7 +37,7 @@ export const Footer = ({ onNavigate, onOpenTracking }) => {
             <div className="flex items-start gap-2.5 text-xs text-brand-text-subtle pt-2">
               <MapPin className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
               <span>
-                Packaging Atelier: Industrial Growth Centre, Sanat Nagar, Srinagar, Jammu & Kashmir – 190005
+                Packaging Atelier: {appConfig.brand.packagingAtelier}
               </span>
             </div>
           </div>

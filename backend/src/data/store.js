@@ -1,15 +1,20 @@
 import { initialProducts, initialReviews } from './seedData.js';
-// 1. Seeded Admin Account (shoaibwani)
-export const adminsStore = [
-    {
-        username: 'shoaibwani',
-        password: 'kashbites@admin2026',
-        name: 'Shoaib Wani',
-        email: 'shoaibwani@kashbites.com',
-        role: 'superadmin',
-        lastLogin: new Date().toISOString(),
-    },
-];
+import { appConfig } from '../config/app-config.js';
+
+// 1. Admin Account Store (configured via ADMIN_DEFAULT_USER / ADMIN_DEFAULT_PASSWORD env vars)
+export const adminsStore =
+    appConfig.ADMIN_DEFAULT_USER && appConfig.ADMIN_DEFAULT_PASSWORD
+        ? [
+              {
+                  username: appConfig.ADMIN_DEFAULT_USER,
+                  password: appConfig.ADMIN_DEFAULT_PASSWORD,
+                  name: 'Administrator',
+                  email: `${appConfig.ADMIN_DEFAULT_USER}@kashbites.com`,
+                  role: 'superadmin',
+                  lastLogin: new Date().toISOString(),
+              },
+          ]
+        : [];
 // 2. Dynamic Categories Store
 export const categoriesStore = [
     { id: 'walnuts', name: 'Kashmiri Walnuts', description: 'Soft-shelled Kagzi walnuts from Shopian & Pulwama' },
@@ -114,107 +119,8 @@ export const offersStore = [
         isActive: true,
     },
 ];
-// 6. Customer Users Store
-export const usersStore = [
-    {
-        name: 'Mohammad Owais',
-        email: 'mohammadowais616@gmail.com',
-        phone: '+91 98765 43210',
-        password: 'password123',
-        role: 'member',
-        avatar: '',
-        memberTier: 'Chinar Gold Member',
-        chinarPoints: 450,
-        addresses: [
-            {
-                id: 'addr-01',
-                label: 'Home (Srinagar)',
-                fullName: 'Mohammad Owais',
-                phone: '+91 98765 43210',
-                addressLine1: 'House No. 14, Boulevard Road',
-                addressLine2: 'Opposite Ghat No. 7, Dal Lake',
-                city: 'Srinagar',
-                state: 'Jammu & Kashmir',
-                pincode: '190001',
-                isDefault: true,
-            },
-            {
-                id: 'addr-02',
-                label: 'Office / Delhi Hub',
-                fullName: 'Mohammad Owais',
-                phone: '+91 98765 43210',
-                addressLine1: 'B-42, Defence Colony',
-                addressLine2: 'Main Ring Road',
-                city: 'New Delhi',
-                state: 'Delhi',
-                pincode: '110024',
-                isDefault: false,
-            },
-        ],
-        notifications: {
-            smsAlerts: true,
-            whatsappAlerts: true,
-            harvestNewsletter: true,
-        },
-        createdAt: '2026-10-14T09:30:00.000Z',
-    },
-    {
-        name: 'Dr. Ananya Sharma',
-        email: 'ananya.sharma@example.com',
-        phone: '+91 98111 22334',
-        password: 'ananya@2026',
-        avatar: '',
-        memberTier: 'Chinar Club Member',
-        chinarPoints: 280,
-        addresses: [
-            {
-                id: 'addr-03',
-                label: 'Home (New Delhi)',
-                fullName: 'Dr. Ananya Sharma',
-                phone: '+91 98111 22334',
-                addressLine1: 'C-19, Vasant Vihar',
-                city: 'New Delhi',
-                state: 'Delhi',
-                pincode: '110057',
-                isDefault: true,
-            },
-        ],
-        notifications: {
-            smsAlerts: true,
-            whatsappAlerts: true,
-            harvestNewsletter: false,
-        },
-        createdAt: '2026-10-22T14:15:00.000Z',
-    },
-    {
-        name: 'Zubair Ahmad Mir',
-        email: 'zubair.mir@example.com',
-        phone: '+91 94190 55667',
-        password: 'zubair@2026',
-        avatar: '',
-        memberTier: 'Chinar Gold Member',
-        chinarPoints: 620,
-        addresses: [
-            {
-                id: 'addr-04',
-                label: 'Residence',
-                fullName: 'Zubair Ahmad Mir',
-                phone: '+91 94190 55667',
-                addressLine1: 'Rajbagh Extension, Near Zero Bridge',
-                city: 'Srinagar',
-                state: 'Jammu & Kashmir',
-                pincode: '190008',
-                isDefault: true,
-            },
-        ],
-        notifications: {
-            smsAlerts: true,
-            whatsappAlerts: true,
-            harvestNewsletter: true,
-        },
-        createdAt: '2026-11-01T11:05:00.000Z',
-    },
-];
+// 6. Customer Users Store (no pre-seeded customer accounts)
+export const usersStore = [];
 // 7. Orders Store
 export const ordersStore = [
     {
