@@ -3,9 +3,9 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar.jsx';
 import { Footer } from './components/Footer.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { trackPageView } from '../helpers/analytics.js';
 import {
   CartDrawer,
-  CheckoutModal,
   OrderTrackingModal,
   AuthModal,
 } from '../components/custom/index.js';
@@ -21,7 +21,15 @@ export const RootLayout = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [location.pathname]);
+    trackPageView(`${location.pathname}${location.search}`);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (isCheckoutOpen) {
+      setIsCheckoutOpen(false);
+      navigate('/prelaunch/checkout');
+    }
+  }, [isCheckoutOpen, setIsCheckoutOpen, navigate]);
 
   const currentView = location.pathname.startsWith('/prelaunch/profile')
     ? 'profile'
@@ -85,7 +93,7 @@ export const RootLayout = () => {
             searchQuery,
             setSearchQuery,
             openTracking: handleOpenTracking,
-            openCheckout: () => setIsCheckoutOpen(true),
+            openCheckout: () => navigate('/prelaunch/checkout'),
             handleNavigate,
           }}
         />
@@ -96,13 +104,7 @@ export const RootLayout = () => {
         onOpenTracking={() => handleOpenTracking()}
       />
 
-      <CartDrawer onProceedToCheckout={() => setIsCheckoutOpen(true)} />
-
-      <CheckoutModal
-        isOpen={isCheckoutOpen}
-        onClose={() => setIsCheckoutOpen(false)}
-        onOrderSuccess={handleOrderSuccess}
-      />
+      <CartDrawer onProceedToCheckout={() => navigate('/prelaunch/checkout')} />
 
       <OrderTrackingModal
         isOpen={isTrackingOpen}

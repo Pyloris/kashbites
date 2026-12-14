@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Card, Badge, Button, Input } from '../../../components/ui/index.js';
-import { Plus, CheckCircle2, Phone, Trash2 } from 'lucide-react';
+import { Card, Badge, Button, Input, Alert } from '../../../components/ui/index.js';
+import { Plus, CheckCircle2, Phone, Trash2, MapPin } from 'lucide-react';
 
 export const AddressBookCard = ({
   user,
@@ -9,6 +9,8 @@ export const AddressBookCard = ({
   onSetDefaultAddress,
 }) => {
   const [showAddForm, setShowAddForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [newAddress, setNewAddress] = useState({
     label: 'Home',
     fullName: user?.name || '',
@@ -21,29 +23,68 @@ export const AddressBookCard = ({
     isDefault: false,
   });
 
+  const resetForm = () => {
+    setErrorMessage('');
+    setNewAddress({
+      label: 'Home',
+      fullName: user?.name || '',
+      phone: user?.phone || '',
+      addressLine1: '',
+      addressLine2: '',
+      city: 'Srinagar',
+      state: 'Jammu & Kashmir',
+      pincode: '190001',
+      isDefault: false,
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!newAddress.addressLine1 || !newAddress.city || !newAddress.pincode) return;
-    const success = await onAddAddress(newAddress);
-    if (success) {
-      setShowAddForm(false);
-      setNewAddress({
-        label: 'Home',
-        fullName: user.name,
-        phone: user.phone,
-        addressLine1: '',
-        addressLine2: '',
-        city: 'Srinagar',
-        state: 'Jammu & Kashmir',
-        pincode: '190001',
-        isDefault: false,
+    setErrorMessage('');
+
+    if (!newAddress.fullName.trim()) {
+      setErrorMessage('Please enter a recipient full name.');
+      return;
+    }
+    const cleanPhone = newAddress.phone.replace(/[^0-9]/g, '');
+    if (cleanPhone.length < 10) {
+      setErrorMessage('Please enter a valid 10-digit contact phone number.');
+      return;
+    }
+    if (!newAddress.addressLine1.trim()) {
+      setErrorMessage('Please enter your street / flat address.');
+      return;
+    }
+    if (!newAddress.city.trim() || !newAddress.state.trim()) {
+      setErrorMessage('Please enter your city and state.');
+      return;
+    }
+    const cleanPincode = newAddress.pincode.replace(/[^0-9]/g, '');
+    if (cleanPincode.length !== 6) {
+      setErrorMessage('Please enter a valid 6-digit PIN code.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const success = await onAddAddress({
+        ...newAddress,
+        pincode: cleanPincode,
       });
+      if (success) {
+        setShowAddForm(false);
+        resetForm();
+      } else {
+        setErrorMessage('Failed to save address. Please try again.');
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-serif-brand text-lg font-bold text-brand-text-display">
             Saved Shipping Addresses
@@ -57,7 +98,10 @@ export const AddressBookCard = ({
           <Button
             variant="primary"
             size="sm"
-            onClick={() => setShowAddForm(true)}
+            onClick={() => {
+              resetForm();
+              setShowAddForm(true);
+            }}
             leftIcon={<Plus className="w-4 h-4" />}
           >
             Add New Address
@@ -66,30 +110,40 @@ export const AddressBookCard = ({
       </div>
 
       {showAddForm && (
-        <Card className="border-2 border-brand-emerald space-y-4 max-w-xl">
+        <Card className="border-2 border-brand-emerald p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-brand-sand">
-            <h4 className="font-serif-brand text-base font-bold text-brand-emerald">
-              Add Delivery Address
-            </h4>
+            <div>
+              <h4 className="font-serif-brand text-lg font-bold text-brand-emerald">
+                Add Delivery Address
+              </h4>
+              <p className="text-[11px] text-brand-text-muted">
+                Enter recipient and destination details for faster checkout.
+              </p>
+            </div>
             <button
               type="button"
-              onClick={() => setShowAddForm(false)}
-              className="text-xs text-brand-text-subtle hover:text-brand-text-display cursor-pointer"
+              onClick={() => {
+                setShowAddForm(false);
+                resetForm();
+              }}
+              className="text-xs font-semibold text-brand-text-subtle hover:text-brand-text-display cursor-pointer"
             >
               Cancel
             </button>
           </div>
 
+          {errorMessage && <Alert variant="error" message={errorMessage} />}
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="text-[11px] font-bold text-brand-text-muted block mb-1">
-                  Label
+                <label className="text-xs font-semibold text-brand-text-display block mb-1.5">
+                  Address Label
                 </label>
                 <select
                   value={newAddress.label}
                   onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })}
-                  className="w-full text-xs p-2.5 rounded-lg border border-brand-sand bg-brand-canvas focus:outline-none focus:border-brand-emerald"
+                  className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-brand-sand bg-white text-brand-text-display focus:outline-none focus:border-brand-emerald"
                 >
                   <option value="Home">Home</option>
                   <option value="Office">Office</option>
@@ -98,62 +152,74 @@ export const AddressBookCard = ({
               </div>
 
               <Input
-                label="Full Name"
+                label="Full Name *"
                 type="text"
                 required
+                placeholder="e.g. Mohammad Owais"
                 value={newAddress.fullName}
                 onChange={(e) => setNewAddress({ ...newAddress, fullName: e.target.value })}
               />
+
+              <Input
+                label="Contact Phone *"
+                type="tel"
+                required
+                placeholder="e.g. 9876543210"
+                value={newAddress.phone}
+                onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
+              />
             </div>
 
-            <Input
-              label="Contact Phone"
-              type="tel"
-              required
-              value={newAddress.phone}
-              onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
-            />
-
-            <Input
-              label="Address Line 1"
-              type="text"
-              required
-              value={newAddress.addressLine1}
-              onChange={(e) => setNewAddress({ ...newAddress, addressLine1: e.target.value })}
-            />
-
-            <Input
-              label="Address Line 2"
-              type="text"
-              value={newAddress.addressLine2}
-              onChange={(e) => setNewAddress({ ...newAddress, addressLine2: e.target.value })}
-            />
-
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="City"
+                label="Address Line 1 *"
                 type="text"
                 required
+                placeholder="House / Flat No., Street Name, Locality"
+                value={newAddress.addressLine1}
+                onChange={(e) => setNewAddress({ ...newAddress, addressLine1: e.target.value })}
+              />
+
+              <Input
+                label="Address Line 2 (Optional)"
+                type="text"
+                placeholder="Apartment, Suite, Landmark (e.g. Near Dal Gate)"
+                value={newAddress.addressLine2}
+                onChange={(e) => setNewAddress({ ...newAddress, addressLine2: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Input
+                label="City / Town *"
+                type="text"
+                required
+                placeholder="e.g. Srinagar"
                 value={newAddress.city}
                 onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
               />
               <Input
-                label="State"
+                label="State *"
                 type="text"
                 required
+                placeholder="e.g. Jammu & Kashmir"
                 value={newAddress.state}
                 onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })}
               />
               <Input
-                label="Pincode"
+                label="6-Digit Pincode *"
                 type="text"
                 required
+                maxLength={6}
+                placeholder="e.g. 190001"
                 value={newAddress.pincode}
-                onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value })}
+                onChange={(e) =>
+                  setNewAddress({ ...newAddress, pincode: e.target.value.replace(/[^0-9]/g, '') })
+                }
               />
             </div>
 
-            <div className="pt-2 flex items-center justify-between">
+            <div className="pt-3 border-t border-brand-sand flex flex-wrap items-center justify-between gap-3">
               <label className="flex items-center gap-2 text-xs text-brand-text-muted cursor-pointer">
                 <input
                   type="checkbox"
@@ -166,16 +232,48 @@ export const AddressBookCard = ({
                 Set as default destination
               </label>
 
-              <Button type="submit" variant="primary" size="sm">
-                Save Address
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setShowAddForm(false);
+                    resetForm();
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  loading={isSubmitting}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Saving...' : 'Save Address'}
+                </Button>
+              </div>
             </div>
           </form>
         </Card>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {user.addresses?.map((addr) => (
+      {(!user.addresses || user.addresses.length === 0) && !showAddForm ? (
+        <Card className="p-8 text-center space-y-3">
+          <div className="w-12 h-12 mx-auto rounded-full bg-brand-emerald-tint flex items-center justify-center text-brand-emerald">
+            <MapPin className="w-6 h-6" />
+          </div>
+          <h4 className="font-serif-brand text-base font-bold text-brand-text-display">
+            No Saved Delivery Addresses
+          </h4>
+          <p className="text-xs text-brand-text-muted max-w-sm mx-auto">
+            Add your home or office address for faster checkout on future Kashmir harvest orders.
+          </p>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {user.addresses?.map((addr) => (
           <Card
             key={addr.id}
             className={`p-5 ${
@@ -222,7 +320,8 @@ export const AddressBookCard = ({
             </div>
           </Card>
         ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

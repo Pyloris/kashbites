@@ -8,6 +8,7 @@ import {
 import {
   ProductGallery,
   ProductInfo,
+  PurchaseVariantsSection,
   ReviewSection,
   ReviewForm,
 } from './components/index.js';
@@ -102,6 +103,8 @@ const ProductDetailContent = ({ product, onBack }) => {
             />
           </div>
         </div>
+
+        <PurchaseVariantsSection product={product} />
 
         <ReviewSection
           reviews={reviews}

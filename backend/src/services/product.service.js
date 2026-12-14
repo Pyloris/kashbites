@@ -1,8 +1,20 @@
 import { Product } from '../database/models/products.model.js';
 import { Category } from '../database/models/categories.model.js';
 import { Coupon } from '../database/models/coupons.model.js';
+import { productsStore } from '../data/store.js';
 import { ApiError } from '../errors/api-error.js';
 import mongoose from 'mongoose';
+
+const stripInternalCouponCodes = (product) => {
+    if (!product) return product;
+    if (!Array.isArray(product.purchaseVariants) || product.purchaseVariants.length === 0) {
+        return product;
+    }
+    return {
+        ...product,
+        purchaseVariants: product.purchaseVariants.map(({ internalCouponCode: _hidden, ...rest }) => rest),
+    };
+};
 
 export class ProductService {
     /**
@@ -31,7 +43,8 @@ export class ProductService {
         if (sort === 'price-high') sortOption = { price: -1 };
         if (sort === 'rating') sortOption = { rating: -1 };
 
-        return await Product.find(query).sort(sortOption).lean();
+        const list = await Product.find(query).sort(sortOption).lean();
+        return list.map(stripInternalCouponCodes);
     }
 
     /**
@@ -78,14 +91,15 @@ export class ProductService {
             throw ApiError.notFound('Product not found');
         }
 
-        return product;
+        return stripInternalCouponCodes(product);
     }
 
     /**
      * Retrieve featured combos
      */
     static async getFeaturedCombos() {
-        return await Product.find({ isCombo: true }).lean();
+        const combos = await Product.find({ isCombo: true }).lean();
+        return combos.map(stripInternalCouponCodes);
     }
 
     /**
@@ -127,7 +141,7 @@ export class ProductService {
      * Retrieve active promotional offers from MongoDB
      */
     static async getActiveOffers() {
-        const coupons = await Coupon.find({ isActive: true }).lean();
+        const coupons = await Coupon.find({ isActive: true, isInternal: { $ne: true } }).lean();
         return coupons.map((c) => ({
             id: c._id.toString(),
             title: c.code,

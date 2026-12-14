@@ -6,6 +6,7 @@ import { Order } from '../database/models/orders.model.js';
 import { TemporaryOrder } from '../database/models/temporary-orders.model.js';
 import { User } from '../database/models/users.model.js';
 import { Product } from '../database/models/products.model.js';
+import { Coupon } from '../database/models/coupons.model.js';
 import {
     ordersStore,
     couponsStore,
@@ -106,6 +107,62 @@ export class OrderService {
         const validatedItems = [];
 
         for (const item of items) {
+            if (item.purchaseVariantId && item.parentProductId) {
+                let parentProduct = null;
+                if (mongoose.connection.readyState === 1) {
+                    const parentCriteria = mongoose.Types.ObjectId.isValid(item.parentProductId)
+                        ? { $or: [{ _id: item.parentProductId }, { slug: item.parentProductId }] }
+                        : { slug: item.parentProductId };
+                    parentProduct = await Product.findOne(parentCriteria).lean();
+                }
+                if (!parentProduct) {
+                    parentProduct = productsStore.find(
+                        (p) =>
+                            String(p._id) === String(item.parentProductId) ||
+                            String(p.id) === String(item.parentProductId) ||
+                            p.slug === item.parentProductId
+                    );
+                }
+
+                const variant = parentProduct?.purchaseVariants?.find(
+                    (pv) => String(pv._id) === String(item.purchaseVariantId) && pv.isActive !== false
+                );
+
+                if (!variant) {
+                    throw ApiError.notFound(`Purchase variant "${item.name || item.purchaseVariantId}" is unavailable`);
+                }
+
+                let internalCoupon = couponsStore.find(
+                    (c) => c.code === variant.internalCouponCode && c.isActive
+                );
+                if (!internalCoupon && mongoose.connection.readyState === 1 && variant.internalCouponCode) {
+                    internalCoupon = await Coupon.findOne({
+                        code: variant.internalCouponCode,
+                        isActive: true,
+                    }).lean();
+                }
+
+                const internalDiscount = internalCoupon
+                    ? internalCoupon.discountType === 'PERCENTAGE'
+                        ? Math.round((Number(variant.originalPrice || 0) * Number(internalCoupon.discountValue || 0)) / 100)
+                        : Math.min(Number(internalCoupon.discountValue || 0), Number(variant.originalPrice || 0))
+                    : Math.max(0, Number(variant.originalPrice || 0) - Number(variant.discountedPrice || 0));
+
+                const unitPrice = Math.max(0, Number(variant.originalPrice || 0) - internalDiscount);
+                const quantity = Math.max(1, parseInt(item.quantity, 10) || 1);
+
+                validatedItems.push({
+                    productId: String(variant._id),
+                    name: variant.name,
+                    weight: item.weight || 'Combo',
+                    price: Number(unitPrice),
+                    quantity,
+                    image: (Array.isArray(variant.images) && variant.images[0]) || item.image || '',
+                    slug: parentProduct.slug || '',
+                });
+                continue;
+            }
+
             if (!item.productId && !item.slug && !item.name) {
                 throw ApiError.badRequest('Each item must specify a productId, slug, or name');
             }
@@ -467,6 +524,12 @@ export class OrderService {
         // 4. Create Razorpay order via Razorpay SDK
         const temporaryOrderId = `TMP-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
         const amountInPaise = Math.round(total * 100);
+        if (amountInPaise < 100) {
+            throw ApiError.badRequest('Minimum Razorpay order amount is ₹1 (100 paise)');
+        }
+        if (!appConfig.RAZORPAY_KEY_ID || !appConfig.RAZORPAY_KEY_SECRET) {
+            throw ApiError.unauthorized('Razorpay credentials are not configured on the server');
+        }
 
         let rzpOrder;
         try {

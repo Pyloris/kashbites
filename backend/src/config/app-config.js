@@ -34,8 +34,8 @@ export const appConfig = {
     SHIPPING_OUTBOUND_WEBHOOK_URL: Config.get("SHIPPING_OUTBOUND_WEBHOOK_URL", "https://shipping-webhook.kashbites-logistics.io/v1/orders/push"),
 
     // Razorpay Payment Gateway
-    RAZORPAY_KEY_ID: Config.get("RAZORPAY_KEY_ID", "rzp_test_U2mH2Akaz5tMoi"),
-    RAZORPAY_KEY_SECRET: Config.get("RAZORPAY_KEY_SECRET", "GwbR12o3uyN8GrUlGCwW31ew"),
+    RAZORPAY_KEY_ID: Config.get("RAZORPAY_KEY_ID", ""),
+    RAZORPAY_KEY_SECRET: Config.get("RAZORPAY_KEY_SECRET", ""),
     RAZORPAY_WEBHOOK_SECRET: Config.get("RAZORPAY_WEBHOOK_SECRET", "whsec_kashbites_razorpay_2026"),
 
     // SMTP Email Configuration

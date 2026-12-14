@@ -49,7 +49,7 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
                 <Tag className="w-4 h-4 text-brand-gold absolute left-3 top-3" />
                 <input
                   type="text"
-                  placeholder="Promo code (e.g. KASHMIR10)"
+                  placeholder="Promo code (e.g. FIRST10)"
                   value={inputCoupon}
                   onChange={(e) => setInputCoupon(e.target.value)}
                   className="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl border border-brand-sand bg-white uppercase placeholder:normal-case focus:outline-none focus:border-brand-emerald"
@@ -157,7 +157,7 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
                     </button>
                   </div>
                   <span className="text-[11px] text-brand-gold-dark font-medium block mt-0.5">
-                    Sealed {item.weight} Pouch
+                    {item.purchaseVariantId ? item.weight : `Sealed ${item.weight} Pouch`}
                   </span>
                 </div>
 
@@ -167,9 +167,16 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
                     onChange={(q) => updateQuantity(item.productId, item.weight, q)}
                     size="sm"
                   />
-                  <span className="font-mono text-xs font-bold text-brand-emerald">
-                    ₹{item.price * item.quantity}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {item.originalPrice && item.originalPrice > item.price && (
+                      <span className="font-mono text-[11px] text-brand-text-subtle line-through">
+                        ₹{item.originalPrice * item.quantity}
+                      </span>
+                    )}
+                    <span className="font-mono text-xs font-bold text-brand-emerald">
+                      ₹{item.price * item.quantity}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

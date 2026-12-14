@@ -37,6 +37,17 @@ export const productsStore = initialProducts.map((p, idx) => {
 // 4. Coupons Store (Percentage & Flat discounts with min order & expiry rules)
 export const couponsStore = [
     {
+        code: 'FIRST10',
+        description: '10% off on your first KashBites order',
+        discountType: 'PERCENTAGE',
+        discountValue: 10,
+        minOrderAmount: 0,
+        maxDiscountAmount: 500,
+        isActive: true,
+        expiryDate: '2027-12-31',
+        usageCount: 0,
+    },
+    {
         code: 'KASHMIR10',
         description: '10% off across all authentic Kashmiri dry fruits',
         discountType: 'PERCENTAGE',

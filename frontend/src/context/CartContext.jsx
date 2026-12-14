@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useValidateCouponMutation } from '../services/orders.api.js';
+import { trackAddToCart } from '../helpers/analytics.js';
 
 const CartContext = createContext(undefined);
 
@@ -15,8 +16,21 @@ export const CartProvider = ({ children }) => {
     });
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-    const [checkoutSource, setCheckoutSource] = useState('cart'); // 'cart' | 'buy_now'
-    const [buyNowItem, setBuyNowItem] = useState(null);
+    const [checkoutSource, setCheckoutSource] = useState(() => {
+        try {
+            return sessionStorage.getItem('kashbites_checkout_source') || 'cart';
+        } catch {
+            return 'cart';
+        }
+    }); // 'cart' | 'buy_now'
+    const [buyNowItem, setBuyNowItem] = useState(() => {
+        try {
+            const saved = sessionStorage.getItem('kashbites_buy_now_item');
+            return saved ? JSON.parse(saved) : null;
+        } catch {
+            return null;
+        }
+    });
     const [couponCode, setCouponCode] = useState('');
     const [discountPercent, setDiscountPercent] = useState(0);
     const [flatDiscount, setFlatDiscount] = useState(0);
@@ -28,6 +42,19 @@ export const CartProvider = ({ children }) => {
             console.warn('LocalStorage error:', e);
         }
     }, [items]);
+
+    useEffect(() => {
+        try {
+            sessionStorage.setItem('kashbites_checkout_source', checkoutSource);
+            if (buyNowItem) {
+                sessionStorage.setItem('kashbites_buy_now_item', JSON.stringify(buyNowItem));
+            } else {
+                sessionStorage.removeItem('kashbites_buy_now_item');
+            }
+        } catch {
+            // ignore sessionStorage errors
+        }
+    }, [checkoutSource, buyNowItem]);
 
     const addToCart = (product, weight, quantity = 1) => {
         const selectedWeightObj = weight
@@ -60,6 +87,64 @@ export const CartProvider = ({ children }) => {
             ];
         });
         setIsCartOpen(true);
+        trackAddToCart({
+            id: product._id,
+            name: product.name,
+            variant: chosenWeight,
+            price: chosenPrice,
+            quantity,
+        });
+    };
+
+    const addPurchaseVariantToCart = (parentProduct, variant, quantity = 1) => {
+        if (!parentProduct || !variant) return;
+        const variantId = String(variant._id || variant.name);
+        const comboWeight = variant.linkedProducts?.length
+            ? `${variant.linkedProducts.length} ${variant.linkedProducts.length === 1 ? 'Item' : 'Items'} Combo`
+            : 'Combo';
+
+        setItems((prev) => {
+            const existingIndex = prev.findIndex(
+                (item) => item.purchaseVariantId === variantId && item.parentProductId === parentProduct._id
+            );
+            if (existingIndex > -1) {
+                const next = [...prev];
+                next[existingIndex] = {
+                    ...next[existingIndex],
+                    quantity: next[existingIndex].quantity + quantity,
+                };
+                return next;
+            }
+            return [
+                ...prev,
+                {
+                    productId: variantId,
+                    purchaseVariantId: variantId,
+                    parentProductId: parentProduct._id,
+                    name: variant.name,
+                    price: Number(variant.discountedPrice ?? variant.originalPrice ?? 0),
+                    originalPrice: Number(variant.originalPrice ?? variant.discountedPrice ?? 0),
+                    weight: comboWeight,
+                    quantity,
+                    image:
+                        (Array.isArray(variant.images) && variant.images[0]) ||
+                        variant.linkedProducts?.[0]?.image ||
+                        parentProduct.primaryImage ||
+                        (parentProduct.images && parentProduct.images[0]) ||
+                        '',
+                    slug: parentProduct.slug,
+                    linkedProducts: variant.linkedProducts || [],
+                },
+            ];
+        });
+        setIsCartOpen(true);
+        trackAddToCart({
+            id: variantId,
+            name: variant.name,
+            variant: comboWeight,
+            price: variant.discountedPrice ?? variant.originalPrice ?? 0,
+            quantity,
+        });
     };
 
     const updateQuantity = (productId, weight, quantity) => {
@@ -207,6 +292,7 @@ export const CartProvider = ({ children }) => {
                 checkoutTotal,
                 handleCheckoutSuccess,
                 addToCart,
+                addPurchaseVariantToCart,
                 updateQuantity,
                 removeFromCart,
                 clearCart,

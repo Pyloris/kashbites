@@ -6,6 +6,7 @@ import {
   HomePage,
   CatalogPage,
   ProductDetailPage,
+  CheckoutPage,
   UserProfilePage,
   UserSettingsPage,
   AboutPage,
@@ -49,6 +50,10 @@ export const routes = [
       {
         path: 'products/:id',
         element: <ProductDetailPage />,
+      },
+      {
+        path: 'checkout',
+        element: <CheckoutPage />,
       },
       {
         path: 'profile',

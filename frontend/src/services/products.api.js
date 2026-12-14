@@ -65,6 +65,9 @@ export const normalizeProduct = (raw) => {
             '100% Kashmir Origin',
             raw.promotionalOfferTag || raw.discountBadge || 'Direct from Growers',
         ],
+        purchaseVariants: Array.isArray(raw.purchaseVariants)
+            ? raw.purchaseVariants.filter((pv) => pv && pv.isActive !== false)
+            : [],
         featured: raw.featured !== false,
         isCombo: Boolean(raw.isCombo),
         inStock: raw.inStock !== false,

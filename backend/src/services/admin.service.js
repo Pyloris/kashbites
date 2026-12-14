@@ -11,9 +11,11 @@ import {
     dispatchOutboundOrderWebhook,
 } from '../data/store.js';
 import { ApiError } from '../errors/api-error.js';
+import crypto from 'crypto';
 import { PrelaunchLead } from '../database/models/prelaunch-leads.model.js';
 import { Product } from '../database/models/products.model.js';
 import { Category } from '../database/models/categories.model.js';
+import { Coupon } from '../database/models/coupons.model.js';
 import { signToken } from '../middleware/auth/index.js';
 import mongoose from 'mongoose';
 
@@ -32,7 +34,136 @@ const formatProductForAdmin = (p) => {
         origin: p.origin || p.certificate?.originDistrict || '',
         batchCode: p.batchCode || p.certificate?.certificateNumber || '',
         reviewsCount: p.reviewsCount ?? p.reviewCount ?? 0,
+        purchaseVariants: Array.isArray(p.purchaseVariants)
+            ? p.purchaseVariants.map(({ internalCouponCode: _hidden, ...rest }) => rest)
+            : [],
     };
+};
+
+/**
+ * Generates unguessable internal coupon codes for purchase variants and syncs them with Coupon store/DB
+ */
+const syncPurchaseVariantsWithInternalCoupons = async (purchaseVariants, existingVariants = []) => {
+    if (!Array.isArray(purchaseVariants)) return [];
+
+    const existingMap = new Map();
+    for (const ev of existingVariants) {
+        if (ev?._id) existingMap.set(String(ev._id), ev);
+        if (ev?.name) existingMap.set(String(ev.name).trim().toLowerCase(), ev);
+    }
+
+    const synced = [];
+    for (const raw of purchaseVariants) {
+        if (!raw || !String(raw.name || '').trim()) continue;
+        const cleanName = String(raw.name).trim();
+        const prev =
+            (raw._id && existingMap.get(String(raw._id))) ||
+            existingMap.get(cleanName.toLowerCase()) ||
+            null;
+
+        const variantId = raw._id && mongoose.Types.ObjectId.isValid(raw._id)
+            ? String(raw._id)
+            : prev?._id
+            ? String(prev._id)
+            : new mongoose.Types.ObjectId().toString();
+
+        const linkedProducts = Array.isArray(raw.linkedProducts)
+            ? raw.linkedProducts
+                  .filter((lp) => lp && lp.productId)
+                  .map((lp) => ({
+                      productId: String(lp.productId),
+                      name: String(lp.name || '').trim(),
+                      weight: String(lp.weight || '500g').trim(),
+                      image: String(lp.image || '').trim(),
+                      regularPrice: Number(lp.regularPrice || 0),
+                  }))
+            : [];
+
+        const computedOriginal = linkedProducts.reduce((sum, lp) => sum + Number(lp.regularPrice || 0), 0);
+        const originalPrice = Number(raw.originalPrice || computedOriginal || 0);
+
+        const discountType = raw.discountType === 'FLAT' ? 'FLAT' : 'PERCENTAGE';
+        let discountValue = 0;
+        let discountAmount = 0;
+
+        if (raw.discountValue !== undefined && raw.discountValue !== '') {
+            const rawVal = Math.max(0, Number(raw.discountValue) || 0);
+            if (discountType === 'PERCENTAGE') {
+                discountValue = Math.min(100, rawVal);
+                discountAmount = Math.round((originalPrice * discountValue) / 100);
+            } else {
+                discountValue = Math.min(originalPrice, rawVal);
+                discountAmount = discountValue;
+            }
+        } else {
+            const fallbackDiscounted = Math.max(
+                0,
+                Math.min(Number(raw.discountedPrice ?? originalPrice), originalPrice || Number(raw.discountedPrice || 0))
+            );
+            discountAmount = Math.max(0, originalPrice - fallbackDiscounted);
+            discountValue = discountAmount;
+        }
+
+        const discountedPrice = Math.max(0, originalPrice - discountAmount);
+
+        const internalCouponCode =
+            prev?.internalCouponCode ||
+            `KBINT-${crypto.randomBytes(12).toString('hex').toUpperCase()}`;
+
+        const isActive = raw.isActive !== false;
+        const images = Array.isArray(raw.images)
+            ? raw.images.map((img) => String(img || '').trim()).filter(Boolean)
+            : [];
+
+        const couponPayload = {
+            code: internalCouponCode,
+            description: `Internal combo discount for ${cleanName}`,
+            discountType: raw.discountValue !== undefined && raw.discountValue !== '' ? discountType : 'FLAT',
+            discountValue,
+            minOrderAmount: 0,
+            isActive,
+            isInternal: true,
+            purchaseVariantId: variantId,
+            expiryDate: '2099-12-31',
+        };
+
+        const storeIdx = couponsStore.findIndex((c) => c.code === internalCouponCode);
+        if (storeIdx !== -1) {
+            Object.assign(couponsStore[storeIdx], couponPayload);
+        } else {
+            couponsStore.unshift({
+                _id: `cpn-int-${variantId}`,
+                ...couponPayload,
+                usageCount: 0,
+            });
+        }
+
+        if (mongoose.connection.readyState === 1) {
+            await Coupon.findOneAndUpdate(
+                { code: internalCouponCode },
+                { $set: couponPayload },
+                { upsert: true, new: true }
+            ).catch((err) => {
+                console.warn('[MongoDB] Internal coupon sync warning:', err.message);
+            });
+        }
+
+        synced.push({
+            _id: variantId,
+            name: cleanName,
+            description: String(raw.description || '').trim(),
+            images,
+            linkedProducts,
+            originalPrice,
+            discountType: couponPayload.discountType,
+            discountValue,
+            discountedPrice,
+            internalCouponCode,
+            isActive,
+        });
+    }
+
+    return synced;
 };
 
 const formatOrderForAdmin = (o) => ({
@@ -104,7 +235,7 @@ export class AdminService {
             .filter((o) => o.orderStatus !== 'Cancelled')
             .reduce((acc, o) => acc + (Number(o.total ?? o.totalAmount) || 0), 0);
         const totalUsers = usersStore.length;
-        const activeCoupons = couponsStore.filter((c) => c.isActive).length;
+        const activeCoupons = couponsStore.filter((c) => c.isActive && !c.isInternal).length;
         const totalPrelaunchLeads = await PrelaunchLead.countDocuments().catch(() => 0);
 
         return {
@@ -195,6 +326,8 @@ export class AdminService {
         const resolvedImages = sanitizedImages;
         const resolvedPrimaryImage = (primaryImage && typeof primaryImage === 'string' && primaryImage.trim()) || resolvedImages[0] || '';
 
+        const syncedPurchaseVariants = await syncPurchaseVariantsWithInternalCoupons(payload.purchaseVariants);
+
         const generatedId = new mongoose.Types.ObjectId();
         const newProduct = {
             _id: generatedId.toString(),
@@ -218,6 +351,7 @@ export class AdminService {
             certificate: payload.certificate || null,
             packagingVideo: payload.packagingVideo || null,
             badges: Array.isArray(badges) ? badges : [],
+            purchaseVariants: syncedPurchaseVariants,
             featured: Boolean(featured),
             isCombo: Boolean(isCombo || category.toLowerCase().includes('combo')),
             inStock: inStock !== false,
@@ -287,6 +421,13 @@ export class AdminService {
                     inStock: w.inStock !== false,
                     stockQuantity: Number(w.stockQuantity ?? 50),
                 }));
+        }
+
+        if (Array.isArray(updates.purchaseVariants)) {
+            parsedUpdates.purchaseVariants = await syncPurchaseVariantsWithInternalCoupons(
+                updates.purchaseVariants,
+                existing.purchaseVariants || []
+            );
         }
 
         const updated = {
@@ -540,7 +681,7 @@ export class AdminService {
 
     // 4. Coupons & Promotional Offers
     static async getCoupons() {
-        return couponsStore;
+        return couponsStore.filter((c) => !c.isInternal);
     }
 
     static async createCoupon(payload) {

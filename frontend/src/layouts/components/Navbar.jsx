@@ -61,9 +61,9 @@ export const Navbar = ({
       {/* Editorial Announcement Bar */}
       <div className="bg-brand-emerald-deep text-brand-sand-light px-4 py-2 text-xs border-b border-brand-emerald-forest text-center font-medium tracking-wide flex items-center justify-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-brand-gold-bright shrink-0" />
-        <span>Fresh Autumn 2026 Harvest from Shopian & Pulwama · Free Air Courier on orders over ₹999</span>
-        <span className="hidden md:inline text-brand-sand-dark">
-          · Use code <strong className="text-brand-gold-bright font-bold">KASHMIR10</strong> for 10% off
+        <span>Get discount on first order</span>
+        <span className="hidden sm:inline text-brand-sand-dark">
+          · Use <strong className="text-brand-gold-bright font-bold">FIRST10</strong> to get 10% off on your first order
         </span>
       </div>
 

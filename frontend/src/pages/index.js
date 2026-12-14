@@ -1,6 +1,7 @@
 export { HomePage } from './home/home-page.jsx';
 export { CatalogPage } from './catalog/catalog-page.jsx';
 export { ProductDetailPage } from './product-detail/product-detail-page.jsx';
+export { CheckoutPage } from './checkout/checkout-page.jsx';
 export { UserProfilePage } from './user-profile/user-profile-page.jsx';
 export { UserSettingsPage } from './user-settings/user-settings-page.jsx';
 export { AboutPage } from './about/about-page.jsx';

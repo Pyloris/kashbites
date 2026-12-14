@@ -8,6 +8,8 @@ const CouponSchema = new Schema({
     minOrderAmount: { type: Number, default: 0 },
     maxDiscountAmount: { type: Number },
     isActive: { type: Boolean, default: true },
+    isInternal: { type: Boolean, default: false },
+    purchaseVariantId: { type: String },
     expiryDate: { type: String, required: true },
     usageCount: { type: Number, default: 0 },
 }, { timestamps: true });

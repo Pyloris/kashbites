@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../../../services/admin.api.js';
 import { AdminHeader } from '../components/AdminHeader.jsx';
+import { PurchaseVariantsEditor } from './PurchaseVariantsEditor.jsx';
 
 export const AdminInventoryPage = () => {
   const [products, setProducts] = useState([]);
@@ -47,6 +48,7 @@ export const AdminInventoryPage = () => {
     images: [],
     description: '',
     netWeights: [],
+    purchaseVariants: [],
   });
 
   // Bulk Price Form State
@@ -141,6 +143,7 @@ export const AdminInventoryPage = () => {
       netWeights: [
         { weight: '500g', price: '', originalPrice: '', inStock: true, stockQuantity: 50 },
       ],
+      purchaseVariants: [],
     });
     setShowProductModal(true);
   };
@@ -174,6 +177,13 @@ export const AdminInventoryPage = () => {
             stockQuantity: Number(nw.stockQuantity ?? 50),
           }))
         : [{ weight: '500g', price: product.price || '', originalPrice: product.originalPrice || '', inStock: true, stockQuantity: 50 }],
+      purchaseVariants: Array.isArray(product.purchaseVariants)
+        ? product.purchaseVariants.map((pv) => ({
+            ...pv,
+            images: Array.isArray(pv.images) ? pv.images : [],
+            linkedProducts: Array.isArray(pv.linkedProducts) ? pv.linkedProducts : [],
+          }))
+        : [],
     });
     setShowProductModal(true);
   };
@@ -309,6 +319,20 @@ export const AdminInventoryPage = () => {
         inStock: w.inStock !== false,
         stockQuantity: Number(w.stockQuantity ?? 50),
       })),
+      purchaseVariants: (formData.purchaseVariants || [])
+        .filter((pv) => pv && String(pv.name || '').trim())
+        .map((pv) => ({
+          ...(pv._id ? { _id: pv._id } : {}),
+          name: String(pv.name).trim(),
+          description: String(pv.description || '').trim(),
+          images: Array.isArray(pv.images) ? pv.images.filter(Boolean) : [],
+          linkedProducts: Array.isArray(pv.linkedProducts) ? pv.linkedProducts : [],
+          originalPrice: Number(pv.originalPrice || 0),
+          discountType: pv.discountType === 'FLAT' ? 'FLAT' : 'PERCENTAGE',
+          discountValue: Number(pv.discountValue ?? 0),
+          discountedPrice: Number(pv.discountedPrice ?? pv.originalPrice ?? 0),
+          isActive: pv.isActive !== false,
+        })),
     };
 
     try {
@@ -1015,6 +1039,16 @@ export const AdminInventoryPage = () => {
                   </button>
                 </div>
               </div>
+
+              {/* Purchase Variants (Frequently Bought Together / Combos) */}
+              <PurchaseVariantsEditor
+                purchaseVariants={formData.purchaseVariants || []}
+                onChange={(nextVariants) => setFormData({ ...formData, purchaseVariants: nextVariants })}
+                availableProducts={products.filter(
+                  (p) => !editingProduct || String(p._id || p.id) !== String(editingProduct._id || editingProduct.id)
+                )}
+                onNotice={showNotice}
+              />
 
               {/* Description */}
               <div>

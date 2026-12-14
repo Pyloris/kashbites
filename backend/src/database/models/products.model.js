@@ -46,6 +46,28 @@ const ProductSchema = new Schema({
         steps: [{ type: String }],
     },
     badges: [{ type: String }],
+    purchaseVariants: [
+        {
+            name: { type: String, required: true },
+            description: { type: String, default: '' },
+            images: [{ type: String }],
+            linkedProducts: [
+                {
+                    productId: { type: String, required: true },
+                    name: { type: String },
+                    weight: { type: String },
+                    image: { type: String },
+                    regularPrice: { type: Number, required: true },
+                },
+            ],
+            originalPrice: { type: Number, required: true },
+            discountType: { type: String, enum: ['PERCENTAGE', 'FLAT'], default: 'PERCENTAGE' },
+            discountValue: { type: Number, default: 0 },
+            discountedPrice: { type: Number, required: true },
+            internalCouponCode: { type: String, required: true },
+            isActive: { type: Boolean, default: true },
+        },
+    ],
     featured: { type: Boolean, default: false },
     isCombo: { type: Boolean, default: false },
     inStock: { type: Boolean, default: true },
