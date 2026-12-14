@@ -14,7 +14,6 @@ import {
   PrivacyPolicyPage,
   TermsPage,
   NotFoundPage,
-  LaunchingScreen,
 } from '../pages/index.js';
 import {
   AdminAuthPage,
@@ -30,9 +29,9 @@ import {
 } from '../pages/admin/index.js';
 
 export const routes = [
-  // 1. Secret / Internal Testing Storefront Routes mounted at /prelaunch
+  // 1. Storefront Routes mounted at /
   {
-    path: '/prelaunch',
+    path: '/',
     element: <RootLayout />,
     children: [
       {
@@ -94,9 +93,9 @@ export const routes = [
     ],
   },
 
-  // 2. Secret / Internal Testing Admin Routes mounted at /prelaunch/admin
+  // 2. Admin Routes mounted at /admin
   {
-    path: '/prelaunch/admin',
+    path: '/admin',
     element: <AdminLayout />,
     children: [
       {
@@ -153,12 +152,12 @@ export const routes = [
       },
       {
         path: '*',
-        element: <Navigate to="/prelaunch/admin/dashboard" replace />,
+        element: <Navigate to="/admin/dashboard" replace />,
       },
     ],
   },
   {
-    path: '/prelaunch/admin/auth',
+    path: '/admin/auth',
     element: (
       <AdminAuthProvider>
         <AdminAuthPage />
@@ -166,20 +165,8 @@ export const routes = [
     ),
   },
   {
-    path: '/prelaunch/admin/login',
-    element: <Navigate to="/prelaunch/admin/auth" replace />,
-  },
-
-  // 3. Public Pre-Launch Gateway: Render Launching Screen at /
-  {
-    path: '/',
-    element: <LaunchingScreen />,
-  },
-
-  // 4. Any other non-prelaunch route renders the Launching Screen so outsiders cannot visit storefront/admin
-  {
-    path: '*',
-    element: <LaunchingScreen />,
+    path: '/admin/login',
+    element: <Navigate to="/admin/auth" replace />,
   },
 ];
 

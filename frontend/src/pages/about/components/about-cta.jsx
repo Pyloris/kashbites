@@ -19,7 +19,7 @@ export const AboutCta = () => {
         <Button
           variant="gold"
           size="lg"
-          onClick={() => navigate('/prelaunch/catalog')}
+          onClick={() => navigate('/catalog')}
         >
           Explore Fresh Harvest Catalog
         </Button>

@@ -27,42 +27,42 @@ export const RootLayout = () => {
   useEffect(() => {
     if (isCheckoutOpen) {
       setIsCheckoutOpen(false);
-      navigate('/prelaunch/checkout');
+      navigate('/checkout');
     }
   }, [isCheckoutOpen, setIsCheckoutOpen, navigate]);
 
-  const currentView = location.pathname.startsWith('/prelaunch/profile')
+  const currentView = location.pathname.startsWith('/profile')
     ? 'profile'
-    : location.pathname.startsWith('/prelaunch/settings')
+    : location.pathname.startsWith('/settings')
     ? 'settings'
-    : location.pathname.startsWith('/prelaunch/catalog')
+    : location.pathname.startsWith('/catalog')
     ? 'catalog'
-    : location.pathname.startsWith('/prelaunch/product')
+    : location.pathname.startsWith('/product')
     ? 'product'
-    : location.pathname === '/prelaunch' || location.pathname === '/prelaunch/'
+    : location.pathname === '/' || location.pathname === '/'
     ? 'home'
     : 'other';
 
   const handleNavigate = (view, param) => {
     if (view === 'admin') {
-      navigate('/prelaunch/admin');
+      navigate('/admin');
     } else if (view === 'profile') {
-      navigate('/prelaunch/profile');
+      navigate('/profile');
     } else if (view === 'settings') {
-      navigate('/prelaunch/settings');
+      navigate('/settings');
     } else if (view === 'about') {
-      navigate('/prelaunch/about');
+      navigate('/about');
     } else if (view === 'contact') {
-      navigate('/prelaunch/contact');
+      navigate('/contact');
     } else if (view === 'privacy') {
-      navigate('/prelaunch/privacy-policy');
+      navigate('/privacy-policy');
     } else if (view === 'terms') {
-      navigate('/prelaunch/terms');
+      navigate('/terms');
     } else if (view === 'home') {
-      navigate('/prelaunch');
+      navigate('/');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (view === 'catalog') {
-      navigate(param ? `/prelaunch/catalog?category=${param}` : '/prelaunch/catalog');
+      navigate(param ? `/catalog?category=${param}` : '/catalog');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -93,7 +93,7 @@ export const RootLayout = () => {
             searchQuery,
             setSearchQuery,
             openTracking: handleOpenTracking,
-            openCheckout: () => navigate('/prelaunch/checkout'),
+            openCheckout: () => navigate('/checkout'),
             handleNavigate,
           }}
         />
@@ -104,7 +104,7 @@ export const RootLayout = () => {
         onOpenTracking={() => handleOpenTracking()}
       />
 
-      <CartDrawer onProceedToCheckout={() => navigate('/prelaunch/checkout')} />
+      <CartDrawer onProceedToCheckout={() => navigate('/checkout')} />
 
       <OrderTrackingModal
         isOpen={isTrackingOpen}

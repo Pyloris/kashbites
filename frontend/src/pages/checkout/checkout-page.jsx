@@ -366,7 +366,7 @@ export const CheckoutPage = () => {
             variant="primary"
             size="md"
             leftIcon={<ShoppingBag className="w-4 h-4" />}
-            onClick={() => navigate('/prelaunch/catalog')}
+            onClick={() => navigate('/catalog')}
           >
             Browse Harvest Catalog
           </Button>
@@ -798,7 +798,7 @@ export const CheckoutPage = () => {
                       variant="primary"
                       size="md"
                       leftIcon={<ShoppingBag className="w-4 h-4" />}
-                      onClick={() => navigate('/prelaunch/catalog')}
+                      onClick={() => navigate('/catalog')}
                     >
                       Continue Shopping
                     </Button>
