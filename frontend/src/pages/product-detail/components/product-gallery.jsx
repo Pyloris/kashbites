@@ -1,13 +1,10 @@
 import React from 'react';
-import { Badge, Button } from '../../../components/ui/index.js';
-import { ShieldCheck, PlayCircle } from 'lucide-react';
+import { Badge } from '../../../components/ui/index.js';
 
 export const ProductGallery = ({
   product,
   selectedImageIndex,
   onSelectImage,
-  onOpenCert,
-  onOpenVideo,
   discountPercent = 0,
 }) => {
   return (
@@ -43,27 +40,6 @@ export const ProductGallery = ({
           ))}
         </div>
       )}
-
-      <div className="grid grid-cols-2 gap-3 pt-2">
-        <Button
-          variant="outline"
-          size="md"
-          onClick={onOpenCert}
-          leftIcon={<ShieldCheck className="w-4 h-4 text-brand-gold" />}
-          className="w-full"
-        >
-          View Lab Purity Certificate
-        </Button>
-        <Button
-          variant="primary"
-          size="md"
-          onClick={onOpenVideo}
-          leftIcon={<PlayCircle className="w-4 h-4 text-brand-gold" />}
-          className="w-full"
-        >
-          Watch Packaging Video
-        </Button>
-      </div>
     </div>
   );
 };
