@@ -37,6 +37,21 @@ const ProductDetailContent = ({ product, onBack }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product._id]);
 
+  useEffect(() => {
+    setSelectedImageIndex(0);
+  }, [selectedWeight, product._id]);
+
+  const activeWeightObj = product.netWeights?.find((w) => w.weight === selectedWeight);
+  const galleryImages =
+    Array.isArray(activeWeightObj?.images) && activeWeightObj.images.length > 0
+      ? activeWeightObj.images
+      : product.images;
+  const galleryProduct = {
+    ...product,
+    images: galleryImages,
+    primaryImage: galleryImages?.[0] || product.primaryImage,
+  };
+
   const handleReviewSubmit = async (reviewData) => {
     try {
       const res = await submitReviewMutation({
@@ -83,7 +98,7 @@ const ProductDetailContent = ({ product, onBack }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-6">
             <ProductGallery
-              product={product}
+              product={galleryProduct}
               selectedImageIndex={selectedImageIndex}
               onSelectImage={setSelectedImageIndex}
               onOpenCert={() => setIsCertModalOpen(true)}

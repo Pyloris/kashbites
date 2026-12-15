@@ -141,7 +141,7 @@ export const AdminInventoryPage = () => {
       images: [],
       description: '',
       netWeights: [
-        { weight: '500g', price: '', originalPrice: '', inStock: true, stockQuantity: 50 },
+        { weight: '500g', price: '', originalPrice: '', images: [], inStock: true, stockQuantity: 50 },
       ],
       purchaseVariants: [],
     });
@@ -173,6 +173,7 @@ export const AdminInventoryPage = () => {
             weight: nw.weight || '500g',
             price: nw.price !== undefined ? nw.price : (product.price || ''),
             originalPrice: nw.originalPrice !== undefined ? nw.originalPrice : '',
+            images: Array.isArray(nw.images) ? nw.images.filter(Boolean) : [],
             inStock: nw.inStock !== false,
             stockQuantity: Number(nw.stockQuantity ?? 50),
           }))
@@ -203,6 +204,7 @@ export const AdminInventoryPage = () => {
           weight: nextWeight,
           price: lastPrice,
           originalPrice: lastPrice ? Math.round(Number(lastPrice) * 1.25) : '',
+          images: [],
           inStock: true,
           stockQuantity: 50,
         },
@@ -316,6 +318,7 @@ export const AdminInventoryPage = () => {
         weight: String(w.weight).trim(),
         price: Number(w.price),
         originalPrice: Number(w.originalPrice || Math.round(Number(w.price) * 1.25)),
+        images: Array.isArray(w.images) ? w.images.filter(Boolean) : [],
         inStock: w.inStock !== false,
         stockQuantity: Number(w.stockQuantity ?? 50),
       })),
@@ -1022,6 +1025,75 @@ export const AdminInventoryPage = () => {
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
+                      </div>
+
+                      {/* Per-variation Images */}
+                      <div className="sm:col-span-12 pt-2 mt-1 border-t border-brand-sand/50 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {(nw.images || []).length > 0 ? (
+                            nw.images.map((imgUrl, imgIdx) => (
+                              <div
+                                key={`${imgUrl}-${imgIdx}`}
+                                className="relative w-10 h-10 rounded-lg overflow-hidden border border-brand-sand group"
+                              >
+                                <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const updated = [...formData.netWeights];
+                                    updated[idx] = {
+                                      ...updated[idx],
+                                      images: (updated[idx].images || []).filter((_, i) => i !== imgIdx),
+                                    };
+                                    setFormData({ ...formData, netWeights: updated });
+                                  }}
+                                  className="absolute top-0 right-0 w-4 h-4 rounded-bl-md bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                  title="Remove variation image"
+                                >
+                                  <X className="w-2.5 h-2.5" />
+                                </button>
+                              </div>
+                            ))
+                          ) : (
+                            <span className="text-[10px] text-brand-text-subtle">
+                              No variation images (uses global product images)
+                            </span>
+                          )}
+                        </div>
+
+                        <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-brand-emerald/40 text-brand-emerald hover:bg-brand-emerald-tint text-[11px] font-semibold cursor-pointer transition-colors">
+                          <Upload className="w-3 h-3" />
+                          <span>Add Images</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            className="hidden"
+                            onChange={async (e) => {
+                              const files = Array.from(e.target.files || []);
+                              if (files.length === 0) return;
+                              try {
+                                const res = await adminApi.uploadMultipleMedia(files, 'products');
+                                if (res.success && Array.isArray(res.data)) {
+                                  const uploadedUrls = res.data.map((d) => d.url).filter(Boolean);
+                                  setFormData((prev) => {
+                                    const updated = [...prev.netWeights];
+                                    updated[idx] = {
+                                      ...updated[idx],
+                                      images: [...(updated[idx]?.images || []), ...uploadedUrls],
+                                    };
+                                    return { ...prev, netWeights: updated };
+                                  });
+                                  showNotice(`Added ${uploadedUrls.length} image(s) to ${nw.weight || 'variation'}`);
+                                }
+                              } catch (err) {
+                                alert('Error uploading variation images: ' + (err?.message || 'Unknown error'));
+                              } finally {
+                                e.target.value = '';
+                              }
+                            }}
+                          />
+                        </label>
                       </div>
                     </div>
                   ))}

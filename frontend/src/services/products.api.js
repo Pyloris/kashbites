@@ -29,9 +29,10 @@ export const normalizeProduct = (raw) => {
             ? raw.netWeights.map((nw) => ({
                 weight: nw.weight,
                 price: Number(nw.price),
+                images: Array.isArray(nw.images) ? nw.images.filter(Boolean) : [],
                 inStock: nw.inStock !== false,
             }))
-            : [{ weight: '500g', price: Number(raw.price ?? 499), inStock: raw.inStock !== false }],
+            : [{ weight: '500g', price: Number(raw.price ?? 499), images: [], inStock: raw.inStock !== false }],
         nutrition: raw.nutrition || {
             calories: '654 kcal',
             protein: '15.2g',

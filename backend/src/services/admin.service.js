@@ -307,6 +307,9 @@ export class AdminService {
                     weight: String(w.weight || '500g').trim(),
                     price: Number(w.price || price || 0),
                     originalPrice: Number(w.originalPrice || Math.round(Number(w.price || price || 0) * 1.25)),
+                    images: Array.isArray(w.images)
+                        ? w.images.map((img) => String(img || '').trim()).filter(Boolean)
+                        : [],
                     inStock: w.inStock !== false,
                     stockQuantity: Number(w.stockQuantity ?? stockQuantity ?? 50),
                 }));
@@ -418,6 +421,9 @@ export class AdminService {
                     weight: String(w.weight || '500g').trim(),
                     price: Number(w.price || 499),
                     originalPrice: Number(w.originalPrice || Math.round(Number(w.price || 499) * 1.25)),
+                    images: Array.isArray(w.images)
+                        ? w.images.map((img) => String(img || '').trim()).filter(Boolean)
+                        : [],
                     inStock: w.inStock !== false,
                     stockQuantity: Number(w.stockQuantity ?? 50),
                 }));

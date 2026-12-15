@@ -81,7 +81,10 @@ export const CartProvider = ({ children }) => {
                     price: chosenPrice,
                     weight: chosenWeight,
                     quantity,
-                    image: product.primaryImage || (product.images && product.images[0]),
+                    image:
+                (Array.isArray(selectedWeightObj?.images) && selectedWeightObj.images[0]) ||
+                product.primaryImage ||
+                (product.images && product.images[0]),
                     slug: product.slug,
                 },
             ];
@@ -228,7 +231,10 @@ export const CartProvider = ({ children }) => {
             price: chosenPrice,
             weight: chosenWeight,
             quantity,
-            image: product.primaryImage || (product.images && product.images[0]),
+            image:
+                (Array.isArray(selectedWeightObj?.images) && selectedWeightObj.images[0]) ||
+                product.primaryImage ||
+                (product.images && product.images[0]),
             slug: product.slug,
         };
 
