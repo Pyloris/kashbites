@@ -68,10 +68,10 @@ export const Navbar = ({
       </div>
 
       {/* Primary Sticky Top Bar */}
-      <header className="sticky top-0 z-40 bg-brand-canvas/95 backdrop-blur-md border-b border-brand-sand transition-shadow duration-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-6 md:gap-8">
+      <header className="sticky top-0 z-40 bg-brand-canvas/95 backdrop-blur-md border-b border-brand-sand transition-shadow duration-200 shadow-sm overflow-x-hidden">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-6 md:gap-8">
           {/* Brand Wordmark */}
-          <div onClick={() => handleNav('home')} className="cursor-pointer shrink-0 transition-opacity hover:opacity-90">
+          <div onClick={() => handleNav('home')} className="cursor-pointer shrink-0 transition-opacity hover:opacity-90 scale-90 origin-left sm:scale-100">
             <Logo size="md" variant="dark" />
           </div>
 
@@ -131,11 +131,11 @@ export const Navbar = ({
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
             {/* Search Input Box */}
             <div className="relative">
               {isSearchExpanded ? (
-                <div className="flex items-center bg-white border border-brand-gold rounded-full px-3 py-1.5 shadow-sm w-48 sm:w-64 transition-all">
+                <div className="flex items-center bg-white border border-brand-gold rounded-full px-2.5 sm:px-3 py-1.5 shadow-sm w-36 sm:w-64 transition-all">
                   <Search className="w-4 h-4 text-brand-sand-dark mr-2 shrink-0" />
                   <input
                     type="text"
@@ -171,7 +171,7 @@ export const Navbar = ({
             {!isAuthenticated ? (
               <button
                 onClick={() => setIsAuthModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-emerald/40 hover:border-brand-emerald bg-white hover:bg-brand-emerald-tint text-brand-emerald font-bold text-xs transition-all shadow-xs cursor-pointer"
+                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-brand-emerald/40 hover:border-brand-emerald bg-white hover:bg-brand-emerald-tint text-brand-emerald font-bold text-xs transition-all shadow-xs cursor-pointer whitespace-nowrap"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>Sign In</span>
@@ -200,7 +200,7 @@ export const Navbar = ({
             {/* Shopping Bag CTA */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative flex items-center gap-2 bg-brand-emerald hover:bg-brand-emerald-dark text-brand-text-light px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm shadow-sm transition-all hover:shadow active:scale-95 cursor-pointer"
+              className="relative flex items-center gap-1.5 sm:gap-2 bg-brand-emerald hover:bg-brand-emerald-dark text-brand-text-light px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg font-medium text-xs sm:text-sm shadow-sm transition-all hover:shadow active:scale-95 cursor-pointer shrink-0"
             >
               <ShoppingBag className="w-4 h-4 text-brand-gold-bright" />
               <span className="font-semibold tracking-wide">Cart</span>

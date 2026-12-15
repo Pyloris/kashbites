@@ -153,6 +153,34 @@ export class ProductService {
             isActive: c.isActive,
         }));
     }
+
+    /**
+     * Estimate Air Express delivery window for a 6-digit Indian PIN code
+     */
+    static async estimateDelivery({ pincode }) {
+        const cleanPin = String(pincode || '').trim();
+        if (!/^[1-9][0-9]{5}$/.test(cleanPin)) {
+            throw ApiError.badRequest('Please enter a valid 6-digit Indian PIN code');
+        }
+
+        const prefix2 = cleanPin.slice(0, 2);
+        const metroPrefixes = new Set(['11', '12', '20', '40', '41', '50', '56', '60', '70']);
+        let estimatedDays = '3–5 business days';
+        if (prefix2 === '19' || prefix2 === '18') {
+            estimatedDays = '1–2 business days';
+        } else if (metroPrefixes.has(prefix2)) {
+            estimatedDays = '2–3 business days';
+        }
+
+        return {
+            serviceable: true,
+            pincode: cleanPin,
+            estimatedDays,
+            courier: 'Air Express from Srinagar',
+            codAvailable: true,
+            message: `Estimated delivery in ${estimatedDays} via Air Express from Srinagar · COD available`,
+        };
+    }
 }
 
 export default ProductService;

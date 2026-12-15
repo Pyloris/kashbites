@@ -1,5 +1,12 @@
 export { ProductGallery } from './product-gallery.jsx';
 export { ProductInfo } from './product-info.jsx';
 export { PurchaseVariantsSection } from './purchase-variants-section.jsx';
+export { TrustStrip } from './trust-strip.jsx';
+export { ComparisonTable } from './comparison-table.jsx';
+export { ProductHighlights } from './product-highlights.jsx';
+export { PurityGuaranteeBanner } from './purity-guarantee-banner.jsx';
+export { ProductFaq } from './product-faq.jsx';
+export { RelatedProducts } from './related-products.jsx';
+export { StickyCartBar } from './sticky-cart-bar.jsx';
 export { ReviewSection } from './review-section.jsx';
 export { ReviewForm } from './review-form.jsx';

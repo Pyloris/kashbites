@@ -17,6 +17,7 @@ import {
 import { adminApi } from '../../../services/admin.api.js';
 import { AdminHeader } from '../components/AdminHeader.jsx';
 import { PurchaseVariantsEditor } from './PurchaseVariantsEditor.jsx';
+import { ProductDetailsContentEditor } from './ProductDetailsContentEditor.jsx';
 
 export const AdminInventoryPage = () => {
   const [products, setProducts] = useState([]);
@@ -49,6 +50,11 @@ export const AdminInventoryPage = () => {
     description: '',
     netWeights: [],
     purchaseVariants: [],
+    ingredients: '',
+    allergenInfo: '',
+    highlights: [],
+    usageWays: [],
+    faqs: [],
   });
 
   // Bulk Price Form State
@@ -141,9 +147,14 @@ export const AdminInventoryPage = () => {
       images: [],
       description: '',
       netWeights: [
-        { weight: '500g', price: '', originalPrice: '', images: [], inStock: true, stockQuantity: 50 },
+        { weight: '500g', price: '', originalPrice: '', tag: '', subtitle: '', images: [], inStock: true, stockQuantity: 50 },
       ],
       purchaseVariants: [],
+      ingredients: '',
+      allergenInfo: '',
+      highlights: [],
+      usageWays: [],
+      faqs: [],
     });
     setShowProductModal(true);
   };
@@ -173,6 +184,8 @@ export const AdminInventoryPage = () => {
             weight: nw.weight || '500g',
             price: nw.price !== undefined ? nw.price : (product.price || ''),
             originalPrice: nw.originalPrice !== undefined ? nw.originalPrice : '',
+            tag: nw.tag || '',
+            subtitle: nw.subtitle || '',
             images: Array.isArray(nw.images) ? nw.images.filter(Boolean) : [],
             inStock: nw.inStock !== false,
             stockQuantity: Number(nw.stockQuantity ?? 50),
@@ -185,6 +198,11 @@ export const AdminInventoryPage = () => {
             linkedProducts: Array.isArray(pv.linkedProducts) ? pv.linkedProducts : [],
           }))
         : [],
+      ingredients: product.ingredients || '',
+      allergenInfo: product.allergenInfo || '',
+      highlights: Array.isArray(product.highlights) ? product.highlights : [],
+      usageWays: Array.isArray(product.usageWays) ? product.usageWays : [],
+      faqs: Array.isArray(product.faqs) ? product.faqs : [],
     });
     setShowProductModal(true);
   };
@@ -204,6 +222,8 @@ export const AdminInventoryPage = () => {
           weight: nextWeight,
           price: lastPrice,
           originalPrice: lastPrice ? Math.round(Number(lastPrice) * 1.25) : '',
+          tag: '',
+          subtitle: '',
           images: [],
           inStock: true,
           stockQuantity: 50,
@@ -318,10 +338,17 @@ export const AdminInventoryPage = () => {
         weight: String(w.weight).trim(),
         price: Number(w.price),
         originalPrice: Number(w.originalPrice || Math.round(Number(w.price) * 1.25)),
+        tag: w.tag ? String(w.tag).trim() : '',
+        subtitle: w.subtitle ? String(w.subtitle).trim() : '',
         images: Array.isArray(w.images) ? w.images.filter(Boolean) : [],
         inStock: w.inStock !== false,
         stockQuantity: Number(w.stockQuantity ?? 50),
       })),
+      ingredients: formData.ingredients || '',
+      allergenInfo: formData.allergenInfo || '',
+      highlights: formData.highlights || [],
+      usageWays: formData.usageWays || [],
+      faqs: formData.faqs || [],
       purchaseVariants: (formData.purchaseVariants || [])
         .filter((pv) => pv && String(pv.name || '').trim())
         .map((pv) => ({
@@ -1120,6 +1147,16 @@ export const AdminInventoryPage = () => {
                   (p) => !editingProduct || String(p._id || p.id) !== String(editingProduct._id || editingProduct.id)
                 )}
                 onNotice={showNotice}
+              />
+
+              {/* Product Specs, Highlights, Usage & FAQs */}
+              <ProductDetailsContentEditor
+                ingredients={formData.ingredients}
+                allergenInfo={formData.allergenInfo}
+                highlights={formData.highlights}
+                usageWays={formData.usageWays}
+                faqs={formData.faqs}
+                onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
               />
 
               {/* Description */}

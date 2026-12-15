@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useCart } from '../../../context/CartContext.jsx';
+import { useLazyCheckDeliveryQuery } from '../../../services/products.api.js';
 import {
   PriceTag,
   RatingStars,
@@ -7,7 +8,9 @@ import {
   Button,
 } from '../../../components/ui/index.js';
 import { BuyNow } from '../../../components/custom/index.js';
-import { ShoppingBag, Truck, RotateCcw } from 'lucide-react';
+import { ShoppingBag, Truck, RotateCcw, Copy, Check, Tag, MapPin, Image as ImageIcon } from 'lucide-react';
+
+const PAYMENT_BADGES = ['UPI', 'Visa', 'Mastercard', 'RuPay', 'Paytm', 'Cash on Delivery'];
 
 export const ProductInfo = ({
   product,
@@ -19,13 +22,43 @@ export const ProductInfo = ({
   reviewsCount,
 }) => {
   const { addToCart } = useCart();
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [pincode, setPincode] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [checkDelivery, { data: deliveryInfo, isFetching: isCheckingPin }] =
+    useLazyCheckDeliveryQuery();
 
   const currentWeightObj =
     product.netWeights?.find((w) => w.weight === selectedWeight) ||
     product.netWeights?.[0];
-  const unitPrice = currentWeightObj?.price || product.price;
+  const unitPrice = Number(currentWeightObj?.price || product.price || 0);
+  const unitOriginal = Number(currentWeightObj?.originalPrice || Math.round(unitPrice * 1.25));
   const currentPrice = unitPrice * quantity;
-  const originalPriceCalculated = Math.round(currentPrice * 1.25);
+  const originalPriceCalculated = unitOriginal * quantity;
+  const firstOrderPrice = Math.round(currentPrice * 0.9);
+
+  const handleCopyFirst10 = () => {
+    if (navigator?.clipboard) {
+      navigator.clipboard.writeText('FIRST10').catch(() => {});
+    }
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2500);
+  };
+
+  const handleCheckPincode = async (e) => {
+    e.preventDefault();
+    setPinError('');
+    const clean = pincode.replace(/[^0-9]/g, '');
+    if (clean.length !== 6) {
+      setPinError('Enter a valid 6-digit Indian PIN code.');
+      return;
+    }
+    try {
+      await checkDelivery(clean).unwrap();
+    } catch (err) {
+      setPinError(err?.data?.message || 'Unable to check delivery for this PIN code.');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -56,28 +89,100 @@ export const ProductInfo = ({
       </div>
 
       <div>
-        <label className="text-xs font-bold uppercase tracking-wider text-brand-emerald block mb-2">
-          Select Nitrogen-Sealed Net Weight:
+        <label className="text-xs font-bold uppercase tracking-wider text-brand-emerald block mb-2.5">
+          Choose your pack:
         </label>
-        <div className="grid grid-cols-3 gap-3">
-          {product.netWeights?.map((nw) => (
-            <button
-              key={nw.weight}
-              onClick={() => onSelectWeight(nw.weight)}
-              className={`p-3 rounded-xl border-2 text-center transition-all cursor-pointer ${
-                selectedWeight === nw.weight
-                  ? 'border-brand-emerald bg-brand-emerald-tint text-brand-emerald font-bold shadow-2xs'
-                  : 'border-brand-sand bg-white text-brand-text-body hover:border-brand-gold'
-              }`}
-            >
-              <span className="block text-sm">{nw.weight}</span>
-              <span className="block text-xs text-brand-gold-dark font-medium">₹{nw.price}</span>
-            </button>
-          ))}
+        <div className="space-y-2.5">
+          {product.netWeights?.map((nw) => {
+            const isSelected = selectedWeight === nw.weight;
+            const thumb =
+              (Array.isArray(nw.images) && nw.images[0]) ||
+              product.primaryImage ||
+              (Array.isArray(product.images) && product.images[0]) ||
+              '';
+            const origPrice = Number(nw.originalPrice || Math.round(Number(nw.price || 0) * 1.25));
+
+            return (
+              <button
+                key={nw.weight}
+                type="button"
+                onClick={() => onSelectWeight(nw.weight)}
+                className={`w-full p-3 rounded-xl border-2 text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                  isSelected
+                    ? 'border-brand-emerald bg-brand-emerald-tint/50 shadow-2xs'
+                    : 'border-brand-sand bg-white hover:border-brand-gold'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {/* Radio indicator */}
+                  <span
+                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                      isSelected ? 'border-brand-emerald' : 'border-brand-sand-dark'
+                    }`}
+                  >
+                    {isSelected && <span className="w-2 h-2 rounded-full bg-brand-emerald" />}
+                  </span>
+
+                  {/* Variation Thumbnail or Fallback */}
+                  {thumb ? (
+                    <img
+                      src={thumb}
+                      alt={nw.weight}
+                      className="w-11 h-11 rounded-lg object-cover border border-brand-sand shrink-0 bg-white"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-lg border border-brand-sand bg-brand-canvas flex items-center justify-center text-brand-text-subtle shrink-0">
+                      <ImageIcon className="w-4 h-4 opacity-50" />
+                    </div>
+                  )}
+
+                  {/* Pack Label, Tag & Subtitle */}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-brand-text-display">
+                        {nw.weight}
+                      </span>
+                      {nw.tag && (
+                        <span className="text-[10px] font-bold text-brand-emerald bg-brand-emerald-tint px-1.5 py-0.5 rounded">
+                          {nw.tag}
+                        </span>
+                      )}
+                      {!nw.tag && Number(nw.price) >= 999 && (
+                        <span className="text-[10px] font-bold text-brand-emerald">
+                          Ships free
+                        </span>
+                      )}
+                    </div>
+                    {nw.subtitle ? (
+                      <span className="block text-[11px] text-brand-text-muted truncate">
+                        {nw.subtitle}
+                      </span>
+                    ) : (
+                      <span className="block text-[11px] text-brand-text-muted">
+                        Nitrogen-sealed pouch
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Price & MRP */}
+                <div className="text-right shrink-0">
+                  <div className="font-mono text-sm font-bold text-brand-text-display">
+                    ₹{nw.price}
+                  </div>
+                  {origPrice > Number(nw.price) && (
+                    <div className="font-mono text-[11px] text-brand-text-subtle line-through">
+                      ₹{origPrice}
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="space-y-3 pt-2">
+      <div className="space-y-3 pt-1">
         <div className="flex items-center gap-3">
           <QuantityStepper
             value={quantity}
@@ -87,26 +192,132 @@ export const ProductInfo = ({
             size="md"
           />
 
-          <Button
-            variant="outline"
-            size="md"
+          <button
+            type="button"
             onClick={() => addToCart(product, selectedWeight, quantity)}
-            className="flex-1"
-            leftIcon={<ShoppingBag className="w-4 h-4" />}
+            className="btn-gloss flex-1 h-12 rounded-xl bg-[#C59432] hover:bg-[#b58529] text-[#0A2416] font-bold text-sm transition-colors cursor-pointer shadow-xs"
           >
-            Add to Harvest Box
-          </Button>
+            Add to cart, ₹{currentPrice}
+          </button>
         </div>
 
         <BuyNow
           product={product}
           selectedWeight={selectedWeight}
           quantity={quantity}
-          className="w-full"
+          showIcon={false}
+          label="Buy now"
+          className="w-full !h-12 !rounded-xl !bg-[#0E331E] hover:!bg-[#0A2416] !text-white font-bold text-sm"
         />
+
+        <div className="px-3.5 py-2 rounded-xl bg-brand-emerald-tint/60 border border-brand-emerald/20 flex items-center gap-2 text-xs text-brand-emerald font-medium">
+          <Truck className="w-4 h-4 shrink-0" />
+          <span>
+            {currentPrice >= 999
+              ? 'This order qualifies for FREE Air Express delivery!'
+              : `Only ₹${999 - currentPrice} more for free delivery.`}
+          </span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 pt-4 border-t border-brand-sand">
+      {/* First Order FIRST10 Promo Callout */}
+      <div className="p-3.5 rounded-xl bg-brand-gold-tint border border-brand-gold/40 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs">
+          <Tag className="w-4 h-4 text-brand-gold-dark shrink-0" />
+          <div>
+            <span className="font-bold text-brand-text-display">
+              First order? Pay ₹{firstOrderPrice}
+            </span>
+            <span className="text-brand-text-muted block text-[11px]">
+              Get 10% off with code <strong className="text-brand-emerald">FIRST10</strong>
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleCopyFirst10}
+          className="btn-gloss-subtle inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-brand-sand text-[11px] font-bold text-brand-emerald hover:bg-brand-emerald-tint transition-colors cursor-pointer shrink-0"
+        >
+          {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+
+      {/* Delivery PIN Code Checker */}
+      <div className="p-3.5 rounded-xl bg-white border border-brand-sand space-y-2">
+        <label className="text-xs font-bold text-brand-text-display block">
+          When will it reach you?
+        </label>
+        <form onSubmit={handleCheckPincode} className="flex gap-2">
+          <div className="relative flex-1">
+            <MapPin className="w-3.5 h-3.5 text-brand-text-subtle absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              maxLength={6}
+              value={pincode}
+              onChange={(e) => setPincode(e.target.value.replace(/[^0-9]/g, ''))}
+              placeholder="Enter 6-digit PIN code (e.g. 110001)"
+              className="w-full pl-8 pr-3 py-2 rounded-lg border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
+            />
+          </div>
+          <Button type="submit" variant="outline" size="sm" loading={isCheckingPin}>
+            Check
+          </Button>
+        </form>
+        {pinError && <p className="text-[11px] text-red-600">{pinError}</p>}
+        {deliveryInfo && !pinError && (
+          <p className="text-[11px] text-brand-emerald font-semibold">
+            {deliveryInfo.message}
+          </p>
+        )}
+      </div>
+
+      {/* Payment Method Badges */}
+      <div className="flex flex-wrap gap-1.5">
+        {PAYMENT_BADGES.map((badge) => (
+          <span
+            key={badge}
+            className="px-2.5 py-1 rounded-md border border-brand-sand bg-white text-[10px] font-semibold text-brand-text-muted"
+          >
+            {badge}
+          </span>
+        ))}
+      </div>
+
+      {/* Product Details Spec Table */}
+      <div className="p-4 rounded-xl bg-white border border-brand-sand space-y-2.5">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-brand-emerald">
+          Product details
+        </h3>
+        <dl className="divide-y divide-brand-sand/60 text-xs">
+          <div className="py-2 flex justify-between gap-4">
+            <dt className="text-brand-text-muted">Net weight</dt>
+            <dd className="font-semibold text-brand-text-display text-right">
+              {selectedWeight} in every pouch
+            </dd>
+          </div>
+          <div className="py-2 flex justify-between gap-4">
+            <dt className="text-brand-text-muted">Ingredients</dt>
+            <dd className="font-semibold text-brand-text-display text-right">
+              {product.ingredients || `100% pure ${product.name}, nothing else`}
+            </dd>
+          </div>
+          <div className="py-2 flex justify-between gap-4">
+            <dt className="text-brand-text-muted">Origin</dt>
+            <dd className="font-semibold text-brand-text-display text-right">
+              {product.origin || 'Kashmir, bought direct from growers'}
+            </dd>
+          </div>
+          <div className="py-2 flex justify-between gap-4">
+            <dt className="text-brand-text-muted">Allergen</dt>
+            <dd className="font-semibold text-brand-text-display text-right">
+              {product.allergenInfo || 'Packed in a facility handling tree nuts'}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-brand-sand">
         <div className="flex items-center gap-2 text-xs text-brand-text-muted">
           <Truck className="w-4 h-4 text-brand-gold shrink-0" />
           <span>Express 2-3 Day Air Delivery</span>
@@ -117,9 +328,9 @@ export const ProductInfo = ({
         </div>
       </div>
 
-      <div className="pt-2">
+      <div className="pt-1">
         <h3 className="text-xs font-bold uppercase tracking-wider text-brand-emerald mb-1">
-          Valley Heritage & Nutrition
+          Valley Heritage &amp; Nutrition
         </h3>
         <p className="text-xs text-brand-text-muted leading-relaxed">
           {product.description}

@@ -29,10 +29,13 @@ export const normalizeProduct = (raw) => {
             ? raw.netWeights.map((nw) => ({
                 weight: nw.weight,
                 price: Number(nw.price),
+                originalPrice: nw.originalPrice ? Number(nw.originalPrice) : Math.round(Number(nw.price) * 1.25),
+                tag: nw.tag || '',
+                subtitle: nw.subtitle || '',
                 images: Array.isArray(nw.images) ? nw.images.filter(Boolean) : [],
                 inStock: nw.inStock !== false,
             }))
-            : [{ weight: '500g', price: Number(raw.price ?? 499), images: [], inStock: raw.inStock !== false }],
+            : [{ weight: '500g', price: Number(raw.price ?? 499), originalPrice: Math.round(Number(raw.price ?? 499) * 1.25), tag: '', subtitle: '', images: [], inStock: raw.inStock !== false }],
         nutrition: raw.nutrition || {
             calories: '654 kcal',
             protein: '15.2g',
@@ -66,6 +69,12 @@ export const normalizeProduct = (raw) => {
             '100% Kashmir Origin',
             raw.promotionalOfferTag || raw.discountBadge || 'Direct from Growers',
         ],
+        ingredients: raw.ingredients || '',
+        allergenInfo: raw.allergenInfo || '',
+        highlights: Array.isArray(raw.highlights) ? raw.highlights : [],
+        usageWays: Array.isArray(raw.usageWays) ? raw.usageWays : [],
+        faqs: Array.isArray(raw.faqs) ? raw.faqs : [],
+        comparisonPoints: Array.isArray(raw.comparisonPoints) ? raw.comparisonPoints : [],
         purchaseVariants: Array.isArray(raw.purchaseVariants)
             ? raw.purchaseVariants.filter((pv) => pv && pv.isActive !== false)
             : [],
@@ -114,6 +123,10 @@ export const productsApi = baseApi.injectEndpoints({
       transformResponse: (response) => response?.data || [],
       providesTags: ['Category'],
     }),
+    checkDelivery: builder.query({
+      query: (pincode) => `/products/delivery-estimate?pincode=${encodeURIComponent(pincode)}`,
+      transformResponse: (response) => response?.data || null,
+    }),
   }),
   overrideExisting: false,
 });
@@ -122,4 +135,5 @@ export const {
   useGetProductsQuery,
   useGetProductByIdQuery,
   useGetCategoriesQuery,
+  useLazyCheckDeliveryQuery,
 } = productsApi;

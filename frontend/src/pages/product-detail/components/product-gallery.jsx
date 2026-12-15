@@ -8,6 +8,7 @@ export const ProductGallery = ({
   onSelectImage,
   onOpenCert,
   onOpenVideo,
+  discountPercent = 0,
 }) => {
   return (
     <div className="space-y-4">
@@ -17,8 +18,11 @@ export const ProductGallery = ({
           alt={product.name}
           className="w-full h-full object-cover"
         />
-        <div className="absolute top-3 left-3">
+        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
           <Badge variant="origin">{product.origin}</Badge>
+          {discountPercent > 0 && (
+            <Badge variant="gold">{discountPercent}% OFF</Badge>
+          )}
         </div>
       </div>
 

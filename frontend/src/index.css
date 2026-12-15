@@ -106,3 +106,68 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/* Sweeping white gloss shine for CTA buttons */
+@keyframes kashbites-btn-gloss {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  45%,
+  100% {
+    transform: translateX(280%) skewX(-22deg);
+  }
+}
+
+.btn-gloss,
+.btn-gloss-subtle {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gloss::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: kashbites-btn-gloss 3.2s ease-in-out infinite;
+}
+
+.btn-gloss-subtle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(197, 148, 50, 0) 0%,
+    rgba(197, 148, 50, 0.22) 50%,
+    rgba(197, 148, 50, 0) 100%
+  );
+  pointer-events: none;
+  animation: kashbites-btn-gloss 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-gloss::after,
+  .btn-gloss-subtle::after {
+    animation: none;
+    display: none;
+  }
+}

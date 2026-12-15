@@ -5,11 +5,21 @@ import {
   HeroSectionV2,
   TrustSection,
   CategoryBar,
+  PromoStrip,
+  ValuePacksSection,
+  OrchardJourney,
+  HomeTestimonials,
+  HarvestNewsletter,
   SignatureBoxBanner,
   KashmirOriginStory,
 } from './components/index.js';
+import {
+  ComparisonTable,
+  PurityGuaranteeBanner,
+  ProductFaq,
+} from '../product-detail/components/index.js';
 import { ProductCard } from '../../components/custom/index.js';
-import { Button, SectionHeader } from '../../components/ui/index.js';
+import { Button } from '../../components/ui/index.js';
 
 export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) => {
   const navigate = useNavigate();
@@ -60,25 +70,19 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
   return (
     <div className="bg-brand-canvas">
       {/* 1. Hero Section */}
-      <HeroSectionV2 onExplore={handleHeroExplore} />
+      <HeroSectionV2
+        onExplore={handleHeroExplore}
+        onSeePacks={() => {
+          const el = document.getElementById('packs') || document.getElementById('products-section');
+          el?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
 
-      {/* 2. Trust Pillars Bar */}
-      {/* <TrustSection /> */}
+      {/* 2. 4-Column Trust Bar */}
+      <TrustSection />
 
-      {/* 3. Products, Offers & Categories Section */}
-      <section id="products-section" className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <SectionHeader
-            eyebrow="Fresh 2026 Valley Harvest"
-            title="Explore Authentic Kashmiri Dry Fruits"
-            align="left"
-          />
-
-          <p className="text-xs sm:text-sm text-brand-text-muted max-w-md">
-            Handpicked from the orchards of Shopian, Pulwama, and Ganderbal. Cold-vacuum packed in Srinagar with certified zero-bleach purity.
-          </p>
-        </div> */}
-
+      {/* 3. Shop Our Dry Fruits Section */}
+      <section id="products-section" className="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <CategoryBar
           categories={categories}
           selectedCategory={selectedCategory}
@@ -88,9 +92,9 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
         />
 
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-96 rounded-2xl bg-brand-sand/50 animate-pulse"></div>
+              <div key={i} className="h-72 sm:h-96 rounded-2xl bg-brand-sand/50 animate-pulse"></div>
             ))}
           </div>
         ) : products.length === 0 ? (
@@ -106,7 +110,7 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {products.map((product) => (
               <ProductCard key={product._id} product={product} onSelect={handleSelectProduct} />
             ))}
@@ -114,11 +118,34 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
         )}
       </section>
 
-      {/* 4. Signature Royal Emerald Gift Hamper Spotlight */}
-      <SignatureBoxBanner comboProduct={signatureProduct} onSelectProduct={handleSelectProduct} />
+      {/* 4. Promo & Value Strip */}
+      <PromoStrip />
 
-      {/* 5. Provenance & Harvest Heritage Story */}
+      {/* 5. Buy More, Pay Less Value Packs (Emerald Banner) */}
+      <ValuePacksSection products={allProducts} onSelectProduct={handleSelectProduct} />
+
+      {/* 6. Why People Switch to KashBites */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ComparisonTable />
+      </div>
+
+      {/* 8. From Our Orchards to Your Kitchen */}
+      <OrchardJourney />
+
+      {/* 9. Provenance & Harvest Heritage Story */}
       <KashmirOriginStory />
+
+      {/* 10. Top Customer Testimonials */}
+      <HomeTestimonials />
+
+      {/* 11. Purity Guarantee Banner & FAQs */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <PurityGuaranteeBanner />
+        <ProductFaq />
+      </div>
+
+      {/* 12. Be First to the New Harvest */}
+      <HarvestNewsletter />
     </div>
   );
 };

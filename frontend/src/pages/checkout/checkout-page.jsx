@@ -45,9 +45,9 @@ const loadRazorpayScript = () => {
 };
 
 const STEPS = [
-  { id: 1, title: 'Delivery Address', subtitle: 'Choose or add address & contact' },
-  { id: 2, title: 'Payment & Pay', subtitle: 'Select payment method & complete' },
-  { id: 3, title: 'Order Confirmed', subtitle: 'Receipt & tracking details' },
+  { id: 1, title: 'Delivery Address', shortTitle: 'Address', subtitle: 'Choose or add address & contact' },
+  { id: 2, title: 'Payment & Pay', shortTitle: 'Payment', subtitle: 'Select payment method & complete' },
+  { id: 3, title: 'Order Confirmed', shortTitle: 'Confirmed', subtitle: 'Receipt & tracking details' },
 ];
 
 export const CheckoutPage = () => {
@@ -79,6 +79,7 @@ export const CheckoutPage = () => {
   const [cancelTemporaryOrder] = useCancelTemporaryOrderMutation();
 
   const [currentStep, setCurrentStep] = useState(1);
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
   const [selectedSavedAddrId, setSelectedSavedAddrId] = useState(null);
   const [address, setAddress] = useState({
     fullName: user?.name || '',
@@ -412,11 +413,50 @@ export const CheckoutPage = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Mobile Collapsible Order Summary */}
+          {currentStep !== 3 && (
+            <div className="lg:hidden bg-white rounded-2xl border border-brand-sand overflow-hidden shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setShowMobileSummary(!showMobileSummary)}
+                className="w-full px-4 py-3.5 flex items-center justify-between text-xs font-bold text-brand-text-display cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <ShoppingBag className="w-4 h-4 text-brand-emerald" />
+                  <span>
+                    {showMobileSummary ? 'Hide Order Summary' : 'Show Order Summary'} ({checkoutItems.length})
+                  </span>
+                </span>
+                <span className="font-mono text-sm text-brand-emerald">₹{checkoutTotal}</span>
+              </button>
+              {showMobileSummary && (
+                <div className="px-4 pb-4 pt-2 border-t border-brand-sand space-y-2.5 text-xs">
+                  {checkoutItems.map((item, idx) => (
+                    <div key={idx} className="flex justify-between gap-2">
+                      <span className="text-brand-text-muted truncate">
+                        {item.quantity}x {item.name} ({item.weight})
+                      </span>
+                      <span className="font-mono font-semibold text-brand-text-display shrink-0">
+                        ₹{Number(item.price) * Number(item.quantity)}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="pt-2 border-t border-brand-sand flex justify-between text-brand-text-muted">
+                    <span>Shipping:</span>
+                    <span className="font-mono font-bold text-brand-emerald">
+                      {checkoutShippingFee === 0 ? 'FREE' : `₹${checkoutShippingFee}`}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* LEFT: Stepper & Active Stage */}
           <div className={currentStep === 3 ? 'lg:col-span-12 space-y-6' : 'lg:col-span-8 space-y-6'}>
             {/* Stepper Progress Bar */}
-            <div className="bg-white rounded-2xl border border-brand-sand p-4 sm:p-5 shadow-xs">
+            <div className="bg-white rounded-2xl border border-brand-sand p-3 sm:p-5 shadow-xs">
               <div className="grid grid-cols-3 gap-2 sm:gap-4">
                 {STEPS.map((step) => {
                   const isDone = currentStep > step.id;
@@ -428,7 +468,7 @@ export const CheckoutPage = () => {
                       type="button"
                       disabled={!canJumpBack}
                       onClick={() => canJumpBack && setCurrentStep(1)}
-                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all ${
+                      className={`flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1.5 sm:gap-2.5 p-2 sm:p-2.5 rounded-xl border transition-all ${
                         isActive
                           ? 'border-brand-emerald bg-brand-emerald-tint/60'
                           : isDone
@@ -437,7 +477,7 @@ export const CheckoutPage = () => {
                       }`}
                     >
                       <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                        className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shrink-0 ${
                           isDone
                             ? 'bg-brand-emerald text-white'
                             : isActive
@@ -445,11 +485,12 @@ export const CheckoutPage = () => {
                             : 'bg-brand-sand text-brand-text-muted'
                         }`}
                       >
-                        {isDone ? <Check className="w-4 h-4" /> : step.id}
+                        {isDone ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : step.id}
                       </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-brand-text-display truncate">
-                          {step.title}
+                      <div className="min-w-0 w-full">
+                        <div className="text-[11px] sm:text-xs font-bold text-brand-text-display leading-tight">
+                          <span className="sm:hidden">{step.shortTitle}</span>
+                          <span className="hidden sm:inline">{step.title}</span>
                         </div>
                         <div className="text-[10px] text-brand-text-muted truncate hidden sm:block">
                           {step.subtitle}
@@ -468,11 +509,11 @@ export const CheckoutPage = () => {
             {currentStep === 1 && (
               <form
                 onSubmit={handleContinueToPayment}
-                className="bg-white rounded-2xl border border-brand-sand p-5 sm:p-6 shadow-xs space-y-6"
+                className="bg-white rounded-2xl border border-brand-sand p-4 sm:p-6 shadow-xs space-y-5 sm:space-y-6"
               >
-                <div className="flex items-center justify-between border-b border-brand-sand pb-3">
+                <div className="flex items-start sm:items-center justify-between gap-3 border-b border-brand-sand pb-3">
                   <div>
-                    <h2 className="font-serif-brand text-xl font-bold text-brand-text-display">
+                    <h2 className="font-serif-brand text-lg sm:text-xl font-bold text-brand-text-display">
                       1. Delivery Address &amp; Contact Details
                     </h2>
                     <p className="text-xs text-brand-text-muted">
@@ -551,7 +592,7 @@ export const CheckoutPage = () => {
                 {/* Address Form Fields */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
-                    label="Full Name *"
+                    label="Full Name"
                     type="text"
                     required
                     placeholder="e.g. Rahul Sharma"
@@ -560,7 +601,7 @@ export const CheckoutPage = () => {
                   />
 
                   <Input
-                    label="Phone Number (for SMS & tracking) *"
+                    label="Phone Number (for SMS & tracking)"
                     type="tel"
                     required
                     placeholder="e.g. 9876543210"
@@ -570,7 +611,7 @@ export const CheckoutPage = () => {
 
                   <div className="sm:col-span-2">
                     <Input
-                      label="Email Address (for invoice & digital receipt) *"
+                      label="Email Address (for invoice & digital receipt)"
                       type="email"
                       required
                       placeholder="e.g. rahul.sharma@example.com"
@@ -581,7 +622,7 @@ export const CheckoutPage = () => {
 
                   <div className="sm:col-span-2">
                     <Input
-                      label="Flat / House No. / Street Address *"
+                      label="Flat / House No. / Street Address"
                       type="text"
                       required
                       placeholder="House/Apartment, Street name, Locality"
@@ -601,7 +642,7 @@ export const CheckoutPage = () => {
                   </div>
 
                   <Input
-                    label="City / Town *"
+                    label="City / Town"
                     type="text"
                     required
                     placeholder="e.g. New Delhi, Mumbai, Srinagar"
@@ -610,7 +651,7 @@ export const CheckoutPage = () => {
                   />
 
                   <Input
-                    label="State *"
+                    label="State"
                     type="text"
                     required
                     placeholder="e.g. Jammu & Kashmir, Delhi, Maharashtra"
@@ -620,7 +661,7 @@ export const CheckoutPage = () => {
 
                   <div className="sm:col-span-2">
                     <Input
-                      label="6-Digit PIN Code *"
+                      label="6-Digit PIN Code"
                       type="text"
                       required
                       maxLength={6}
@@ -638,6 +679,7 @@ export const CheckoutPage = () => {
                     type="submit"
                     variant="primary"
                     size="lg"
+                    className="w-full sm:w-auto btn-gloss"
                     rightIcon={<ArrowRight className="w-4 h-4" />}
                   >
                     Continue to Payment
@@ -713,11 +755,12 @@ export const CheckoutPage = () => {
                   </button>
                 </div>
 
-                <div className="pt-4 border-t border-brand-sand flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-4 border-t border-brand-sand flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                   <Button
                     type="button"
                     variant="outline"
                     size="md"
+                    className="w-full sm:w-auto"
                     leftIcon={<ChevronLeft className="w-4 h-4" />}
                     onClick={() => setCurrentStep(1)}
                     disabled={isSubmitting}
@@ -729,6 +772,7 @@ export const CheckoutPage = () => {
                     type="button"
                     variant="primary"
                     size="lg"
+                    className="w-full sm:w-auto btn-gloss"
                     disabled={isSubmitting || checkoutItems.length === 0}
                     loading={isSubmitting}
                     leftIcon={

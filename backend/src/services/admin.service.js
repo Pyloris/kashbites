@@ -307,6 +307,8 @@ export class AdminService {
                     weight: String(w.weight || '500g').trim(),
                     price: Number(w.price || price || 0),
                     originalPrice: Number(w.originalPrice || Math.round(Number(w.price || price || 0) * 1.25)),
+                    tag: w.tag ? String(w.tag).trim() : '',
+                    subtitle: w.subtitle ? String(w.subtitle).trim() : '',
                     images: Array.isArray(w.images)
                         ? w.images.map((img) => String(img || '').trim()).filter(Boolean)
                         : [],
@@ -354,6 +356,20 @@ export class AdminService {
             certificate: payload.certificate || null,
             packagingVideo: payload.packagingVideo || null,
             badges: Array.isArray(badges) ? badges : [],
+            ingredients: String(payload.ingredients || '').trim(),
+            allergenInfo: String(payload.allergenInfo || '').trim(),
+            highlights: Array.isArray(payload.highlights)
+                ? payload.highlights.filter((h) => h && h.title).map((h) => ({ title: String(h.title).trim(), description: String(h.description || '').trim() }))
+                : [],
+            usageWays: Array.isArray(payload.usageWays)
+                ? payload.usageWays.filter((u) => u && u.title).map((u) => ({ title: String(u.title).trim(), description: String(u.description || '').trim() }))
+                : [],
+            faqs: Array.isArray(payload.faqs)
+                ? payload.faqs.filter((f) => f && f.question).map((f) => ({ question: String(f.question).trim(), answer: String(f.answer || '').trim() }))
+                : [],
+            comparisonPoints: Array.isArray(payload.comparisonPoints)
+                ? payload.comparisonPoints.filter((c) => c && c.feature).map((c) => ({ feature: String(c.feature).trim(), kashbites: c.kashbites !== false, marketBrand: Boolean(c.marketBrand) }))
+                : [],
             purchaseVariants: syncedPurchaseVariants,
             featured: Boolean(featured),
             isCombo: Boolean(isCombo || category.toLowerCase().includes('combo')),
@@ -421,6 +437,8 @@ export class AdminService {
                     weight: String(w.weight || '500g').trim(),
                     price: Number(w.price || 499),
                     originalPrice: Number(w.originalPrice || Math.round(Number(w.price || 499) * 1.25)),
+                    tag: w.tag ? String(w.tag).trim() : '',
+                    subtitle: w.subtitle ? String(w.subtitle).trim() : '',
                     images: Array.isArray(w.images)
                         ? w.images.map((img) => String(img || '').trim()).filter(Boolean)
                         : [],
@@ -434,6 +452,29 @@ export class AdminService {
                 updates.purchaseVariants,
                 existing.purchaseVariants || []
             );
+        }
+
+        if (updates.ingredients !== undefined) parsedUpdates.ingredients = String(updates.ingredients || '').trim();
+        if (updates.allergenInfo !== undefined) parsedUpdates.allergenInfo = String(updates.allergenInfo || '').trim();
+        if (Array.isArray(updates.highlights)) {
+            parsedUpdates.highlights = updates.highlights
+                .filter((h) => h && h.title)
+                .map((h) => ({ title: String(h.title).trim(), description: String(h.description || '').trim() }));
+        }
+        if (Array.isArray(updates.usageWays)) {
+            parsedUpdates.usageWays = updates.usageWays
+                .filter((u) => u && u.title)
+                .map((u) => ({ title: String(u.title).trim(), description: String(u.description || '').trim() }));
+        }
+        if (Array.isArray(updates.faqs)) {
+            parsedUpdates.faqs = updates.faqs
+                .filter((f) => f && f.question)
+                .map((f) => ({ question: String(f.question).trim(), answer: String(f.answer || '').trim() }));
+        }
+        if (Array.isArray(updates.comparisonPoints)) {
+            parsedUpdates.comparisonPoints = updates.comparisonPoints
+                .filter((c) => c && c.feature)
+                .map((c) => ({ feature: String(c.feature).trim(), kashbites: c.kashbites !== false, marketBrand: Boolean(c.marketBrand) }));
         }
 
         const updated = {

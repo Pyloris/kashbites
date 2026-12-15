@@ -7,6 +7,7 @@ router.get('/', ProductController.getAllProducts);
 router.get('/combos', ProductController.getFeaturedCombos);
 router.get('/categories', ProductController.getCategories);
 router.get('/offers', ProductController.getActiveOffers);
+router.get('/delivery-estimate', ProductController.estimateDelivery);
 router.get('/:id', ProductController.getProductById);
 
 export default router;

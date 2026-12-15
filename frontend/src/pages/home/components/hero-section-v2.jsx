@@ -14,12 +14,12 @@ const HERO_VIDEOS = [
     subtitle:
       'Centennial Himalayan orchard harvests naturally rich in virgin oils and authentic crunch. Hand-picked, unbleached, and sealed fresh in Srinagar.',
     badge: 'Mamra Almonds',
-    videoSrc: '/assets/videos/almond.mp4',
-    ctaText: 'Explore Full Catalog',
+    videoSrc: '/assets/videos/new_almond.mp4',
+    ctaText: 'Shop the full range',
   },
 ];
 
-export const HeroSectionV2 = ({ onExplore }) => {
+export const HeroSectionV2 = ({ onExplore, onSeePacks }) => {
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
 
@@ -55,10 +55,13 @@ export const HeroSectionV2 = ({ onExplore }) => {
       {/* Main Hero Content */}
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-24 relative z-10 flex-1 flex items-center">
         <div className="max-w-2xl flex flex-col justify-center">
-          <div className="inline-flex items-center gap-2 mb-5">
+          <div className="flex flex-wrap items-center gap-2 mb-5">
             <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-brand-gold bg-brand-emerald-dark/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-brand-gold/30">
               <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
               {currentVideo.kicker}
+            </span>
+            <span className="text-xs font-bold text-brand-emerald-darker bg-brand-gold-bright px-3 py-1.5 rounded-full shadow-xs">
+              10% off with FIRST10
             </span>
           </div>
 
@@ -70,14 +73,23 @@ export const HeroSectionV2 = ({ onExplore }) => {
             {currentVideo.subtitle}
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <Button
               variant="gold"
               size="lg"
+              className="btn-gloss"
               onClick={() => onExplore?.('all')}
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
               {currentVideo.ctaText}
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => onSeePacks?.()}
+              className="!border-white/40 !text-white hover:!bg-white/10"
+            >
+              See all packs
             </Button>
           </div>
 
@@ -111,28 +123,6 @@ export const HeroSectionV2 = ({ onExplore }) => {
         >
           {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-brand-gold" />}
         </button>
-      </div>
-
-      {/* Bottom Trust Strip */}
-      <div className="relative z-10 border-t border-brand-emerald/30 bg-brand-emerald-deep/95 backdrop-blur-sm py-4 px-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-around gap-4 text-xs text-brand-emerald-light">
-          <div className="flex items-center gap-2">
-            <Mountain className="w-4 h-4 text-brand-gold" />
-            <span>100% Kashmir Valley Harvest</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-brand-gold" />
-            <span>FSSAI & Directorate of Horticulture Certified</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-brand-gold" />
-            <span>Hermetic Cold Nitrogen Packing in Srinagar</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-brand-gold" />
-            <span>Air Express Direct to Your Doorstep</span>
-          </div>
-        </div>
       </div>
     </section>
   );

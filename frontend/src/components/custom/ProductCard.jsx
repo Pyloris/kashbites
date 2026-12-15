@@ -65,7 +65,7 @@ export const ProductCard = ({ product, onSelect }) => {
           )}
         </div>
 
-        <Card.Body className="space-y-3">
+        <Card.Body className="!p-3 sm:!p-4 space-y-2.5 sm:space-y-3">
           <div>
             <RatingStars
               rating={product.rating}
@@ -73,21 +73,21 @@ export const ProductCard = ({ product, onSelect }) => {
               size="sm"
               showScore
             />
-            <h3 className="font-serif-brand text-lg font-bold text-brand-text-display group-hover:text-brand-emerald transition-colors line-clamp-1 mt-1">
+            <h3 className="font-serif-brand text-sm sm:text-lg font-bold text-brand-text-display group-hover:text-brand-emerald transition-colors line-clamp-2 leading-snug mt-1">
               {product.name}
             </h3>
-            <p className="text-xs text-brand-text-muted line-clamp-2 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-brand-text-muted line-clamp-2 mt-0.5">
               {product.subtitle}
             </p>
           </div>
 
           {product.netWeights?.length > 1 && (
-            <div className="flex gap-1.5 flex-wrap">
+            <div className="flex gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
               {product.netWeights.map((nw) => (
                 <button
                   key={nw.weight}
                   onClick={(e) => handleWeightClick(e, nw.weight)}
-                  className={`px-2.5 py-1 text-[11px] rounded-lg border transition-all cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] rounded-lg border transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     selectedWeight === nw.weight
                       ? 'border-brand-emerald bg-brand-emerald text-white font-bold'
                       : 'border-brand-sand bg-white text-brand-text-body hover:border-brand-gold'
@@ -103,18 +103,18 @@ export const ProductCard = ({ product, onSelect }) => {
             price={currentPrice}
             currentPrice={currentPrice}
             originalPrice={originalPrice}
-            size="md"
+            size="sm"
             showSavings
           />
         </Card.Body>
       </div>
 
-      <Card.Footer className="pt-0 pb-4 px-4 gap-2 flex flex-col sm:flex-row">
+      <Card.Footer className="!p-3 sm:!p-4 !pt-3 sm:!pt-3.5 gap-2 flex flex-col sm:flex-row">
         <Button
           variant="outline"
           size="sm"
           onClick={handleAddToCart}
-          className="flex-1"
+          className="flex-1 btn-gloss-subtle"
           leftIcon={<ShoppingBag className="w-3.5 h-3.5" />}
         >
           Add

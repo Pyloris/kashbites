@@ -29,6 +29,12 @@ export class ProductController {
         const offers = await ProductService.getActiveOffers();
         return ApiResponse.success(res, offers, 'Active offers retrieved successfully');
     });
+
+    static estimateDelivery = catchError(async (req, res) => {
+        const { pincode } = req.query;
+        const result = await ProductService.estimateDelivery({ pincode });
+        return ApiResponse.success(res, result, 'Delivery estimate calculated successfully');
+    });
 }
 
 // Named exports for backward compatibility if any file imports direct function names
@@ -37,5 +43,6 @@ export const getProductById = ProductController.getProductById;
 export const getFeaturedCombos = ProductController.getFeaturedCombos;
 export const getCategories = ProductController.getCategories;
 export const getActiveOffers = ProductController.getActiveOffers;
+export const estimateDelivery = ProductController.estimateDelivery;
 
 export default ProductController;

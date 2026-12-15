@@ -3,6 +3,12 @@ import { ApiResponse } from '../utils/api-response.js';
 import { ReviewService } from '../services/review.service.js';
 
 export class ReviewController {
+    static getTopReviews = catchError(async (req, res) => {
+        const { limit } = req.query;
+        const reviews = await ReviewService.getTop({ limit });
+        return ApiResponse.success(res, reviews, 'Top reviews retrieved successfully');
+    });
+
     static getReviewsByProduct = catchError(async (req, res) => {
         const { productId } = req.params;
         const reviews = await ReviewService.getByProductId({ productId });
@@ -25,6 +31,7 @@ export class ReviewController {
 }
 
 // Named exports for backward compatibility
+export const getTopReviews = ReviewController.getTopReviews;
 export const getReviewsByProduct = ReviewController.getReviewsByProduct;
 export const createReview = ReviewController.createReview;
 

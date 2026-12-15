@@ -16,6 +16,8 @@ const ProductSchema = new Schema({
             weight: { type: String, required: true },
             price: { type: Number, required: true },
             originalPrice: { type: Number },
+            tag: { type: String },
+            subtitle: { type: String },
             images: [{ type: String }],
             inStock: { type: Boolean, default: true },
             stockQuantity: { type: Number, default: 50 },
@@ -47,6 +49,33 @@ const ProductSchema = new Schema({
         steps: [{ type: String }],
     },
     badges: [{ type: String }],
+    ingredients: { type: String, default: '' },
+    allergenInfo: { type: String, default: '' },
+    highlights: [
+        {
+            title: { type: String },
+            description: { type: String },
+        },
+    ],
+    usageWays: [
+        {
+            title: { type: String },
+            description: { type: String },
+        },
+    ],
+    faqs: [
+        {
+            question: { type: String },
+            answer: { type: String },
+        },
+    ],
+    comparisonPoints: [
+        {
+            feature: { type: String },
+            kashbites: { type: Boolean, default: true },
+            marketBrand: { type: Boolean, default: false },
+        },
+    ],
     purchaseVariants: [
         {
             name: { type: String, required: true },

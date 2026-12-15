@@ -9,6 +9,13 @@ import {
   ProductGallery,
   ProductInfo,
   PurchaseVariantsSection,
+  TrustStrip,
+  ComparisonTable,
+  ProductHighlights,
+  PurityGuaranteeBanner,
+  ProductFaq,
+  RelatedProducts,
+  StickyCartBar,
   ReviewSection,
   ReviewForm,
 } from './components/index.js';
@@ -37,20 +44,11 @@ const ProductDetailContent = ({ product, onBack }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product._id]);
 
-  useEffect(() => {
-    setSelectedImageIndex(0);
-  }, [selectedWeight, product._id]);
-
   const activeWeightObj = product.netWeights?.find((w) => w.weight === selectedWeight);
-  const galleryImages =
-    Array.isArray(activeWeightObj?.images) && activeWeightObj.images.length > 0
-      ? activeWeightObj.images
-      : product.images;
-  const galleryProduct = {
-    ...product,
-    images: galleryImages,
-    primaryImage: galleryImages?.[0] || product.primaryImage,
-  };
+  const unitPrice = Number(activeWeightObj?.price || product.price || 0);
+  const unitOriginal = Number(activeWeightObj?.originalPrice || Math.round(unitPrice * 1.25));
+  const discountPercent =
+    unitOriginal > unitPrice ? Math.round(((unitOriginal - unitPrice) / unitOriginal) * 100) : 0;
 
   const handleReviewSubmit = async (reviewData) => {
     try {
@@ -94,15 +92,16 @@ const ProductDetailContent = ({ product, onBack }) => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 md:pb-0">
+        <div id="buy" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-6">
             <ProductGallery
-              product={galleryProduct}
+              product={product}
               selectedImageIndex={selectedImageIndex}
               onSelectImage={setSelectedImageIndex}
               onOpenCert={() => setIsCertModalOpen(true)}
               onOpenVideo={() => setIsVideoModalOpen(true)}
+              discountPercent={discountPercent}
             />
           </div>
 
@@ -119,7 +118,15 @@ const ProductDetailContent = ({ product, onBack }) => {
           </div>
         </div>
 
+        <TrustStrip />
+
+        <ComparisonTable product={product} />
+
+        <ProductHighlights product={product} />
+
         <PurchaseVariantsSection product={product} />
+
+        <PurityGuaranteeBanner />
 
         <ReviewSection
           reviews={reviews}
@@ -129,7 +136,17 @@ const ProductDetailContent = ({ product, onBack }) => {
         >
           <ReviewForm onSubmitReview={handleReviewSubmit} />
         </ReviewSection>
+
+        <ProductFaq product={product} />
+
+        <RelatedProducts currentProductId={product._id} />
       </div>
+
+      <StickyCartBar
+        product={product}
+        selectedWeight={selectedWeight}
+        quantity={quantity}
+      />
 
       <CertificateModal
         isOpen={isCertModalOpen}

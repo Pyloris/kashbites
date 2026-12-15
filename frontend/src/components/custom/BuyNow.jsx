@@ -55,7 +55,7 @@ export const BuyNow = ({
       size={size}
       onClick={handleBuyNow}
       loading={isProcessing}
-      className={className}
+      className={`btn-gloss ${className}`}
       leftIcon={showIcon ? <Zap className="w-4 h-4 text-brand-gold fill-current" /> : undefined}
     >
       {displayText}

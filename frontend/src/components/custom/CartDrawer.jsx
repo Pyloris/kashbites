@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCart } from '../../context/CartContext.jsx';
-import { Drawer, Button, QuantityStepper, PriceTag } from '../ui/index.js';
-import { ShoppingBag, ArrowRight, Trash2, ShieldCheck, Tag } from 'lucide-react';
+import { Drawer, Button, QuantityStepper } from '../ui/index.js';
+import { ShoppingBag, ArrowRight, Trash2, Tag, Truck, X, Image as ImageIcon } from 'lucide-react';
 
 export const CartDrawer = ({ onProceedToCheckout }) => {
   const {
@@ -12,8 +12,10 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
     discount,
     shippingFee,
     total,
+    totalItemsCount,
     couponCode,
     applyCoupon,
+    removeCoupon,
     isCartOpen,
     setIsCartOpen,
     setIsCheckoutOpen,
@@ -27,26 +29,25 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
     e.preventDefault();
     setCouponError('');
     if (!inputCoupon.trim()) return;
-    const res = applyCoupon(inputCoupon);
-    if (!res.success) {
-      setCouponError(res.message);
-    } else {
-      setInputCoupon('');
-    }
+    applyCoupon(inputCoupon);
+    setInputCoupon('');
   };
+
+  const freeShippingRemaining = Math.max(0, 999 - subtotal);
+  const freeShippingPct = Math.min(100, Math.round((subtotal / 999) * 100));
 
   return (
     <Drawer
       isOpen={isCartOpen}
       onClose={() => setIsCartOpen(false)}
       title="Your Harvest Box"
-      subtitle="Direct from Kashmir Valley Orchards"
+      badge={totalItemsCount > 0 ? `${totalItemsCount} ${totalItemsCount === 1 ? 'item' : 'items'}` : undefined}
       footer={
         items.length > 0 && (
           <div className="space-y-4 w-full">
             <form onSubmit={handleApplyCoupon} className="flex gap-2">
               <div className="relative flex-1">
-                <Tag className="w-4 h-4 text-brand-gold absolute left-3 top-3" />
+                <Tag className="w-4 h-4 text-brand-gold absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Promo code (e.g. FIRST10)"
@@ -64,9 +65,17 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
               <span className="text-[11px] text-red-600 block">{couponError}</span>
             )}
             {couponCode && (
-              <span className="text-[11px] text-brand-emerald font-semibold flex items-center gap-1">
-                Coupon "{couponCode}" applied successfully!
-              </span>
+              <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-brand-emerald-tint text-[11px] text-brand-emerald font-semibold">
+                <span>Coupon &quot;{couponCode}&quot; applied!</span>
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  className="hover:text-red-600 cursor-pointer"
+                  aria-label="Remove coupon"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
             )}
 
             <div className="space-y-2 text-xs border-t border-brand-sand pt-3">
@@ -98,7 +107,7 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
             <Button
               variant="primary"
               size="lg"
-              className="w-full"
+              className="w-full btn-gloss"
               onClick={() => {
                 if (openCartCheckout) {
                   openCartCheckout();
@@ -134,53 +143,85 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
           </Button>
         </div>
       ) : (
-        <div className="divide-y divide-brand-sand">
-          {items.map((item) => (
-            <div key={`${item.productId}-${item.weight}`} className="py-4 flex gap-3">
-              <img
-                src={item.image}
-                alt={item.name}
-                className="w-20 h-20 object-cover rounded-xl border border-brand-sand shrink-0"
+        <div className="p-4 sm:p-5 space-y-4">
+          {/* Free Shipping Progress */}
+          <div className="p-3 rounded-xl bg-brand-emerald-tint/60 border border-brand-emerald/20 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-brand-emerald">
+              <Truck className="w-4 h-4 shrink-0" />
+              <span>
+                {freeShippingRemaining === 0
+                  ? 'You unlocked FREE Air Express delivery!'
+                  : `Add ₹${freeShippingRemaining} more for FREE Air Express delivery`}
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-white overflow-hidden">
+              <div
+                className="h-full bg-brand-emerald transition-all duration-300"
+                style={{ width: `${freeShippingPct}%` }}
               />
+            </div>
+          </div>
 
-              <div className="flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h5 className="font-serif-brand text-sm font-bold text-brand-text-display leading-tight">
-                      {item.name}
-                    </h5>
-                    <button
-                      onClick={() => removeFromCart(item.productId, item.weight)}
-                      className="text-brand-text-subtle hover:text-red-600 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <span className="text-[11px] text-brand-gold-dark font-medium block mt-0.5">
-                    {item.purchaseVariantId ? item.weight : `Sealed ${item.weight} Pouch`}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between mt-3">
-                  <QuantityStepper
-                    value={item.quantity}
-                    onChange={(q) => updateQuantity(item.productId, item.weight, q)}
-                    size="sm"
+          {/* Cart Items */}
+          <div className="space-y-3">
+            {items.map((item) => (
+              <div
+                key={`${item.productId}-${item.weight}`}
+                className="p-3.5 rounded-xl bg-white border border-brand-sand shadow-2xs flex gap-3.5"
+              >
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-20 h-20 object-cover rounded-xl border border-brand-sand shrink-0"
                   />
-                  <div className="flex items-center gap-1.5">
-                    {item.originalPrice && item.originalPrice > item.price && (
-                      <span className="font-mono text-[11px] text-brand-text-subtle line-through">
-                        ₹{item.originalPrice * item.quantity}
-                      </span>
-                    )}
-                    <span className="font-mono text-xs font-bold text-brand-emerald">
-                      ₹{item.price * item.quantity}
+                ) : (
+                  <div className="w-20 h-20 rounded-xl border border-brand-sand bg-brand-canvas flex items-center justify-center text-brand-text-subtle shrink-0">
+                    <ImageIcon className="w-6 h-6 opacity-40" />
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-0 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <h5 className="font-serif-brand text-sm font-bold text-brand-text-display leading-snug line-clamp-2">
+                        {item.name}
+                      </h5>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.productId, item.weight)}
+                        className="text-brand-text-subtle hover:text-red-600 transition-colors cursor-pointer shrink-0"
+                        aria-label="Remove item"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <span className="text-[11px] text-brand-gold-dark font-medium block mt-0.5">
+                      {item.purchaseVariantId ? item.weight : `Sealed ${item.weight} Pouch`}
                     </span>
+                  </div>
+
+                  <div className="flex items-center justify-between mt-3">
+                    <QuantityStepper
+                      value={item.quantity}
+                      onChange={(q) => updateQuantity(item.productId, item.weight, q)}
+                      size="sm"
+                    />
+                    <div className="flex items-center gap-1.5">
+                      {item.originalPrice && item.originalPrice > item.price && (
+                        <span className="font-mono text-[11px] text-brand-text-subtle line-through">
+                          ₹{item.originalPrice * item.quantity}
+                        </span>
+                      )}
+                      <span className="font-mono text-xs font-bold text-brand-emerald">
+                        ₹{item.price * item.quantity}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </Drawer>

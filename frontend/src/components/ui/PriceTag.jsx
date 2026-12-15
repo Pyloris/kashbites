@@ -45,7 +45,7 @@ export const PriceTag = ({
 
   return (
     <div className={`inline-flex flex-col ${className}`}>
-      <div className="inline-flex items-baseline gap-2">
+      <div className="inline-flex flex-wrap items-baseline gap-1.5 sm:gap-2">
         <span className={`${currentSize.price} text-brand-emerald-dark font-mono tabular-nums tracking-tight`}>
           <span className={`${currentSize.currency} font-sans mr-0.5`}>{currency}</span>
           {finalPrice}
@@ -58,7 +58,7 @@ export const PriceTag = ({
         )}
 
         {showSavings && savingsPercent > 0 && (
-          <span className="text-[10px] font-bold bg-brand-gold text-brand-emerald-deep px-1.5 py-0.5 rounded shadow-2xs">
+          <span className="text-[10px] font-bold bg-brand-gold text-brand-emerald-deep px-1.5 py-0.5 rounded shadow-2xs whitespace-nowrap">
             Save {savingsPercent}%
           </span>
         )}
