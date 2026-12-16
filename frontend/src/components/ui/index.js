@@ -12,6 +12,7 @@ export { RatingStars } from './RatingStars.jsx';
 export { QuantityStepper } from './QuantityStepper.jsx';
 export { SectionHeader } from './SectionHeader.jsx';
 export { Logo } from './Logo.jsx';
+export { OptimizedImage, resolveImageVariant, buildImageSrcSet } from './OptimizedImage.jsx';
 export {
   KashmirOriginIcon,
   DirectFromGrowersIcon,

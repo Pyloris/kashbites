@@ -19,7 +19,7 @@ export const Logo = ({
   return (
     <div className={`inline-flex items-center select-none ${className}`}>
       <img
-        src="/assets/logos/logo-full-name.png"
+        src="/assets/logos/logo-full-name.webp"
         alt={alt}
         className={`${heightClass} w-auto object-contain transition-all duration-200 ${
           variant === 'light' ? 'brightness-0 invert opacity-95' : ''

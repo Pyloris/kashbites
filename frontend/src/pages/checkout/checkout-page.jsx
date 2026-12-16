@@ -44,6 +44,27 @@ const loadRazorpayScript = () => {
   });
 };
 
+const CHECKOUT_ADDRESS_STORAGE_KEY = 'kashbites_checkout_address';
+
+const readStoredCheckoutAddress = () => {
+  try {
+    const raw = localStorage.getItem(CHECKOUT_ADDRESS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeStoredCheckoutAddress = (addr) => {
+  try {
+    localStorage.setItem(CHECKOUT_ADDRESS_STORAGE_KEY, JSON.stringify(addr));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+};
+
 const STEPS = [
   { id: 1, title: 'Delivery Address', shortTitle: 'Address', subtitle: 'Choose or add address & contact' },
   { id: 2, title: 'Payment & Pay', shortTitle: 'Payment', subtitle: 'Select payment method & complete' },
@@ -81,15 +102,19 @@ export const CheckoutPage = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [showMobileSummary, setShowMobileSummary] = useState(false);
   const [selectedSavedAddrId, setSelectedSavedAddrId] = useState(null);
-  const [address, setAddress] = useState({
-    fullName: user?.name || '',
-    email: user?.email || '',
-    phone: user?.phone || '',
-    addressLine1: '',
-    addressLine2: '',
-    city: 'Srinagar',
-    state: 'Jammu & Kashmir',
-    pincode: '190001',
+  const [address, setAddress] = useState(() => {
+    const hasSaved = Array.isArray(user?.addresses) && user.addresses.length > 0;
+    const stored = !user || !hasSaved ? readStoredCheckoutAddress() : null;
+    return {
+      fullName: stored?.fullName || user?.name || '',
+      email: stored?.email || user?.email || '',
+      phone: stored?.phone || user?.phone || '',
+      addressLine1: stored?.addressLine1 || '',
+      addressLine2: stored?.addressLine2 || '',
+      city: stored?.city ?? 'Srinagar',
+      state: stored?.state ?? 'Jammu & Kashmir',
+      pincode: stored?.pincode ?? '190001',
+    };
   });
 
   const [paymentMethod, setPaymentMethod] = useState('ONLINE');
@@ -139,11 +164,17 @@ export const CheckoutPage = () => {
         pincode: defaultAddr.pincode || '190001',
       });
     } else if (activeUser) {
+      const stored = readStoredCheckoutAddress();
       setAddress((prev) => ({
         ...prev,
-        fullName: activeUser.name || prev.fullName,
-        email: activeUser.email || prev.email,
-        phone: activeUser.phone || prev.phone,
+        fullName: stored?.fullName || prev.fullName || activeUser.name || '',
+        email: stored?.email || prev.email || activeUser.email || '',
+        phone: stored?.phone || prev.phone || activeUser.phone || '',
+        addressLine1: stored?.addressLine1 ?? prev.addressLine1,
+        addressLine2: stored?.addressLine2 ?? prev.addressLine2,
+        city: stored?.city ?? prev.city,
+        state: stored?.state ?? prev.state,
+        pincode: stored?.pincode ?? prev.pincode,
       }));
     }
   }, [activeUser, savedAddresses.length, selectedSavedAddrId]);
@@ -208,7 +239,11 @@ export const CheckoutPage = () => {
   };
 
   const handleFieldChange = (field, value) => {
-    setAddress((prev) => ({ ...prev, [field]: value }));
+    setAddress((prev) => {
+      const next = { ...prev, [field]: value };
+      writeStoredCheckoutAddress(next);
+      return next;
+    });
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({
         ...prev,
@@ -318,7 +353,7 @@ export const CheckoutPage = () => {
           checkoutSource === 'buy_now'
             ? `Express Checkout · ${checkoutItems[0]?.name || 'Direct Harvest'}`
             : `KashBites Order · ${checkoutItems.length} Harvest Products`,
-        image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.jpeg',
+        image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.webp',
         order_id: razorpayOrderId,
         prefill: {
           name: address.fullName,

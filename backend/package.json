@@ -10,6 +10,7 @@
     "test": "node --test --test-force-exit tests/**/*.test.js",
     "workers": "node --env-file-if-exists=../.env src/workers/main.js",
     "crons": "node --env-file-if-exists=../.env src/crons/main.cron.js",
+    "media:backfill": "node --env-file-if-exists=../.env src/scripts/optimize-existing-media.js",
     "validate": "node -e \"import('./src/swagger/index.js')\""
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "node-cron": "^4.6.0",
     "nodemailer": "^10.6.1",
     "razorpay": "^2.9.8",
+    "sharp": "^0.35.6",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   }

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Card, Badge, Button, Alert } from '../../../components/ui/index.js';
+import { Card, Badge, Button, Alert, OptimizedImage } from '../../../components/ui/index.js';
 import { Star, CheckCircle2, MessageSquarePlus, MapPin } from 'lucide-react';
 
 export const ReviewSection = ({
@@ -198,10 +198,11 @@ export const ReviewSection = ({
                     {r.images && r.images.length > 0 && (
                       <div className="flex flex-wrap gap-2 pt-1">
                         {r.images.map((img, imgIdx) => (
-                          <img
+                          <OptimizedImage
                             key={imgIdx}
                             src={img}
                             alt="Review attachment"
+                            variant="thumb"
                             className="w-14 h-14 object-cover rounded-xl border border-brand-sand"
                           />
                         ))}

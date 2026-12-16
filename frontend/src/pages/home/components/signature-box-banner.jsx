@@ -38,7 +38,7 @@ export const SignatureBoxBanner = ({ comboProduct, onSelectProduct }) => {
               className="relative group rounded-2xl overflow-hidden border-2 border-brand-gold shadow-2xl cursor-pointer bg-brand-emerald-deep"
             >
               <img
-                src="/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM_2a73fcbc.jpeg"
+                src="/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM_2a73fcbc.webp"
                 alt="KashBites Signature Collection Emerald Gift Box with 6 Jars"
                 className="w-full h-[360px] sm:h-[420px] object-cover transition-transform duration-700 group-hover:scale-105"
                 referrerPolicy="no-referrer"

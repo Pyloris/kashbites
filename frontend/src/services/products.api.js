@@ -5,7 +5,7 @@ export const normalizeProduct = (raw) => {
         ? raw.images
         : raw.primaryImage
             ? [raw.primaryImage]
-            : ['/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.jpeg'];
+            : ['/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.webp'];
     return {
         _id: raw._id || `prod-${Date.now()}`,
         name: raw.name || 'Kashmiri Dry Fruit',

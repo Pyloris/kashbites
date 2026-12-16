@@ -234,7 +234,7 @@ export const CheckoutModal = ({ isOpen, onClose, onOrderSuccess }) => {
           checkoutSource === 'buy_now'
             ? `Buy Now · ${checkoutItems[0]?.name || 'Direct Harvest'}`
             : `KashBites Order · ${checkoutItems.length} Harvest Products`,
-        image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.jpeg',
+        image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.webp',
         order_id: razorpayOrderId,
         prefill: {
           name: address.fullName,

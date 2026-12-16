@@ -9,7 +9,7 @@ export const normalizeOrder = (raw) => ({
         weight: i.weight,
         price: Number(i.price),
         quantity: Number(i.quantity),
-        image: i.image || '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.jpeg',
+        image: i.image || '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.webp',
         slug: i.slug || '',
     })),
     shippingAddress: raw.shippingAddress || {

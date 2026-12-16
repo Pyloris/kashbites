@@ -15,5 +15,6 @@ router.get('/status', MediaController.getMediaStorageStatus);
 router.post('/upload', auth({ role: ['superadmin'] }), upload.single('file'), MediaController.uploadMediaFile);
 router.post('/upload-multiple', auth({ role: ['superadmin'] }), upload.array('files', 10), MediaController.uploadMultipleMediaFiles);
 router.get('/file/:folder/:filename', MediaController.serveMediaFallback);
+router.get('/file/:folder/:id/:filename', MediaController.serveMediaFallback);
 
 export default router;

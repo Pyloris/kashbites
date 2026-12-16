@@ -7,7 +7,7 @@ export const AboutStory = () => {
       <div className="lg:col-span-6 relative">
         <div className="relative rounded-2xl overflow-hidden border-2 border-brand-gold shadow-xl">
           <img
-            src="/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM_2a73fcbc.jpeg"
+            src="/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM_2a73fcbc.webp"
             alt="KashBites Kashmiri Dry Fruits Collection"
             className="w-full h-[400px] object-cover"
           />

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCart } from '../../context/CartContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
-import { Drawer, Button, QuantityStepper } from '../ui/index.js';
+import { Drawer, Button, QuantityStepper, OptimizedImage } from '../ui/index.js';
 import { ShoppingBag, ArrowRight, Trash2, Tag, Truck, X, Image as ImageIcon } from 'lucide-react';
 
 export const CartDrawer = ({ onProceedToCheckout }) => {
@@ -186,9 +186,10 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
                 className="p-3.5 rounded-xl bg-white border border-brand-sand shadow-2xs flex gap-3.5"
               >
                 {item.image ? (
-                  <img
+                  <OptimizedImage
                     src={item.image}
                     alt={item.name}
+                    variant="thumb"
                     className="w-20 h-20 object-cover rounded-xl border border-brand-sand shrink-0"
                   />
                 ) : (

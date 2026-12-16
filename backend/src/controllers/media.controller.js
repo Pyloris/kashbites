@@ -22,10 +22,10 @@ export class MediaController {
     });
 
     static serveMediaFallback = catchError(async (req, res) => {
-        const { folder, filename } = req.params;
-        const item = MediaService.getFile({ folder, filename });
+        const { folder, id, filename } = req.params;
+        const item = MediaService.getFile({ folder, id, filename });
         res.setHeader('Content-Type', item.mimeType);
-        res.setHeader('Cache-Control', 'public, max-age=31536000');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         return res.send(item.buffer);
     });
 

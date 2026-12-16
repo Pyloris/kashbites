@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Badge } from '../../../components/ui/index.js';
+import { Badge, OptimizedImage } from '../../../components/ui/index.js';
 import { ChevronLeft, ChevronRight, ZoomIn, X } from 'lucide-react';
 
 export const ProductGallery = ({
@@ -30,9 +30,12 @@ export const ProductGallery = ({
         onClick={() => activeSrc && setIsZoomOpen(true)}
         className="relative aspect-square rounded-2xl overflow-hidden bg-white border border-brand-sand shadow-sm group cursor-zoom-in"
       >
-        <img
+        <OptimizedImage
           src={activeSrc}
           alt={product.name}
+          variant="full"
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          priority
           className="w-full h-full object-cover"
         />
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
@@ -90,7 +93,7 @@ export const ProductGallery = ({
                   : 'border-transparent opacity-70 hover:opacity-100'
               }`}
             >
-              <img src={img} alt={`View ${idx + 1}`} className="w-full h-full object-cover" />
+              <OptimizedImage src={img} alt={`View ${idx + 1}`} variant="thumb" className="w-full h-full object-cover" />
             </button>
           ))}
         </div>
@@ -109,9 +112,11 @@ export const ProductGallery = ({
           >
             <X className="w-5 h-5" />
           </button>
-          <img
+          <OptimizedImage
             src={activeSrc}
             alt={product.name}
+            variant="full"
+            priority
             onClick={(e) => e.stopPropagation()}
             className="max-w-full max-h-[90vh] rounded-2xl object-contain shadow-2xl"
           />

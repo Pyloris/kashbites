@@ -1,4 +1,10 @@
-import { uploadToMinIO, getFallbackMediaObject, getMinIOStatus } from '../config/minio.js';
+import {
+    uploadToMinIO,
+    uploadImageVariantsToMinIO,
+    getFallbackMediaObject,
+    getMinIOStatus,
+} from '../config/minio.js';
+import { generateImageVariants } from '../utils/image-optimizer.js';
 import { ApiError } from '../errors/api-error.js';
 
 export class MediaService {
@@ -7,8 +13,12 @@ export class MediaService {
             throw ApiError.badRequest('No image file provided');
         }
 
-        const uploaded = await uploadToMinIO(folder, file.originalname, file.buffer, file.mimetype);
-        return uploaded;
+        const variants = await generateImageVariants(file.buffer, file.mimetype);
+        if (variants) {
+            return uploadImageVariantsToMinIO(folder, file.originalname, variants);
+        }
+
+        return uploadToMinIO(folder, file.originalname, file.buffer, file.mimetype);
     }
 
     static async uploadMultiple({ files, folder = 'products' }) {
@@ -17,15 +27,15 @@ export class MediaService {
         }
 
         const uploadPromises = files.map((file) =>
-            uploadToMinIO(folder, file.originalname, file.buffer, file.mimetype)
+            MediaService.upload({ file, folder })
         );
 
         const uploadedList = await Promise.all(uploadPromises);
         return uploadedList;
     }
 
-    static getFile({ folder, filename }) {
-        const objectKey = `${folder}/${filename}`;
+    static getFile({ folder, id, filename }) {
+        const objectKey = id ? `${folder}/${id}/${filename}` : `${folder}/${filename}`;
         const item = getFallbackMediaObject(objectKey);
         if (!item) {
             throw ApiError.notFound('Media object not found');

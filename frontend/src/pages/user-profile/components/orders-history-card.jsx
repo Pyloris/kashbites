@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Badge, Button } from '../../../components/ui/index.js';
+import { Card, Badge, Button, OptimizedImage } from '../../../components/ui/index.js';
 import { Package, Truck, MapPin, ShoppingBag, Image as ImageIcon } from 'lucide-react';
 
 const getStatusBadgeVariant = (status) => {
@@ -136,9 +136,10 @@ export const OrdersHistoryCard = ({
                 <div key={idx} className="flex items-center justify-between text-xs py-2.5 first:pt-0 last:pb-0 gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     {item.image ? (
-                      <img
+                      <OptimizedImage
                         src={item.image}
                         alt={item.name}
+                        variant="thumb"
                         className="w-12 h-12 object-cover rounded-xl border border-brand-sand shrink-0"
                       />
                     ) : (

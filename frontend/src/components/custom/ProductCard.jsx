@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useCart } from '../../context/CartContext.jsx';
-import { Card, Badge, PriceTag, RatingStars, Button } from '../ui/index.js';
+import { Card, Badge, PriceTag, RatingStars, Button, OptimizedImage } from '../ui/index.js';
 import { BuyNow } from './BuyNow.jsx';
 import { ShoppingBag } from 'lucide-react';
 
@@ -47,9 +47,11 @@ export const ProductCard = ({ product, onSelect }) => {
     >
       <div>
         <div className="relative aspect-square overflow-hidden bg-white border-b border-brand-sand">
-          <img
+          <OptimizedImage
             src={product.primaryImage}
             alt={product.name}
+            variant="card"
+            sizes="(max-width: 640px) 50vw, 25vw"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             referrerPolicy="no-referrer"
           />

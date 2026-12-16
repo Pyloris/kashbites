@@ -183,7 +183,7 @@ export const LaunchingScreen = () => {
         {/* Subtle Himalayan mountain silhouette / hero texture at very low opacity */}
         <div
           className="absolute inset-0 opacity-[0.06] bg-cover bg-center"
-          style={{ backgroundImage: `url('/assets/hero/hero1.png')` }}
+          style={{ backgroundImage: `url('/assets/hero/hero1.webp')` }}
         ></div>
         <div className="absolute -top-32 -left-32 w-80 h-80 bg-brand-emerald/40 rounded-full blur-3xl"></div>
         <div className="absolute top-1/4 -right-32 w-96 h-96 bg-brand-gold/15 rounded-full blur-[100px]"></div>

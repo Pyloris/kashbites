@@ -7,6 +7,7 @@ import {
   RatingStars,
   QuantityStepper,
   Button,
+  OptimizedImage,
 } from '../../../components/ui/index.js';
 import { BuyNow } from '../../../components/custom/index.js';
 import { ShoppingBag, Truck, RotateCcw, Copy, Check, Tag, MapPin, Image as ImageIcon, BadgeCheck } from 'lucide-react';
@@ -213,9 +214,10 @@ export const ProductInfo = ({
 
                   {/* Variation Thumbnail or Fallback */}
                   {thumb ? (
-                    <img
+                    <OptimizedImage
                       src={thumb}
                       alt={nw.weight}
+                      variant="thumb"
                       className="w-11 h-11 rounded-lg object-cover border border-brand-sand shrink-0 bg-white"
                     />
                   ) : (

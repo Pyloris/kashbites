@@ -16,6 +16,7 @@ const HERO_VIDEOS = [
       'Centennial Himalayan orchard harvests naturally rich in virgin oils and authentic crunch. Hand-picked, unbleached, and sealed fresh in Srinagar.',
     badge: 'Mamra Almonds',
     videoSrc: '/assets/videos/new_almond.mp4',
+    posterSrc: '/assets/videos/new_almond-poster.webp',
     ctaText: 'Shop the full range',
   },
 ];
@@ -43,6 +44,8 @@ export const HeroSectionV2 = ({ onExplore, onSeePacks }) => {
         <video
           key={currentVideo.videoSrc}
           src={currentVideo.videoSrc}
+          poster={currentVideo.posterSrc}
+          preload="metadata"
           autoPlay
           muted={isMuted}
           loop={!hasMultipleVideos}

@@ -15,11 +15,11 @@ const HERO_SLIDES = [
     price: '₹499',
     originalPrice: '₹649',
     badge: 'Bestseller Harvest',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.jpeg',
+    image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM__1__737dbd41.webp',
     heroBg: {
-      desktop: '/assets/hero/hero2.png',
-      tablet: '/assets/hero/hero1.png',
-      mobile: '/assets/hero/hero3.png',
+      desktop: '/assets/hero/hero2.webp',
+      tablet: '/assets/hero/hero1.webp',
+      mobile: '/assets/hero/hero3.webp',
     },
     ctaText: 'Shop Kashmiri Walnuts',
   },
@@ -35,11 +35,11 @@ const HERO_SLIDES = [
     price: '₹1,499',
     originalPrice: '₹1,999',
     badge: 'Popular Combo',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.19_PM_fe96f8a7.jpeg',
+    image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.19_PM_fe96f8a7.webp',
     heroBg: {
-      desktop: '/assets/hero/hero3.png',
-      tablet: '/assets/hero/hero2.png',
-      mobile: '/assets/hero/hero1.png',
+      desktop: '/assets/hero/hero3.webp',
+      tablet: '/assets/hero/hero2.webp',
+      mobile: '/assets/hero/hero1.webp',
     },
     ctaText: 'Claim Orchard Trio',
   },
@@ -67,16 +67,16 @@ export const HeroSection = ({ onExplore, onSelectProduct, products = [] }) => {
           {/* Desktop screens (1024px and wider) */}
           <source
             media="(min-width: 1024px)"
-            srcSet={slide.heroBg?.desktop || '/assets/hero/hero1.png'}
+            srcSet={slide.heroBg?.desktop || '/assets/hero/hero1.webp'}
           />
           {/* Tablet screens (640px to 1023px) */}
           <source
             media="(min-width: 640px)"
-            srcSet={slide.heroBg?.tablet || '/assets/hero/hero2.png'}
+            srcSet={slide.heroBg?.tablet || '/assets/hero/hero2.webp'}
           />
           {/* Mobile screens (<640px) */}
           <img
-            src={slide.heroBg?.mobile || '/assets/hero/hero3.png'}
+            src={slide.heroBg?.mobile || '/assets/hero/hero3.webp'}
             alt="KashBites Kashmir Valley Harvest"
             className="w-full h-full object-cover object-center"
             loading="eager"
