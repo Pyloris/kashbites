@@ -147,7 +147,16 @@ const run = async () => {
         }
 
         if (modified && !isDryRun) {
-            await product.save();
+            await Product.updateOne(
+                { _id: product._id },
+                {
+                    $set: {
+                        images: product.images,
+                        netWeights: product.netWeights,
+                        purchaseVariants: product.purchaseVariants,
+                    },
+                }
+            );
         }
     }
 
@@ -159,7 +168,10 @@ const run = async () => {
             if (JSON.stringify(nextImages) !== JSON.stringify(review.images)) {
                 review.images = nextImages;
                 if (!isDryRun) {
-                    await review.save();
+                    await Review.updateOne(
+                        { _id: review._id },
+                        { $set: { images: nextImages } }
+                    );
                 }
             }
         }
