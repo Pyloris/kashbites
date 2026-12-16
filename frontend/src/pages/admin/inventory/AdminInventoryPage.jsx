@@ -40,6 +40,8 @@ export const AdminInventoryPage = () => {
     name: '',
     subtitle: '',
     category: 'walnuts',
+    price: '',
+    originalPrice: '',
     origin: '',
     batchCode: '',
     stockQuantity: 50,
@@ -138,6 +140,8 @@ export const AdminInventoryPage = () => {
       name: '',
       subtitle: '',
       category: categories[0]?.id || categories[0]?.slug || 'walnuts',
+      price: '',
+      originalPrice: '',
       origin: '',
       batchCode: '',
       stockQuantity: 50,
@@ -147,7 +151,7 @@ export const AdminInventoryPage = () => {
       images: [],
       description: '',
       netWeights: [
-        { weight: '500g', price: '', originalPrice: '', tag: '', subtitle: '', images: [], inStock: true, stockQuantity: 50 },
+        { weight: 'Single Pack', packs: 1, discountType: 'PERCENTAGE', discountValue: 0, tag: '', images: [], inStock: true, stockQuantity: 50 },
       ],
       purchaseVariants: [],
       ingredients: '',
@@ -171,6 +175,8 @@ export const AdminInventoryPage = () => {
       name: product.name || '',
       subtitle: product.subtitle || product.tagline || '',
       category: product.category || categories[0]?.id || 'walnuts',
+      price: product.price ?? product.netWeights?.[0]?.price ?? '',
+      originalPrice: product.originalPrice ?? product.netWeights?.[0]?.originalPrice ?? '',
       origin: product.origin || product.certificate?.originDistrict || '',
       batchCode: product.batchCode || product.certificate?.certificateNumber || '',
       stockQuantity: product.stockQuantity ?? 50,
@@ -181,16 +187,16 @@ export const AdminInventoryPage = () => {
       description: product.description || '',
       netWeights: Array.isArray(product.netWeights) && product.netWeights.length > 0
         ? product.netWeights.map((nw) => ({
-            weight: nw.weight || '500g',
-            price: nw.price !== undefined ? nw.price : (product.price || ''),
-            originalPrice: nw.originalPrice !== undefined ? nw.originalPrice : '',
+            weight: nw.weight || 'Single Pack',
+            packs: Number(nw.packs ?? 1),
+            discountType: nw.discountType || 'PERCENTAGE',
+            discountValue: Number(nw.discountValue ?? 0),
             tag: nw.tag || '',
-            subtitle: nw.subtitle || '',
             images: Array.isArray(nw.images) ? nw.images.filter(Boolean) : [],
             inStock: nw.inStock !== false,
             stockQuantity: Number(nw.stockQuantity ?? 50),
           }))
-        : [{ weight: '500g', price: product.price || '', originalPrice: product.originalPrice || '', inStock: true, stockQuantity: 50 }],
+        : [{ weight: 'Single Pack', packs: 1, discountType: 'PERCENTAGE', discountValue: 0, tag: '', images: [], inStock: true, stockQuantity: 50 }],
       purchaseVariants: Array.isArray(product.purchaseVariants)
         ? product.purchaseVariants.map((pv) => ({
             ...pv,
@@ -207,23 +213,40 @@ export const AdminInventoryPage = () => {
     setShowProductModal(true);
   };
 
+  const calcVariationPreview = (nw) => {
+    const packs = Math.max(1, parseInt(nw?.packs ?? 1, 10) || 1);
+    const unitSelling = Number(formData.price || 0);
+    const unitOriginal = Number(formData.originalPrice || (unitSelling ? Math.round(unitSelling * 1.25) : 0));
+    const baseTotal = unitSelling * packs;
+    const discountType = nw?.discountType === 'AMOUNT' ? 'AMOUNT' : 'PERCENTAGE';
+    const discountValue = Math.max(0, Number(nw?.discountValue || 0));
+    const discountAmt =
+      discountType === 'AMOUNT'
+        ? Math.min(discountValue, baseTotal)
+        : Math.round((baseTotal * Math.min(100, discountValue)) / 100);
+    const finalPrice = Math.max(0, baseTotal - discountAmt);
+    const finalOriginal = unitOriginal * packs;
+    const perPack = packs > 0 ? Math.round(finalPrice / packs) : finalPrice;
+    return { packs, finalPrice, finalOriginal, perPack };
+  };
+
   const handleAddVariation = () => {
     const count = formData.netWeights.length;
-    const defaultWeights = ['250g', '500g', '1kg', '2kg', '5kg'];
-    const usedWeights = new Set(formData.netWeights.map((w) => String(w.weight || '').toLowerCase().trim()));
-    const nextWeight = defaultWeights.find((w) => !usedWeights.has(w.toLowerCase())) || `Pack-${count + 1}`;
-    const lastPrice = formData.netWeights[count - 1]?.price || '';
+    const defaultNames = ['Single Pack', 'Family Pack', 'Value Pack', 'Bulk Pack', 'Mega Pack'];
+    const usedNames = new Set(formData.netWeights.map((w) => String(w.weight || '').toLowerCase().trim()));
+    const nextName = defaultNames.find((n) => !usedNames.has(n.toLowerCase())) || `Pack ${count + 1}`;
+    const suggestedPacks = count === 0 ? 1 : count === 1 ? 3 : count === 2 ? 7 : 10;
 
     setFormData((prev) => ({
       ...prev,
       netWeights: [
         ...prev.netWeights,
         {
-          weight: nextWeight,
-          price: lastPrice,
-          originalPrice: lastPrice ? Math.round(Number(lastPrice) * 1.25) : '',
+          weight: nextName,
+          packs: suggestedPacks,
+          discountType: 'PERCENTAGE',
+          discountValue: 0,
           tag: '',
-          subtitle: '',
           images: [],
           inStock: true,
           stockQuantity: 50,
@@ -310,12 +333,18 @@ export const AdminInventoryPage = () => {
       return;
     }
 
-    if (!formData.netWeights || formData.netWeights.length === 0) {
-      alert('Please add at least one weight variation for the product');
+    if (!formData.price || Number(formData.price) <= 0) {
+      alert('Please enter a valid selling price per pack for the product');
       return;
     }
 
-    const baseWeight = formData.netWeights[0] || { price: 0, originalPrice: 0 };
+    if (!formData.netWeights || formData.netWeights.length === 0) {
+      alert('Please add at least one variation for the product');
+      return;
+    }
+
+    const basePrice = Number(formData.price || 0);
+    const baseOriginalPrice = Number(formData.originalPrice || Math.round(basePrice * 1.25));
     const resolvedImages = (formData.images || []).filter(Boolean);
     const primaryImg = formData.primaryImage || resolvedImages[0] || '';
 
@@ -324,8 +353,8 @@ export const AdminInventoryPage = () => {
       subtitle: formData.subtitle.trim(),
       tagline: formData.subtitle.trim(),
       category: formData.category,
-      price: Number(baseWeight.price || 0),
-      originalPrice: Number(baseWeight.originalPrice || (baseWeight.price ? Math.round(baseWeight.price * 1.25) : 0)),
+      price: basePrice,
+      originalPrice: baseOriginalPrice,
       origin: formData.origin,
       batchCode: formData.batchCode,
       stockQuantity: Number(formData.stockQuantity || 0),
@@ -334,16 +363,21 @@ export const AdminInventoryPage = () => {
       primaryImage: primaryImg,
       images: resolvedImages,
       description: formData.description,
-      netWeights: formData.netWeights.map((w) => ({
-        weight: String(w.weight).trim(),
-        price: Number(w.price),
-        originalPrice: Number(w.originalPrice || Math.round(Number(w.price) * 1.25)),
-        tag: w.tag ? String(w.tag).trim() : '',
-        subtitle: w.subtitle ? String(w.subtitle).trim() : '',
-        images: Array.isArray(w.images) ? w.images.filter(Boolean) : [],
-        inStock: w.inStock !== false,
-        stockQuantity: Number(w.stockQuantity ?? 50),
-      })),
+      netWeights: formData.netWeights.map((w) => {
+        const calc = calcVariationPreview(w);
+        return {
+          weight: String(w.weight).trim(),
+          packs: calc.packs,
+          discountType: w.discountType === 'AMOUNT' ? 'AMOUNT' : 'PERCENTAGE',
+          discountValue: Math.max(0, Number(w.discountValue || 0)),
+          price: calc.finalPrice,
+          originalPrice: calc.finalOriginal,
+          tag: w.tag ? String(w.tag).trim() : '',
+          images: Array.isArray(w.images) ? w.images.filter(Boolean) : [],
+          inStock: w.inStock !== false,
+          stockQuantity: Number(w.stockQuantity ?? 50),
+        };
+      }),
       ingredients: formData.ingredients || '',
       allergenInfo: formData.allergenInfo || '',
       highlights: formData.highlights || [],
@@ -646,9 +680,9 @@ export const AdminInventoryPage = () => {
 
       {/* Add / Edit Product Modal */}
       {showProductModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl border border-brand-sand my-8 max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-brand-sand">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-brand-sand max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-6 sm:px-7 pt-5 pb-4 border-b border-brand-sand shrink-0 bg-white">
               <div>
                 <h3 className="font-serif-brand text-lg sm:text-xl font-bold text-brand-text-display">
                   {editingProduct ? 'Edit Harvest Product' : 'Add New Harvest Product'}
@@ -658,6 +692,7 @@ export const AdminInventoryPage = () => {
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowProductModal(false)}
                 className="text-brand-text-subtle hover:text-brand-text-display p-1 rounded-lg hover:bg-brand-canvas transition-colors cursor-pointer"
               >
@@ -665,7 +700,8 @@ export const AdminInventoryPage = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSaveProduct} className="pt-4 space-y-5 text-xs">
+            <form onSubmit={handleSaveProduct} className="flex-1 flex flex-col min-h-0 text-xs">
+              <div className="flex-1 overflow-y-auto px-6 sm:px-7 py-5 space-y-5">
               {/* Basic Info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -711,6 +747,44 @@ export const AdminInventoryPage = () => {
                   onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-bold text-brand-emerald uppercase tracking-wider block mb-1">
+                    Selling Price (₹ per 1 Pack) *
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-text-muted text-xs font-bold">₹</span>
+                    <input
+                      type="number"
+                      min="1"
+                      required
+                      placeholder="e.g. 520"
+                      value={formData.price}
+                      onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                      className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-brand-sand text-xs font-semibold focus:outline-none focus:border-brand-emerald"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-bold text-brand-emerald uppercase tracking-wider block mb-1">
+                    Original MRP (₹ per 1 Pack) *
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-text-muted text-xs font-bold">₹</span>
+                    <input
+                      type="number"
+                      min="1"
+                      required
+                      placeholder="e.g. 900"
+                      value={formData.originalPrice}
+                      onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
+                      className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -904,7 +978,7 @@ export const AdminInventoryPage = () => {
                         </span>
                       </h4>
                       <p className="text-[10px] text-brand-text-muted">
-                        Configure pack sizes (e.g. 250g, 500g, 1kg). Add or remove variations with individual prices and inventory.
+                        Configure variation name, number of packs, and discount (% or ₹). Prices auto-calculate from the product's base price.
                       </p>
                     </div>
                   </div>
@@ -921,30 +995,32 @@ export const AdminInventoryPage = () => {
 
                 {/* Column Headers for Desktop */}
                 <div className="hidden sm:grid grid-cols-12 gap-2 text-[10px] font-bold uppercase tracking-wider text-brand-text-muted px-2">
-                  <div className="col-span-4">Weight / Pack Size *</div>
-                  <div className="col-span-2">Price (₹) *</div>
-                  <div className="col-span-2">Orig MRP (₹)</div>
-                  <div className="col-span-2">Stock Qty</div>
-                  <div className="col-span-1 text-center">Status</div>
-                  <div className="col-span-1 text-right">Remove</div>
+                  <div className="col-span-3">Name *</div>
+                  <div className="col-span-2">Packs *</div>
+                  <div className="col-span-3">Discount (% / ₹)</div>
+                  <div className="col-span-2">Calculated</div>
+                  <div className="col-span-1">Stock</div>
+                  <div className="col-span-1 text-right">Status</div>
                 </div>
 
                 {/* Variations Rows */}
                 <div className="space-y-2">
-                  {formData.netWeights.map((nw, idx) => (
+                  {formData.netWeights.map((nw, idx) => {
+                    const preview = calcVariationPreview(nw);
+                    return (
                     <div
                       key={idx}
                       className="p-2.5 rounded-xl border border-brand-sand bg-white shadow-2xs space-y-2 sm:space-y-0 sm:grid sm:grid-cols-12 sm:gap-2 sm:items-center"
                     >
-                      {/* Weight / Pack Label */}
-                      <div className="sm:col-span-4">
+                      {/* Variation Name */}
+                      <div className="sm:col-span-3">
                         <label className="text-[10px] text-brand-text-muted font-bold block sm:hidden mb-0.5">
-                          Weight / Pack Size *
+                          Name *
                         </label>
                         <input
                           type="text"
                           required
-                          placeholder="e.g. 500g, 1kg, 250g"
+                          placeholder="e.g. Single Pack, Family Pack"
                           value={nw.weight}
                           onChange={(e) => {
                             const updated = [...formData.netWeights];
@@ -955,60 +1031,79 @@ export const AdminInventoryPage = () => {
                         />
                       </div>
 
-                      {/* Selling Price */}
+                      {/* Packs Count */}
                       <div className="sm:col-span-2">
                         <label className="text-[10px] text-brand-text-muted font-bold block sm:hidden mb-0.5">
-                          Price (₹) *
+                          Packs *
                         </label>
-                        <div className="relative">
-                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-brand-text-muted text-xs">₹</span>
-                          <input
-                            type="number"
-                            min="1"
-                            required
-                            placeholder="Price"
-                            value={nw.price}
+                        <input
+                          type="number"
+                          min="1"
+                          required
+                          placeholder="1"
+                          value={nw.packs ?? 1}
+                          onChange={(e) => {
+                            const updated = [...formData.netWeights];
+                            updated[idx] = { ...updated[idx], packs: Math.max(1, parseInt(e.target.value || '1', 10) || 1) };
+                            setFormData({ ...formData, netWeights: updated });
+                          }}
+                          className="w-full p-2 rounded-lg border border-brand-sand text-xs font-semibold focus:outline-none focus:border-brand-emerald"
+                        />
+                      </div>
+
+                      {/* Discount (Type + Value) */}
+                      <div className="sm:col-span-3">
+                        <label className="text-[10px] text-brand-text-muted font-bold block sm:hidden mb-0.5">
+                          Discount
+                        </label>
+                        <div className="flex gap-1">
+                          <select
+                            value={nw.discountType || 'PERCENTAGE'}
                             onChange={(e) => {
                               const updated = [...formData.netWeights];
-                              updated[idx] = { ...updated[idx], price: Number(e.target.value) };
+                              updated[idx] = { ...updated[idx], discountType: e.target.value };
                               setFormData({ ...formData, netWeights: updated });
                             }}
-                            className="w-full pl-6 pr-2 py-2 rounded-lg border border-brand-sand text-xs font-semibold focus:outline-none focus:border-brand-emerald"
+                            className="px-1.5 py-2 rounded-lg border border-brand-sand text-xs bg-white font-semibold focus:outline-none focus:border-brand-emerald cursor-pointer"
+                          >
+                            <option value="PERCENTAGE">%</option>
+                            <option value="AMOUNT">₹</option>
+                          </select>
+                          <input
+                            type="number"
+                            min="0"
+                            placeholder="0"
+                            value={nw.discountValue ?? 0}
+                            onChange={(e) => {
+                              const updated = [...formData.netWeights];
+                              updated[idx] = { ...updated[idx], discountValue: Math.max(0, Number(e.target.value || 0)) };
+                              setFormData({ ...formData, netWeights: updated });
+                            }}
+                            className="w-full p-2 rounded-lg border border-brand-sand text-xs font-semibold focus:outline-none focus:border-brand-emerald"
                           />
                         </div>
                       </div>
 
-                      {/* Original Price (MRP) */}
-                      <div className="sm:col-span-2">
-                        <label className="text-[10px] text-brand-text-muted font-bold block sm:hidden mb-0.5">
-                          Orig MRP (₹)
-                        </label>
-                        <div className="relative">
-                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-brand-text-muted text-xs">₹</span>
-                          <input
-                            type="number"
-                            min="0"
-                            placeholder="Orig Price"
-                            value={nw.originalPrice || ''}
-                            onChange={(e) => {
-                              const updated = [...formData.netWeights];
-                              updated[idx] = { ...updated[idx], originalPrice: Number(e.target.value) };
-                              setFormData({ ...formData, netWeights: updated });
-                            }}
-                            className="w-full pl-6 pr-2 py-2 rounded-lg border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
-                          />
+                      {/* Calculated Price Preview */}
+                      <div className="sm:col-span-2 text-xs">
+                        <div className="font-mono font-bold text-brand-emerald">
+                          ₹{preview.finalPrice}
+                        </div>
+                        <div className="text-[10px] text-brand-text-muted">
+                          <span className="line-through mr-1">₹{preview.finalOriginal}</span>
+                          <span>(₹{preview.perPack}/pk)</span>
                         </div>
                       </div>
 
                       {/* Stock Quantity */}
-                      <div className="sm:col-span-2">
+                      <div className="sm:col-span-1">
                         <label className="text-[10px] text-brand-text-muted font-bold block sm:hidden mb-0.5">
                           Stock Qty
                         </label>
                         <input
                           type="number"
                           min="0"
-                          placeholder="Stock"
+                          placeholder="50"
                           value={nw.stockQuantity ?? 50}
                           onChange={(e) => {
                             const updated = [...formData.netWeights];
@@ -1019,11 +1114,8 @@ export const AdminInventoryPage = () => {
                         />
                       </div>
 
-                      {/* In Stock Checkbox */}
-                      <div className="sm:col-span-1 flex items-center justify-between sm:justify-center">
-                        <label className="text-[10px] text-brand-text-muted font-bold block sm:hidden">
-                          In Stock
-                        </label>
+                      {/* In Stock & Remove */}
+                      <div className="sm:col-span-1 flex items-center justify-end gap-1.5">
                         <input
                           type="checkbox"
                           checked={nw.inStock !== false}
@@ -1035,10 +1127,6 @@ export const AdminInventoryPage = () => {
                           className="w-4 h-4 rounded border-brand-sand text-brand-emerald focus:ring-brand-emerald cursor-pointer"
                           title="Toggle in-stock status"
                         />
-                      </div>
-
-                      {/* Remove Button */}
-                      <div className="sm:col-span-1 flex justify-end">
                         <button
                           type="button"
                           onClick={() => handleRemoveVariation(idx)}
@@ -1054,35 +1142,18 @@ export const AdminInventoryPage = () => {
                         </button>
                       </div>
 
-                      {/* Variation Tag & Description / Subtitle */}
-                      <div className="sm:col-span-4 pt-2 mt-1 border-t border-brand-sand/50">
+                      {/* Variation Badge Tag (Optional) */}
+                      <div className="sm:col-span-12 pt-2 mt-1 border-t border-brand-sand/50">
                         <label className="text-[10px] text-brand-text-muted font-bold block mb-0.5">
                           Badge Tag (Optional)
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. Ships free, Lowest price per pouch"
+                          placeholder="e.g. Ships free, Lowest price per pack"
                           value={nw.tag || ''}
                           onChange={(e) => {
                             const updated = [...formData.netWeights];
                             updated[idx] = { ...updated[idx], tag: e.target.value };
-                            setFormData({ ...formData, netWeights: updated });
-                          }}
-                          className="w-full p-2 rounded-lg border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-8 pt-2 mt-1 sm:border-t sm:border-brand-sand/50">
-                        <label className="text-[10px] text-brand-text-muted font-bold block mb-0.5">
-                          Variation Description / Subtitle (Optional)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. 3 x 250 g, ₹490 a pouch"
-                          value={nw.subtitle || ''}
-                          onChange={(e) => {
-                            const updated = [...formData.netWeights];
-                            updated[idx] = { ...updated[idx], subtitle: e.target.value };
                             setFormData({ ...formData, netWeights: updated });
                           }}
                           className="w-full p-2 rounded-lg border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
@@ -1158,7 +1229,8 @@ export const AdminInventoryPage = () => {
                         </label>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Quick Add Helper */}
@@ -1207,9 +1279,10 @@ export const AdminInventoryPage = () => {
                   className="w-full p-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
                 />
               </div>
+              </div>
 
-              {/* Modal Actions */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-brand-sand">
+              {/* Sticky Modal Footer */}
+              <div className="px-6 sm:px-7 py-4 border-t border-brand-sand bg-white shrink-0 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setShowProductModal(false)}

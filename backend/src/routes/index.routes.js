@@ -11,6 +11,9 @@ import { getDBStatus } from '../database/connect.js';
 import { getMinIOStatus } from '../config/minio.js';
 import { OrderController } from '../controllers/order.controller.js';
 import { AdminController } from '../controllers/admin.controller.js';
+import { SettingsService } from '../services/settings.service.js';
+import { catchError } from '../errors/catch-error.js';
+import { ApiResponse } from '../utils/api-response.js';
 
 const router = express.Router();
 
@@ -28,6 +31,15 @@ router.use('/prelaunch', prelaunchRoutes);
 
 // Backward compatible coupon validate endpoint (/api/coupons/validate)
 router.post('/coupons/validate', OrderController.validateCoupon);
+
+// Global site settings endpoint (/api/settings and /api/v1/settings)
+router.get(
+    ['/settings', '/v1/settings'],
+    catchError(async (_req, res) => {
+        const settings = await SettingsService.getSettings();
+        return ApiResponse.success(res, settings, 'Site settings retrieved successfully');
+    })
+);
 
 // Health check endpoint (both /health and /v1/health)
 router.get(['/health', '/v1/health'], (_req, res) => {

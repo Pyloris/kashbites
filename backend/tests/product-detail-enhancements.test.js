@@ -59,7 +59,7 @@ describe('Product Detail Page Enhancements & Delivery Estimator Suite', () => {
         assert.strictEqual(created.ingredients, '100% Kashmiri Mamra almond kernels');
         assert.strictEqual(created.allergenInfo, 'Contains tree nuts');
         assert.strictEqual(created.netWeights[0].tag, 'Most popular');
-        assert.strictEqual(created.netWeights[0].subtitle, '1 × 500g pouch');
+        assert.strictEqual(created.netWeights[0].packs, 1);
         assert.strictEqual(created.highlights.length, 1);
         assert.strictEqual(created.usageWays.length, 1);
         assert.strictEqual(created.faqs.length, 1);

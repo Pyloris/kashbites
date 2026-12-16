@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ShieldCheck, Award, Mountain, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '../../../components/ui/index.js';
+import { useSettings } from '../../../context/SettingsContext.jsx';
 
 /**
  * Add new hero videos here. When multiple videos are present,
@@ -20,6 +21,9 @@ const HERO_VIDEOS = [
 ];
 
 export const HeroSectionV2 = ({ onExplore, onSeePacks }) => {
+  const { settings } = useSettings();
+  const promoCode = settings?.firstOrderPromoCode || 'FIRST10';
+  const promoDiscountPct = Number(settings?.firstOrderDiscountPercent ?? 10);
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
 
@@ -61,7 +65,7 @@ export const HeroSectionV2 = ({ onExplore, onSeePacks }) => {
               {currentVideo.kicker}
             </span>
             <span className="text-xs font-bold text-brand-emerald-darker bg-brand-gold-bright px-3 py-1.5 rounded-full shadow-xs">
-              10% off with FIRST10
+              {promoDiscountPct}% off with {promoCode}
             </span>
           </div>
 

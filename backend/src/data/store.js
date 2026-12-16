@@ -33,10 +33,23 @@ export const productsStore = initialProducts.map((p, idx) => {
         ...p,
         stockQuantity: idx === 4 ? 42 : 120,
         promotionalOfferTag: idx === 0 ? 'Autumn 2026 Harvest Offer' : idx === 4 ? 'Royal Festive Launch' : '',
-        netWeights: p.netWeights.map((nw) => ({
-            ...nw,
-            stockQuantity: nw.stockQuantity ?? 45,
-        })),
+        netWeights: p.netWeights.map((nw, wIdx) => {
+            const packs = Number(nw.packs || (wIdx === 0 ? 1 : wIdx === 1 ? 2 : 4));
+            const unitPrice = Number(p.price || nw.price || 0);
+            const baseTotal = unitPrice * packs;
+            const currentPrice = Number(nw.price || unitPrice);
+            const discountValue = nw.discountValue !== undefined
+                ? Number(nw.discountValue)
+                : Math.max(0, baseTotal - currentPrice);
+            return {
+                ...nw,
+                packs,
+                discountType: nw.discountType || 'AMOUNT',
+                discountValue,
+                originalPrice: nw.originalPrice || Number(p.originalPrice || Math.round(unitPrice * 1.25)) * packs,
+                stockQuantity: nw.stockQuantity ?? 45,
+            };
+        }),
     };
 });
 // 4. Coupons Store (Percentage & Flat discounts with min order & expiry rules)

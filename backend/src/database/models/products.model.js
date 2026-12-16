@@ -14,6 +14,9 @@ const ProductSchema = new Schema({
     netWeights: [
         {
             weight: { type: String, required: true },
+            packs: { type: Number, default: 1, min: 1 },
+            discountType: { type: String, enum: ['PERCENTAGE', 'AMOUNT'], default: 'PERCENTAGE' },
+            discountValue: { type: Number, default: 0, min: 0 },
             price: { type: Number, required: true },
             originalPrice: { type: Number },
             tag: { type: String },

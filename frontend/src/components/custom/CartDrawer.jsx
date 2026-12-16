@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCart } from '../../context/CartContext.jsx';
+import { useSettings } from '../../context/SettingsContext.jsx';
 import { Drawer, Button, QuantityStepper } from '../ui/index.js';
 import { ShoppingBag, ArrowRight, Trash2, Tag, Truck, X, Image as ImageIcon } from 'lucide-react';
 
@@ -43,8 +44,13 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
     }
   };
 
-  const freeShippingRemaining = Math.max(0, 999 - subtotal);
-  const freeShippingPct = Math.min(100, Math.round((subtotal / 999) * 100));
+  const { settings } = useSettings();
+  const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 999);
+  const promoCode = settings?.firstOrderPromoCode || 'FIRST10';
+  const currencySymbol = settings?.currencySymbol || '₹';
+
+  const freeShippingRemaining = Math.max(0, freeShippingThreshold - subtotal);
+  const freeShippingPct = freeShippingThreshold > 0 ? Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100)) : 100;
 
   return (
     <Drawer
@@ -60,7 +66,7 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
                 <Tag className="w-4 h-4 text-brand-gold absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Promo code (e.g. FIRST10)"
+                  placeholder={`Promo code (e.g. ${promoCode})`}
                   value={inputCoupon}
                   onChange={(e) => setInputCoupon(e.target.value)}
                   className="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl border border-brand-sand bg-white uppercase placeholder:normal-case focus:outline-none focus:border-brand-emerald"
@@ -161,7 +167,7 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
               <span>
                 {freeShippingRemaining === 0
                   ? 'You unlocked FREE Standard Shipping!'
-                  : `Add ₹${freeShippingRemaining} more for FREE Standard Shipping`}
+                  : `Add ${currencySymbol}${freeShippingRemaining} more for FREE Standard Shipping`}
               </span>
             </div>
             <div className="h-1.5 w-full rounded-full bg-white overflow-hidden">

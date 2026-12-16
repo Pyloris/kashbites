@@ -1,30 +1,35 @@
 import React from 'react';
 import { Truck, Banknote, ShieldCheck, Clock } from 'lucide-react';
-
-const TRUST_BAR_ITEMS = [
-  {
-    icon: Truck,
-    title: 'Free delivery',
-    subtitle: 'On orders over ₹999',
-  },
-  {
-    icon: Banknote,
-    title: 'Cash on Delivery',
-    subtitle: 'Pay when it arrives',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Purity guarantee',
-    subtitle: 'Or we replace it',
-  },
-  {
-    icon: Clock,
-    title: '2-3 day delivery',
-    subtitle: 'Standard Shipping',
-  },
-];
+import { useSettings } from '../../../context/SettingsContext.jsx';
 
 export const TrustSection = () => {
+  const { settings } = useSettings();
+  const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 999);
+  const currencySymbol = settings?.currencySymbol || '₹';
+  const estimatedDays = settings?.estimatedDeliveryDays || '2-3 business days';
+
+  const TRUST_BAR_ITEMS = [
+    {
+      icon: Truck,
+      title: 'Free delivery',
+      subtitle: `On orders over ${currencySymbol}${freeShippingThreshold}`,
+    },
+    {
+      icon: Banknote,
+      title: 'Cash on Delivery',
+      subtitle: 'Pay when it arrives',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Purity guarantee',
+      subtitle: 'Or we replace it',
+    },
+    {
+      icon: Clock,
+      title: `${estimatedDays.replace(' business days', '-day')} delivery`,
+      subtitle: 'Standard Shipping',
+    },
+  ];
   return (
     <section className="bg-white border-b border-brand-sand py-5 sm:py-6">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

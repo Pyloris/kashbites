@@ -28,14 +28,16 @@ export const normalizeProduct = (raw) => {
         netWeights: Array.isArray(raw.netWeights) && raw.netWeights.length > 0
             ? raw.netWeights.map((nw) => ({
                 weight: nw.weight,
+                packs: Number(nw.packs ?? 1),
+                discountType: nw.discountType || 'PERCENTAGE',
+                discountValue: Number(nw.discountValue ?? 0),
                 price: Number(nw.price),
                 originalPrice: nw.originalPrice ? Number(nw.originalPrice) : Math.round(Number(nw.price) * 1.25),
                 tag: nw.tag || '',
-                subtitle: nw.subtitle || '',
                 images: Array.isArray(nw.images) ? nw.images.filter(Boolean) : [],
                 inStock: nw.inStock !== false,
             }))
-            : [{ weight: '500g', price: Number(raw.price ?? 499), originalPrice: Math.round(Number(raw.price ?? 499) * 1.25), tag: '', subtitle: '', images: [], inStock: raw.inStock !== false }],
+            : [{ weight: 'Single Pack', packs: 1, discountType: 'PERCENTAGE', discountValue: 0, price: Number(raw.price ?? 499), originalPrice: Number(raw.originalPrice ?? Math.round(Number(raw.price ?? 499) * 1.25)), tag: '', images: [], inStock: raw.inStock !== false }],
         nutrition: raw.nutrition || {
             calories: '654 kcal',
             protein: '15.2g',

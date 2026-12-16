@@ -74,24 +74,7 @@ const ProductDetailContent = ({ product, onBack }) => {
 
   return (
     <div className="bg-brand-canvas min-h-screen pb-16">
-      <div className="bg-white border-b border-brand-sand">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={onBack}
-            leftIcon={<ChevronLeft className="w-4 h-4 text-brand-emerald" />}
-            className="!px-0 font-bold"
-          >
-            Back to Harvest
-          </Button>
-          <span className="text-[11px] font-semibold text-brand-text-subtle uppercase tracking-wider">
-            {product.category} · 2026 Batch
-          </span>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 md:pb-0">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-16 md:pb-0">
         <div id="buy" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-6">
             <ProductGallery

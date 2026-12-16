@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useGetProductsQuery } from '../../../services/products.api.js';
+import { ProductCard } from '../../../components/custom/index.js';
 
 export const RelatedProducts = ({ currentProductId }) => {
   const navigate = useNavigate();
@@ -42,35 +43,13 @@ export const RelatedProducts = ({ currentProductId }) => {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {related.map((item) => (
-          <button
+          <ProductCard
             key={item._id}
-            type="button"
-            onClick={() => navigate(`/product/${item._id}`)}
-            className="bg-white rounded-2xl border border-brand-sand overflow-hidden text-left hover:shadow-md transition-shadow cursor-pointer flex flex-col"
-          >
-            <div className="aspect-square bg-brand-canvas/60 overflow-hidden border-b border-brand-sand">
-              <img
-                src={item.primaryImage || item.images?.[0]}
-                alt={item.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 className="font-serif-brand text-sm font-bold text-brand-text-display line-clamp-1">
-                  {item.name}
-                </h3>
-                <p className="text-[11px] text-brand-text-muted line-clamp-2 mt-0.5">
-                  {item.tagline || item.subtitle}
-                </p>
-              </div>
-              <div className="pt-2 font-mono text-xs font-bold text-brand-emerald">
-                ₹{item.netWeights?.[0]?.price ?? item.price}
-              </div>
-            </div>
-          </button>
+            product={item}
+            onSelect={(id) => navigate(`/product/${id}`)}
+          />
         ))}
       </div>
     </section>

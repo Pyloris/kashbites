@@ -19,6 +19,46 @@ import { Coupon } from '../database/models/coupons.model.js';
 import { signToken } from '../middleware/auth/index.js';
 import mongoose from 'mongoose';
 
+export const computeVariationPricing = ({ basePrice, baseOriginalPrice, variation, defaultStock = 50 }) => {
+    const packs = Math.max(1, parseInt(variation?.packs ?? 1, 10) || 1);
+    const discountType = variation?.discountType === 'AMOUNT' ? 'AMOUNT' : 'PERCENTAGE';
+    const discountValue = Math.max(0, Number(variation?.discountValue ?? 0));
+
+    const unitSelling = Number(basePrice ?? 0);
+    const unitOriginal = Number(baseOriginalPrice || Math.round(unitSelling * 1.25));
+
+    let computedPrice;
+    let computedOriginalPrice;
+
+    if (unitSelling > 0) {
+        const baseTotal = unitSelling * packs;
+        const discountAmt =
+            discountType === 'AMOUNT'
+                ? Math.min(discountValue, baseTotal)
+                : Math.round((baseTotal * Math.min(100, discountValue)) / 100);
+        computedPrice = Math.max(0, baseTotal - discountAmt);
+        computedOriginalPrice = unitOriginal * packs;
+    } else {
+        computedPrice = Number(variation?.price || 0);
+        computedOriginalPrice = Number(variation?.originalPrice || Math.round(computedPrice * 1.25));
+    }
+
+    return {
+        weight: String(variation?.weight || variation?.name || `Pack of ${packs}`).trim(),
+        packs,
+        discountType,
+        discountValue,
+        price: computedPrice,
+        originalPrice: computedOriginalPrice,
+        tag: variation?.tag ? String(variation.tag).trim() : '',
+        images: Array.isArray(variation?.images)
+            ? variation.images.map((img) => String(img || '').trim()).filter(Boolean)
+            : [],
+        inStock: variation?.inStock !== false,
+        stockQuantity: Number(variation?.stockQuantity ?? defaultStock),
+    };
+};
+
 const formatProductForAdmin = (p) => {
     const id = p._id ? String(p._id) : (p.id ? String(p.id) : (p.slug || 'kb-prod-unknown'));
     return {
@@ -299,25 +339,26 @@ export class AdminService {
             '-' +
             Math.floor(100 + Math.random() * 900);
 
+        const resolvedBasePrice = Number(price || netWeights?.[0]?.price || 0);
+        const resolvedBaseOriginalPrice = Number(
+            originalPrice || (resolvedBasePrice ? Math.round(resolvedBasePrice * 1.25) : 0)
+        );
+
         let parsedWeights = [];
         if (Array.isArray(netWeights) && netWeights.length > 0) {
             parsedWeights = netWeights
-                .filter((w) => w && (w.weight || w.price))
-                .map((w) => ({
-                    weight: String(w.weight || '500g').trim(),
-                    price: Number(w.price || price || 0),
-                    originalPrice: Number(w.originalPrice || Math.round(Number(w.price || price || 0) * 1.25)),
-                    tag: w.tag ? String(w.tag).trim() : '',
-                    subtitle: w.subtitle ? String(w.subtitle).trim() : '',
-                    images: Array.isArray(w.images)
-                        ? w.images.map((img) => String(img || '').trim()).filter(Boolean)
-                        : [],
-                    inStock: w.inStock !== false,
-                    stockQuantity: Number(w.stockQuantity ?? stockQuantity ?? 50),
-                }));
+                .filter((w) => w && (w.weight || w.name || w.packs || w.price))
+                .map((w) =>
+                    computeVariationPricing({
+                        basePrice: resolvedBasePrice,
+                        baseOriginalPrice: resolvedBaseOriginalPrice,
+                        variation: w,
+                        defaultStock: stockQuantity ?? 50,
+                    })
+                );
         }
 
-        const basePrice = parsedWeights[0]?.price || Number(price) || 0;
+        const basePrice = resolvedBasePrice || parsedWeights[0]?.price || 0;
         const sanitizedImages = Array.isArray(images)
             ? images.map((img) => String(img || '').trim()).filter(Boolean)
             : primaryImage
@@ -430,21 +471,33 @@ export class AdminService {
             }
         }
 
+        const effectiveBasePrice = updates.price !== undefined ? Number(updates.price) : Number(existing.price || 0);
+        const effectiveBaseOriginalPrice =
+            updates.originalPrice !== undefined
+                ? Number(updates.originalPrice)
+                : Number(existing.originalPrice || Math.round(effectiveBasePrice * 1.25));
+
+        if (updates.price !== undefined) parsedUpdates.price = effectiveBasePrice;
+        if (updates.originalPrice !== undefined) parsedUpdates.originalPrice = effectiveBaseOriginalPrice;
+
         if (Array.isArray(updates.netWeights)) {
             parsedUpdates.netWeights = updates.netWeights
-                .filter((w) => w && (w.weight || w.price))
-                .map((w) => ({
-                    weight: String(w.weight || '500g').trim(),
-                    price: Number(w.price || 499),
-                    originalPrice: Number(w.originalPrice || Math.round(Number(w.price || 499) * 1.25)),
-                    tag: w.tag ? String(w.tag).trim() : '',
-                    subtitle: w.subtitle ? String(w.subtitle).trim() : '',
-                    images: Array.isArray(w.images)
-                        ? w.images.map((img) => String(img || '').trim()).filter(Boolean)
-                        : [],
-                    inStock: w.inStock !== false,
-                    stockQuantity: Number(w.stockQuantity ?? 50),
-                }));
+                .filter((w) => w && (w.weight || w.name || w.packs || w.price))
+                .map((w) =>
+                    computeVariationPricing({
+                        basePrice: effectiveBasePrice,
+                        baseOriginalPrice: effectiveBaseOriginalPrice,
+                        variation: w,
+                    })
+                );
+        } else if ((updates.price !== undefined || updates.originalPrice !== undefined) && Array.isArray(existing.netWeights)) {
+            parsedUpdates.netWeights = existing.netWeights.map((w) =>
+                computeVariationPricing({
+                    basePrice: effectiveBasePrice,
+                    baseOriginalPrice: effectiveBaseOriginalPrice,
+                    variation: w,
+                })
+            );
         }
 
         if (Array.isArray(updates.purchaseVariants)) {

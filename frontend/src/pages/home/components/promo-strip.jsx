@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import { Tag, Truck, Banknote, Copy, Check } from 'lucide-react';
+import { useSettings } from '../../../context/SettingsContext.jsx';
 
 export const PromoStrip = () => {
+  const { settings } = useSettings();
+  const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 999);
+  const promoCode = settings?.firstOrderPromoCode || 'FIRST10';
+  const promoDiscountPct = Number(settings?.firstOrderDiscountPercent ?? 10);
+  const currencySymbol = settings?.currencySymbol || '₹';
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
     if (navigator?.clipboard) {
-      navigator.clipboard.writeText('FIRST10').catch(() => {});
+      navigator.clipboard.writeText(promoCode).catch(() => {});
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -21,9 +27,9 @@ export const PromoStrip = () => {
               <Tag className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-brand-text-display">10% off</h3>
+              <h3 className="text-sm font-bold text-brand-text-display">{promoDiscountPct}% off</h3>
               <p className="text-xs text-brand-text-muted">
-                Your first order with <strong className="text-brand-emerald">FIRST10</strong>
+                Your first order with <strong className="text-brand-emerald">{promoCode}</strong>
               </p>
             </div>
           </div>
@@ -43,7 +49,7 @@ export const PromoStrip = () => {
           </div>
           <div>
             <h3 className="text-sm font-bold text-brand-text-display">Free delivery</h3>
-            <p className="text-xs text-brand-text-muted">On every order over ₹999</p>
+            <p className="text-xs text-brand-text-muted">On every order over {currencySymbol}{freeShippingThreshold}</p>
           </div>
         </div>
 

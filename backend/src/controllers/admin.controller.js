@@ -1,6 +1,7 @@
 import { catchError } from '../errors/catch-error.js';
 import { ApiResponse } from '../utils/api-response.js';
 import { AdminService } from '../services/admin.service.js';
+import { SettingsService } from '../services/settings.service.js';
 
 export class AdminController {
     // 1. Admin Auth & Dashboard
@@ -180,6 +181,17 @@ export class AdminController {
         const user = await AdminService.updateUserPassword({ id, newPassword });
         return ApiResponse.success(res, user, 'Password updated successfully');
     });
+
+    // 9. Global Site Settings
+    static adminGetSettings = catchError(async (_req, res) => {
+        const settings = await SettingsService.getSettings();
+        return ApiResponse.success(res, settings, 'Site settings retrieved successfully');
+    });
+
+    static adminUpdateSettings = catchError(async (req, res) => {
+        const settings = await SettingsService.updateSettings(req.body);
+        return ApiResponse.success(res, settings, 'Site settings updated successfully');
+    });
 }
 
 // Named exports for backward compatibility
@@ -210,5 +222,7 @@ export const adminUpdateOrderStatus = AdminController.adminUpdateOrderStatus;
 export const adminCancelOrder = AdminController.adminCancelOrder;
 export const adminGetUsers = AdminController.adminGetUsers;
 export const adminUpdateUserPassword = AdminController.adminUpdateUserPassword;
+export const adminGetSettings = AdminController.adminGetSettings;
+export const adminUpdateSettings = AdminController.adminUpdateSettings;
 
 export default AdminController;

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCart } from '../../../context/CartContext.jsx';
+import { useSettings } from '../../../context/SettingsContext.jsx';
 import { useLazyCheckDeliveryQuery } from '../../../services/products.api.js';
 import {
   PriceTag,
@@ -22,6 +23,11 @@ export const ProductInfo = ({
   reviewsCount,
 }) => {
   const { addToCart } = useCart();
+  const { settings } = useSettings();
+  const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 999);
+  const promoCode = settings?.firstOrderPromoCode || 'FIRST10';
+  const promoDiscountPct = Number(settings?.firstOrderDiscountPercent ?? 10);
+  const currencySymbol = settings?.currencySymbol || '₹';
   const [copiedCode, setCopiedCode] = useState(false);
   const [pincode, setPincode] = useState('');
   const [pinError, setPinError] = useState('');
@@ -39,11 +45,11 @@ export const ProductInfo = ({
   const unitOriginal = Number(currentWeightObj?.originalPrice || Math.round(unitPrice * 1.25));
   const currentPrice = unitPrice * quantity;
   const originalPriceCalculated = unitOriginal * quantity;
-  const firstOrderPrice = Math.round(currentPrice * 0.9);
+  const firstOrderPrice = Math.round(currentPrice * (1 - promoDiscountPct / 100));
 
   const handleCopyFirst10 = () => {
     if (navigator?.clipboard) {
-      navigator.clipboard.writeText('FIRST10').catch(() => {});
+      navigator.clipboard.writeText(promoCode).catch(() => {});
     }
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2500);
@@ -88,7 +94,7 @@ export const ProductInfo = ({
           currentPrice={currentPrice}
           originalPrice={originalPriceCalculated}
           size="lg"
-          taxesNote="Taxes Included · Free Delivery over ₹999"
+          taxesNote={`Taxes Included · Free Delivery over ${currencySymbol}${freeShippingThreshold}`}
         />
       </div>
 
@@ -105,6 +111,17 @@ export const ProductInfo = ({
               (Array.isArray(product.images) && product.images[0]) ||
               '';
             const origPrice = Number(nw.originalPrice || Math.round(Number(nw.price || 0) * 1.25));
+            const packs = Math.max(1, Number(nw.packs ?? 1));
+            const unitPerPack = Math.round(Number(nw.price || 0) / packs);
+            const discountVal = Number(nw.discountValue ?? 0);
+            const discountBadge =
+              discountVal > 0
+                ? nw.discountType === 'AMOUNT'
+                  ? `Save ${currencySymbol}${discountVal}`
+                  : `Save ${discountVal}%`
+                : origPrice > Number(nw.price)
+                ? `Save ${Math.round(((origPrice - Number(nw.price)) / origPrice) * 100)}%`
+                : '';
 
             return (
               <button
@@ -140,7 +157,7 @@ export const ProductInfo = ({
                     </div>
                   )}
 
-                  {/* Pack Label, Tag & Subtitle */}
+                  {/* Pack Label, Discount, Tag & Per-Pack Breakdown */}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-brand-text-display">
@@ -151,26 +168,27 @@ export const ProductInfo = ({
                           Out of stock
                         </span>
                       )}
+                      {discountBadge && (
+                        <span className="text-[10px] font-bold text-brand-emerald-darker bg-brand-gold/40 px-1.5 py-0.5 rounded">
+                          {discountBadge}
+                        </span>
+                      )}
                       {nw.tag && (
                         <span className="text-[10px] font-bold text-brand-emerald bg-brand-emerald-tint px-1.5 py-0.5 rounded">
                           {nw.tag}
                         </span>
                       )}
-                      {!nw.tag && Number(nw.price) >= 999 && (
+                      {!nw.tag && Number(nw.price) >= freeShippingThreshold && (
                         <span className="text-[10px] font-bold text-brand-emerald">
                           Ships free
                         </span>
                       )}
                     </div>
-                    {nw.subtitle ? (
-                      <span className="block text-[11px] text-brand-text-muted truncate">
-                        {nw.subtitle}
-                      </span>
-                    ) : (
-                      <span className="block text-[11px] text-brand-text-muted">
-                        Nitrogen-sealed pouch
-                      </span>
-                    )}
+                    <span className="block text-[11px] text-brand-text-muted mt-0.5">
+                      {product.packWeight
+                        ? `${packs} × ${product.packWeight}, ${currencySymbol}${unitPerPack} a pouch`
+                        : `${packs} ${packs === 1 ? 'pouch' : 'pouches'}, ${currencySymbol}${unitPerPack} a pouch`}
+                    </span>
                   </div>
                 </div>
 
@@ -229,9 +247,9 @@ export const ProductInfo = ({
         <div className="px-3.5 py-2 rounded-xl bg-brand-emerald-tint/60 border border-brand-emerald/20 flex items-center gap-2 text-xs text-brand-emerald font-medium">
           <Truck className="w-4 h-4 shrink-0" />
           <span>
-            {currentPrice >= 999
+            {currentPrice >= freeShippingThreshold
               ? 'This order qualifies for FREE Standard Shipping!'
-              : `Only ₹${999 - currentPrice} more for free delivery.`}
+              : `Only ${currencySymbol}${freeShippingThreshold - currentPrice} more for free delivery.`}
           </span>
         </div>
       </div>
@@ -245,7 +263,7 @@ export const ProductInfo = ({
               First order? Pay ₹{firstOrderPrice}
             </span>
             <span className="text-brand-text-muted block text-[11px]">
-              Get 10% off with code <strong className="text-brand-emerald">FIRST10</strong>
+              Get {promoDiscountPct}% off with code <strong className="text-brand-emerald">{promoCode}</strong>
             </span>
           </div>
         </div>

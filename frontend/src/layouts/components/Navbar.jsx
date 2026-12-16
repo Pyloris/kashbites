@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Logo } from '../../components/ui/index.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useSettings } from '../../context/SettingsContext.jsx';
 import { Search, ShoppingBag, UserCheck, Sparkles, X, User, Settings } from 'lucide-react';
 
 export const Navbar = ({
@@ -54,7 +55,35 @@ export const Navbar = ({
 
   const { totalItemsCount, setIsCartOpen } = useCart();
   const { user, isAuthenticated, setIsAuthModalOpen } = useAuth();
+  const { settings } = useSettings();
+  const promoCode = settings?.firstOrderPromoCode || 'FIRST10';
+  const promoDiscountPct = Number(settings?.firstOrderDiscountPercent ?? 10);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [isNavbarVisible, setIsNavbarVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY || 0;
+      if (currentY <= 80 || isSearchExpanded) {
+        setIsNavbarVisible(true);
+        lastScrollY.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollY.current;
+      if (delta > 8) {
+        setIsNavbarVisible(false);
+        lastScrollY.current = currentY;
+      } else if (delta < -8) {
+        setIsNavbarVisible(true);
+        lastScrollY.current = currentY;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isSearchExpanded]);
 
   return (
     <>
@@ -63,12 +92,16 @@ export const Navbar = ({
         <Sparkles className="w-3.5 h-3.5 text-brand-gold-bright shrink-0" />
         <span>Get discount on first order</span>
         <span className="hidden sm:inline text-brand-sand-dark">
-          · Use <strong className="text-brand-gold-bright font-bold">FIRST10</strong> to get 10% off on your first order
+          · Use <strong className="text-brand-gold-bright font-bold">{promoCode}</strong> to get {promoDiscountPct}% off on your first order
         </span>
       </div>
 
       {/* Primary Sticky Top Bar */}
-      <header className="sticky top-0 z-40 bg-brand-canvas/95 backdrop-blur-md border-b border-brand-sand transition-shadow duration-200 shadow-sm overflow-x-hidden">
+      <header
+        className={`sticky top-0 z-40 bg-brand-canvas/95 backdrop-blur-md border-b border-brand-sand transition-transform duration-300 ease-out shadow-sm overflow-x-hidden ${
+          isNavbarVisible ? 'translate-y-0' : '-translate-y-full'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-6 md:gap-8">
           {/* Brand Wordmark */}
           <div onClick={() => handleNav('home')} className="cursor-pointer shrink-0 transition-opacity hover:opacity-90 scale-90 origin-left sm:scale-100">

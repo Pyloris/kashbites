@@ -54,4 +54,8 @@ router.get('/leads', adminAuth, PrelaunchController.getLeads);
 router.patch('/leads/:id/status', adminAuth, PrelaunchController.updateLeadStatus);
 router.delete('/leads/:id', adminAuth, PrelaunchController.deleteLead);
 
+// 10. Global Site Settings
+router.get('/settings', adminAuth, AdminController.adminGetSettings);
+router.put('/settings', adminAuth, AdminController.adminUpdateSettings);
+
 export default router;

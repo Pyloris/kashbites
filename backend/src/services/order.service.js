@@ -7,6 +7,7 @@ import { TemporaryOrder } from '../database/models/temporary-orders.model.js';
 import { User } from '../database/models/users.model.js';
 import { Product } from '../database/models/products.model.js';
 import { Coupon } from '../database/models/coupons.model.js';
+import { SettingsService } from './settings.service.js';
 import {
     ordersStore,
     couponsStore,
@@ -241,8 +242,12 @@ export class OrderService {
             });
         }
 
+        const settings = await SettingsService.getSettings();
         const subtotal = validatedItems.reduce((acc, it) => acc + it.price * it.quantity, 0);
-        const shippingFee = subtotal >= 999 ? 0 : 99;
+        const shippingFee =
+            subtotal >= Number(settings.freeShippingThreshold ?? 999)
+                ? 0
+                : Number(settings.standardShippingFee ?? 99);
 
         return { validatedItems, subtotal, shippingFee };
     }

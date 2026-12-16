@@ -1,11 +1,15 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useValidateCouponMutation } from '../services/orders.api.js';
 import { trackAddToCart } from '../helpers/analytics.js';
+import { useSettings } from './SettingsContext.jsx';
 
 const CartContext = createContext(undefined);
 
 export const CartProvider = ({ children }) => {
     const [validateCouponMutation] = useValidateCouponMutation();
+    const { settings } = useSettings();
+    const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 999);
+    const standardShippingFee = Number(settings?.standardShippingFee ?? 99);
     const [items, setItems] = useState(() => {
         try {
             const saved = localStorage.getItem('kashbites_cart');
@@ -220,7 +224,7 @@ export const CartProvider = ({ children }) => {
         ? Math.min(flatDiscount, subtotal)
         : Math.round(subtotal * discountPercent);
 
-    const shippingFee = subtotal === 0 || subtotal >= 999 ? 0 : 99;
+    const shippingFee = subtotal === 0 || subtotal >= freeShippingThreshold ? 0 : standardShippingFee;
     const total = Math.max(0, subtotal - discount + shippingFee);
     const totalItemsCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -272,7 +276,7 @@ export const CartProvider = ({ children }) => {
     const checkoutDiscount = flatDiscount > 0
         ? Math.min(flatDiscount, checkoutSubtotal)
         : Math.round(checkoutSubtotal * discountPercent);
-    const checkoutShippingFee = checkoutSubtotal === 0 || checkoutSubtotal >= 999 ? 0 : 99;
+    const checkoutShippingFee = checkoutSubtotal === 0 || checkoutSubtotal >= freeShippingThreshold ? 0 : standardShippingFee;
     const checkoutTotal = Math.max(0, checkoutSubtotal - checkoutDiscount + checkoutShippingFee);
 
     const closeCheckout = () => {

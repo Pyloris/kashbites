@@ -2,9 +2,13 @@ import React, { useMemo } from 'react';
 import { ShoppingBag, Sparkles } from 'lucide-react';
 import { Badge, Button } from '../../../components/ui/index.js';
 import { useCart } from '../../../context/CartContext.jsx';
+import { useSettings } from '../../../context/SettingsContext.jsx';
 
 export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
   const { addToCart } = useCart();
+  const { settings } = useSettings();
+  const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 999);
+  const currencySymbol = settings?.currencySymbol || '₹';
 
   const packCards = useMemo(() => {
     const cards = [];
@@ -14,20 +18,31 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
       for (const nw of weights) {
         if (
           nw.tag ||
-          Number(nw.price) >= 999 ||
+          Number(nw.price) >= freeShippingThreshold ||
           /1kg|2kg|family|value|bulk|box|combo/i.test(String(nw.weight))
         ) {
           const orig = Number(nw.originalPrice || Math.round(Number(nw.price) * 1.25));
-          const pct = orig > Number(nw.price) ? Math.round(((orig - Number(nw.price)) / orig) * 100) : 0;
+          const price = Number(nw.price);
+          const pct = orig > price ? Math.round(((orig - price) / orig) * 100) : 0;
+          const savingsAmount = Math.max(0, orig - price);
+          const packs = Math.max(1, Number(nw.packs ?? 1));
+          const perPack = Math.round(price / packs);
           cards.push({
             key: `${p._id}-${nw.weight}`,
             product: p,
             weightObj: nw,
             title: `${p.name} · ${nw.weight}`,
-            subtitle: nw.subtitle || (Number(nw.price) >= 999 ? 'Ships free via Standard Shipping' : p.tagline),
+            subtitle:
+              packs > 1
+                ? `${packs} packs · ${currencySymbol}${perPack} per pack${price >= freeShippingThreshold ? ' · Free Shipping' : ''}`
+                : price >= freeShippingThreshold
+                ? 'Ships free via Standard Shipping'
+                : p.tagline,
             tag: nw.tag || (pct > 0 ? `${pct}% off` : 'Value Pack'),
-            price: Number(nw.price),
+            price,
             originalPrice: orig,
+            savingsAmount,
+            savingsPct: pct,
             image: (Array.isArray(nw.images) && nw.images[0]) || p.primaryImage || p.images?.[0],
           });
         }
@@ -35,7 +50,7 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
       if (cards.length >= 3) break;
     }
     return cards.slice(0, 3);
-  }, [products]);
+  }, [products, freeShippingThreshold]);
 
   if (packCards.length === 0) return null;
 
@@ -52,7 +67,7 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
               Buy more, pay less
             </h2>
             <p className="text-xs text-brand-sand-light mt-1">
-              Larger harvest packs with lower per-gram pricing and free Standard Shipping over ₹999.
+              Larger harvest packs with lower per-gram pricing and free Standard Shipping over {currencySymbol}{freeShippingThreshold}.
             </p>
           </div>
         </div>
@@ -80,11 +95,18 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
                   </div>
                 </div>
 
-                <div className="p-4 sm:p-5 space-y-1.5">
+                <div className="p-4 sm:p-5 space-y-2">
                   <h3 className="font-serif-brand text-lg font-bold text-brand-text-display leading-snug line-clamp-1">
                     {card.title}
                   </h3>
                   <p className="text-xs text-brand-text-muted line-clamp-2">{card.subtitle}</p>
+                  {card.savingsAmount > 0 && (
+                    <div className="pt-0.5">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-gold-tint border border-brand-gold/40 text-brand-emerald-darker text-[11px] font-bold">
+                        You save {currencySymbol}{card.savingsAmount} ({card.savingsPct}% off)
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
