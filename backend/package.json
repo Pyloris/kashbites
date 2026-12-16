@@ -11,6 +11,7 @@
     "workers": "node --env-file-if-exists=../.env src/workers/main.js",
     "crons": "node --env-file-if-exists=../.env src/crons/main.cron.js",
     "media:backfill": "node --env-file-if-exists=../.env src/scripts/optimize-existing-media.js",
+    "migrate:shipping": "node --env-file-if-exists=../.env src/database/migrations/migrate-standard-shipping-fee.js",
     "validate": "node -e \"import('./src/swagger/index.js')\""
   },
   "dependencies": {
