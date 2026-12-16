@@ -8,7 +8,7 @@ export const AboutStory = () => {
         <div className="relative rounded-2xl overflow-hidden border-2 border-brand-gold shadow-xl">
           <img
             src="/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM_2a73fcbc.jpeg"
-            alt="KashBites Heritage Gift Box"
+            alt="KashBites Kashmiri Dry Fruits Collection"
             className="w-full h-[400px] object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-brand-emerald-darker/80 via-transparent to-transparent"></div>

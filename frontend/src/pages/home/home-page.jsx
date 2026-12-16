@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { useGetProductsQuery, useGetCategoriesQuery } from '../../services/products.api.js';
+import {
+  useGetProductsQuery,
+  useGetCategoriesQuery,
+  useGetRandomProductsQuery,
+} from '../../services/products.api.js';
 import {
   HeroSectionV2,
   TrustSection,
@@ -9,7 +13,6 @@ import {
   ValuePacksSection,
   HomeTestimonials,
   HarvestNewsletter,
-  SignatureBoxBanner,
   KashmirOriginStory,
 } from './components/index.js';
 import {
@@ -40,18 +43,12 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
   }, [urlCategory]);
 
   const { data: categories = [] } = useGetCategoriesQuery();
-  const { data: allProducts = [] } = useGetProductsQuery({ category: 'all' });
+  const { data: randomProducts = [] } = useGetRandomProductsQuery(3);
   const { data: products = [], isLoading } = useGetProductsQuery({
     category: selectedCategory,
     search: effectiveSearchQuery,
     sort: sortBy,
   });
-
-  const signatureProduct =
-    allProducts.find((p) => p.slug === 'signature-collection-emerald-box') ||
-    products.find((p) => p.slug === 'signature-collection-emerald-box') ||
-    allProducts[0] ||
-    products[0];
 
   const handleCategorySelect = (cat) => {
     setSelectedCategory(cat);
@@ -121,7 +118,7 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
       <PromoStrip />
 
       {/* 5. Buy More, Pay Less Value Packs (Emerald Banner) */}
-      <ValuePacksSection products={allProducts} onSelectProduct={handleSelectProduct} />
+      <ValuePacksSection products={randomProducts} onSelectProduct={handleSelectProduct} />
 
       {/* 6. Why People Switch to KashBites */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

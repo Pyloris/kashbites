@@ -77,6 +77,13 @@ export class AdminController {
         return ApiResponse.created(res, category, 'Category created successfully');
     });
 
+    static adminUpdateCategory = catchError(async (req, res) => {
+        const { id } = req.params;
+        const { name, description } = req.body;
+        const category = await AdminService.updateCategory({ id, name, description });
+        return ApiResponse.success(res, category, 'Category updated successfully');
+    });
+
     static adminDeleteCategory = catchError(async (req, res) => {
         const { id } = req.params;
         const result = await AdminService.deleteCategory({ id });

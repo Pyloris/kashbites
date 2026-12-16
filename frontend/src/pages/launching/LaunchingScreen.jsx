@@ -42,11 +42,6 @@ const HARVEST_PREVIEWS = [
     origin: 'Ladakh Valley',
     highlight: 'Zero Sulphur Bleach',
   },
-  {
-    name: 'Emerald Hamper',
-    origin: appConfig.brand.atelierName || 'Srinagar Atelier',
-    highlight: '6 Hermetic Jars',
-  },
 ];
 
 export const LaunchingScreen = () => {
@@ -244,7 +239,7 @@ export const LaunchingScreen = () => {
                 The Authentic Taste of Kashmir Is Getting Ready to Launch
               </h1>
               <p className="text-xs sm:text-sm text-brand-sand-light/85 leading-relaxed max-w-xl font-normal">
-                Centennial orchard Kagzi walnuts, cold-shelled Mamra almonds, and royal festive hampers
+                Centennial orchard Kagzi walnuts, cold-shelled Mamra almonds, and sun-dried apricots
                 direct from our {appConfig.brand.originCity} packaging atelier. 100% pure, unbleached, and chemical-free.
               </p>
             </div>
@@ -387,7 +382,7 @@ export const LaunchingScreen = () => {
                           'All Harvest',
                           'Walnuts',
                           'Mamra Badam',
-                          'Royal Hamper',
+                          'Sun-Dried Apricots',
                         ].map((interest) => (
                           <button
                             type="button"

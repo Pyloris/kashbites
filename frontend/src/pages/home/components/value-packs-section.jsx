@@ -11,46 +11,49 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
   const currencySymbol = settings?.currencySymbol || '₹';
 
   const packCards = useMemo(() => {
-    const cards = [];
-    for (const p of products) {
+    return products.slice(0, 3).map((p) => {
       const weights = Array.isArray(p.netWeights) ? p.netWeights : [];
-      // Prefer multi-pack / larger tiers or combo products
-      for (const nw of weights) {
-        if (
-          nw.tag ||
-          Number(nw.price) >= freeShippingThreshold ||
-          /1kg|2kg|family|value|bulk|box|combo/i.test(String(nw.weight))
-        ) {
-          const orig = Number(nw.originalPrice || Math.round(Number(nw.price) * 1.25));
-          const price = Number(nw.price);
-          const pct = orig > price ? Math.round(((orig - price) / orig) * 100) : 0;
-          const savingsAmount = Math.max(0, orig - price);
-          const packs = Math.max(1, Number(nw.packs ?? 1));
-          const perPack = Math.round(price / packs);
-          cards.push({
-            key: `${p._id}-${nw.weight}`,
-            product: p,
-            weightObj: nw,
-            title: `${p.name} · ${nw.weight}`,
-            subtitle:
-              packs > 1
-                ? `${packs} packs · ${currencySymbol}${perPack} per pack${price >= freeShippingThreshold ? ' · Free Shipping' : ''}`
-                : price >= freeShippingThreshold
-                ? 'Ships free via Standard Shipping'
-                : p.tagline,
-            tag: nw.tag || (pct > 0 ? `${pct}% off` : 'Value Pack'),
-            price,
-            originalPrice: orig,
-            savingsAmount,
-            savingsPct: pct,
-            image: (Array.isArray(nw.images) && nw.images[0]) || p.primaryImage || p.images?.[0],
-          });
-        }
-      }
-      if (cards.length >= 3) break;
-    }
-    return cards.slice(0, 3);
-  }, [products, freeShippingThreshold]);
+      const selectedWeight =
+        weights.find(
+          (nw) =>
+            nw.tag ||
+            Number(nw.price) >= freeShippingThreshold ||
+            /1kg|2kg|family|value|bulk|combo/i.test(String(nw.weight))
+        ) || weights[0];
+
+      const price = Number(selectedWeight?.price ?? p.price ?? 0);
+      const orig = Number(
+        selectedWeight?.originalPrice ?? p.originalPrice ?? Math.round(price * 1.25)
+      );
+      const pct = orig > price ? Math.round(((orig - price) / orig) * 100) : 0;
+      const savingsAmount = Math.max(0, orig - price);
+      const packs = Math.max(1, Number(selectedWeight?.packs ?? 1));
+      const perPack = Math.round(price / packs);
+      const weightLabel = selectedWeight?.weight;
+
+      return {
+        key: `${p._id}-${weightLabel || 'default'}`,
+        product: p,
+        weightObj: selectedWeight,
+        title: weightLabel ? `${p.name} · ${weightLabel}` : p.name,
+        subtitle:
+          packs > 1
+            ? `${packs} packs · ${currencySymbol}${perPack} per pack${price >= freeShippingThreshold ? ' · Free Shipping' : ''}`
+            : price >= freeShippingThreshold
+            ? 'Ships free via Standard Shipping'
+            : p.tagline,
+        tag: selectedWeight?.tag || (pct > 0 ? `${pct}% off` : 'Value Pack'),
+        price,
+        originalPrice: orig,
+        savingsAmount,
+        savingsPct: pct,
+        image:
+          (Array.isArray(selectedWeight?.images) && selectedWeight.images[0]) ||
+          p.primaryImage ||
+          p.images?.[0],
+      };
+    });
+  }, [products, freeShippingThreshold, currencySymbol]);
 
   if (packCards.length === 0) return null;
 
@@ -82,7 +85,7 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
                 onClick={() => onSelectProduct?.(card.product._id)}
                 className="cursor-pointer"
               >
-                <div className="relative aspect-[16/10] bg-brand-canvas/60 overflow-hidden border-b border-brand-sand">
+                <div className="relative aspect-square bg-brand-canvas/60 overflow-hidden border-b border-brand-sand">
                   <img
                     src={card.image}
                     alt={card.title}
@@ -127,7 +130,7 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
                   size="sm"
                   className="btn-gloss"
                   leftIcon={<ShoppingBag className="w-4 h-4" />}
-                  onClick={() => addToCart(card.product, card.weightObj.weight, 1)}
+                  onClick={() => addToCart(card.product, card.weightObj?.weight, 1)}
                 >
                   Add to cart
                 </Button>

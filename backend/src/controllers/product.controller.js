@@ -20,6 +20,12 @@ export class ProductController {
         return ApiResponse.success(res, combos, 'Combos retrieved successfully');
     });
 
+    static getRandomProducts = catchError(async (req, res) => {
+        const limit = req.query.limit ?? req.query.n ?? 3;
+        const products = await ProductService.getRandomProducts({ limit });
+        return ApiResponse.success(res, products, 'Random products retrieved successfully');
+    });
+
     static getCategories = catchError(async (_req, res) => {
         const categories = await ProductService.getCategories();
         return ApiResponse.success(res, categories, 'Categories retrieved successfully');
@@ -41,6 +47,7 @@ export class ProductController {
 export const getAllProducts = ProductController.getAllProducts;
 export const getProductById = ProductController.getProductById;
 export const getFeaturedCombos = ProductController.getFeaturedCombos;
+export const getRandomProducts = ProductController.getRandomProducts;
 export const getCategories = ProductController.getCategories;
 export const getActiveOffers = ProductController.getActiveOffers;
 export const estimateDelivery = ProductController.estimateDelivery;

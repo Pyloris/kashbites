@@ -4,26 +4,6 @@ import { Button, Badge } from '../../../components/ui/index.js';
 
 const HERO_SLIDES = [
   {
-    id: 'signature-collection-emerald-box',
-    slug: 'signature-collection-emerald-box',
-    category: 'combos',
-    kicker: 'ROYAL LAUNCH · 2026 SIGNATURE COLLECTION',
-    title: 'The Regal Emerald Gift Hamper',
-    subtitle:
-      'Curated with 6 gold-capped hermetic jars featuring Kashmiri Walnuts, Mamra Almonds, Sun-Dried Apricots & Green Raisins in a gold-embossed Chinar box.',
-    offerTag: 'LIMITED FESTIVE RELEASE · SAVE ₹600',
-    price: '₹1,999',
-    originalPrice: '₹2,599',
-    badge: 'Signature Royal Box',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-03_at_6.27.20_PM_2a73fcbc.jpeg',
-    heroBg: {
-      desktop: '/assets/hero/hero1.png',
-      tablet: '/assets/hero/hero2.png',
-      mobile: '/assets/hero/hero3.png',
-    },
-    ctaText: 'Explore Royal Hamper',
-  },
-  {
     id: 'kashmiri-walnuts',
     slug: 'kashmiri-walnuts',
     category: 'walnuts',

@@ -31,7 +31,7 @@ export const Footer = ({ onNavigate, onOpenTracking }) => {
             <Logo variant="light" size="md" />
 
             <p className="text-xs text-brand-sand-light leading-relaxed max-w-sm mt-3">
-              KashBites brings the authentic, untamed taste of Kashmir directly to your family table. Centennial orchard walnuts, organic Mamra almonds, and royal festive hampers packed with care in Srinagar.
+              KashBites brings the authentic, untamed taste of Kashmir directly to your family table. Centennial orchard walnuts, organic Mamra almonds, and sun-dried apricots packed with care in Srinagar.
             </p>
 
             <div className="flex items-start gap-2.5 text-xs text-brand-text-subtle pt-2">
@@ -70,14 +70,6 @@ export const Footer = ({ onNavigate, onOpenTracking }) => {
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Sun-Dried Apricots (Khubani)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNav('catalog', 'combos')}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Royal Gift Hampers
                 </button>
               </li>
               <li>

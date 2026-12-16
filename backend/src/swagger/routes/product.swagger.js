@@ -1,5 +1,21 @@
 /**
  * @swagger
+ * /products/random:
+ *   get:
+ *     summary: Retrieve n random products across distinct categories
+ *     tags: [Products]
+ *     parameters:
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 3
+ *         description: Number of random products to return (1-20)
+ *     responses:
+ *       200:
+ *         description: Random products retrieved successfully
+ *
+ * @swagger
  * tags:
  *   name: Products
  *   description: Dry fruits, almonds, walnuts, combos, and harvest products

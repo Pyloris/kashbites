@@ -14,7 +14,7 @@ export const ContactPage = () => {
           <SectionHeader
             eyebrow="Direct Assistance from Srinagar"
             title="Contact the KashBites Team"
-            subtitle="Have questions about our current 2026 harvest, custom royal gift hampers, or parcel tracking? We're here to help."
+            subtitle="Have questions about our current 2026 harvest, bulk orders, or parcel tracking? We're here to help."
             align="center"
           />
         </div>

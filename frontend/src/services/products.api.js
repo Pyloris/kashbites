@@ -125,6 +125,14 @@ export const productsApi = baseApi.injectEndpoints({
       transformResponse: (response) => response?.data || [],
       providesTags: ['Category'],
     }),
+    getRandomProducts: builder.query({
+      query: (limit = 3) => `/products/random?limit=${encodeURIComponent(limit)}`,
+      transformResponse: (response) => {
+        const list = response?.data || [];
+        return list.map(normalizeProduct);
+      },
+      providesTags: [{ type: 'Product', id: 'RANDOM' }],
+    }),
     checkDelivery: builder.query({
       query: (pincode) => `/products/delivery-estimate?pincode=${encodeURIComponent(pincode)}`,
       transformResponse: (response) => response?.data || null,
@@ -137,5 +145,6 @@ export const {
   useGetProductsQuery,
   useGetProductByIdQuery,
   useGetCategoriesQuery,
+  useGetRandomProductsQuery,
   useLazyCheckDeliveryQuery,
 } = productsApi;

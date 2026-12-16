@@ -103,6 +103,57 @@ export class ProductService {
     }
 
     /**
+     * Retrieve n random products distributed across distinct categories
+     */
+    static async getRandomProducts({ limit = 3 } = {}) {
+        const count = Math.min(Math.max(parseInt(limit, 10) || 3, 1), 20);
+
+        let allProducts = [];
+        if (mongoose.connection.readyState === 1) {
+            allProducts = await Product.find().lean().catch(() => []);
+        }
+        if (!Array.isArray(allProducts) || allProducts.length === 0) {
+            allProducts = [...productsStore];
+        }
+
+        if (allProducts.length === 0) return [];
+
+        const shuffle = (arr) => {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        };
+
+        const byCategory = new Map();
+        for (const p of allProducts) {
+            const catKey = String(p.category || 'uncategorized').toLowerCase();
+            if (!byCategory.has(catKey)) {
+                byCategory.set(catKey, []);
+            }
+            byCategory.get(catKey).push(p);
+        }
+
+        const categoryBuckets = shuffle(Array.from(byCategory.values())).map(shuffle);
+        const selected = [];
+
+        while (selected.length < count) {
+            let pickedInRound = false;
+            for (const bucket of categoryBuckets) {
+                if (bucket.length > 0 && selected.length < count) {
+                    selected.push(bucket.pop());
+                    pickedInRound = true;
+                }
+            }
+            if (!pickedInRound) break;
+        }
+
+        return selected.map(stripInternalCouponCodes);
+    }
+
+    /**
      * Retrieve categories with dynamic product counts from MongoDB
      */
     static async getCategories() {

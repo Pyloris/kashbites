@@ -136,9 +136,17 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ['AdminCategories'],
     }),
+    updateAdminCategory: builder.mutation({
+      query: ({ id, ...categoryData }) => ({
+        url: `/admin/categories/${encodeURIComponent(id)}`,
+        method: 'PUT',
+        body: categoryData,
+      }),
+      invalidatesTags: ['AdminCategories'],
+    }),
     deleteAdminCategory: builder.mutation({
       query: (id) => ({
-        url: `/admin/categories/${id}`,
+        url: `/admin/categories/${encodeURIComponent(id)}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['AdminCategories'],
@@ -376,6 +384,8 @@ adminApi.bulkAdjustPrices = (percentage, category) =>
 adminApi.getCategories = () => adminFetch('/admin/categories');
 adminApi.createCategory = (data) =>
   adminFetch('/admin/categories', { method: 'POST', body: JSON.stringify(data) });
+adminApi.updateCategory = (id, data) =>
+  adminFetch(`/admin/categories/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
 adminApi.deleteCategory = (id) =>
   adminFetch(`/admin/categories/${encodeURIComponent(id)}`, { method: 'DELETE' });
 adminApi.getCoupons = () => adminFetch('/admin/coupons');

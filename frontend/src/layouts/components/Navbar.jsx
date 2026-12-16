@@ -150,17 +150,6 @@ export const Navbar = ({
             >
               Sun-Dried Apricots
             </button>
-            <button
-              onClick={() => handleNav('catalog', 'combos')}
-              className={`hover:text-brand-emerald-dark transition-colors whitespace-nowrap shrink-0 pb-1 cursor-pointer border-b-2 flex items-center gap-1.5 text-brand-gold-deep font-semibold ${
-                isCategoryActive('combos')
-                  ? 'border-brand-gold-deep'
-                  : 'border-transparent'
-              }`}
-            >
-              <span>Emerald Gift Box</span>
-              <span className="text-[10px] bg-brand-gold-subtle text-brand-gold-dark px-1.5 py-0.2 rounded font-bold uppercase tracking-wider">Royal</span>
-            </button>
           </nav>
 
           {/* Actions */}

@@ -715,7 +715,7 @@ export class AdminService {
                 Category.find().lean().catch(() => null),
                 Product.find({}, 'category').lean().catch(() => []),
             ]);
-            if (Array.isArray(dbCategories) && dbCategories.length > 0) {
+            if (Array.isArray(dbCategories)) {
                 return dbCategories.map((c) => {
                     const catId = c.id || c.slug || c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                     const count = (dbProducts || []).filter(
@@ -749,13 +749,53 @@ export class AdminService {
     }
 
     static async createCategory({ id, name, description }) {
-        if (!name) {
+        if (!name || !String(name).trim()) {
             throw ApiError.badRequest('Category name is required');
         }
-        const slugId = (id || name)
+        const trimmedName = String(name).trim();
+        const slugId = (id || trimmedName)
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-|-$/g, '');
+
+        if (!slugId || slugId === 'all') {
+            throw ApiError.badRequest('A valid category identifier is required');
+        }
+
+        const cleanDescription =
+            description !== undefined && String(description).trim() !== ''
+                ? String(description).trim()
+                : `Authentic Kashmiri ${trimmedName}`;
+
+        if (mongoose.connection.readyState === 1) {
+            const existing = await Category.findOne({ id: slugId }).lean();
+            if (existing) {
+                throw ApiError.conflict('Category ID already exists');
+            }
+
+            const created = await Category.create({
+                id: slugId,
+                name: trimmedName,
+                description: cleanDescription,
+            });
+
+            if (!categoriesStore.some((c) => c.id === slugId)) {
+                categoriesStore.push({
+                    id: slugId,
+                    name: trimmedName,
+                    description: cleanDescription,
+                });
+            }
+
+            return {
+                _id: String(created._id),
+                id: created.id,
+                slug: created.id,
+                name: created.name,
+                description: created.description,
+                productCount: 0,
+            };
+        }
 
         if (categoriesStore.some((c) => c.id === slugId)) {
             throw ApiError.conflict('Category ID already exists');
@@ -763,20 +803,150 @@ export class AdminService {
 
         const newCat = {
             id: slugId,
-            name: name.trim(),
-            description: description || `Authentic Kashmiri ${name.trim()}`,
+            name: trimmedName,
+            description: cleanDescription,
         };
         categoriesStore.push(newCat);
         return { ...newCat, _id: newCat.id, slug: newCat.id, productCount: 0 };
     }
 
-    static async deleteCategory({ id }) {
-        const idx = categoriesStore.findIndex((c) => c.id === id);
+    static async updateCategory({ id, name, description }) {
+        if (!name || !String(name).trim()) {
+            throw ApiError.badRequest('Category name is required');
+        }
+        const stringId = String(id).trim();
+        const trimmedName = String(name).trim();
+        const cleanDescription =
+            description !== undefined ? String(description).trim() : undefined;
+
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(stringId)
+                ? { $or: [{ id: stringId.toLowerCase() }, { _id: stringId }] }
+                : { id: stringId.toLowerCase() };
+
+            const updates = { name: trimmedName };
+            if (cleanDescription !== undefined) {
+                updates.description = cleanDescription;
+            }
+
+            const updated = await Category.findOneAndUpdate(
+                query,
+                { $set: updates },
+                { new: true }
+            ).lean();
+
+            if (!updated) {
+                throw ApiError.notFound('Category not found');
+            }
+
+            const catId = updated.id;
+            const storeIdx = categoriesStore.findIndex((c) => c.id === catId);
+            if (storeIdx !== -1) {
+                categoriesStore[storeIdx] = {
+                    ...categoriesStore[storeIdx],
+                    name: updated.name,
+                    description: updated.description,
+                };
+            }
+
+            const escapedId = catId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const escapedName = updated.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const productCount = await Product.countDocuments({
+                category: { $regex: new RegExp(`^(${escapedId}|${escapedName})$`, 'i') },
+            }).catch(() => 0);
+
+            return {
+                ...updated,
+                _id: String(updated._id),
+                id: catId,
+                slug: catId,
+                productCount,
+            };
+        }
+
+        const idx = categoriesStore.findIndex(
+            (c) => c.id.toLowerCase() === stringId.toLowerCase()
+        );
         if (idx === -1) {
             throw ApiError.notFound('Category not found');
         }
+
+        categoriesStore[idx] = {
+            ...categoriesStore[idx],
+            name: trimmedName,
+            ...(cleanDescription !== undefined ? { description: cleanDescription } : {}),
+        };
+
+        const cat = categoriesStore[idx];
+        const productCount = productsStore.filter(
+            (p) =>
+                p.category &&
+                (p.category.toLowerCase() === cat.id.toLowerCase() ||
+                 p.category.toLowerCase() === cat.name.toLowerCase())
+        ).length;
+
+        return { ...cat, _id: cat.id, slug: cat.id, productCount };
+    }
+
+    static async deleteCategory({ id }) {
+        const stringId = String(id).trim();
+
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(stringId)
+                ? { $or: [{ id: stringId.toLowerCase() }, { _id: stringId }] }
+                : { id: stringId.toLowerCase() };
+
+            const existing = await Category.findOne(query).lean();
+            if (!existing) {
+                throw ApiError.notFound('Category not found');
+            }
+
+            const catId = existing.id;
+            const escapedId = catId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const escapedName = existing.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const assignedCount = await Product.countDocuments({
+                category: { $regex: new RegExp(`^(${escapedId}|${escapedName})$`, 'i') },
+            });
+
+            if (assignedCount > 0) {
+                throw ApiError.badRequest(
+                    `Cannot delete category "${existing.name}" because ${assignedCount} product(s) are assigned to it.`
+                );
+            }
+
+            await Category.deleteOne({ _id: existing._id });
+
+            const storeIdx = categoriesStore.findIndex((c) => c.id === catId);
+            if (storeIdx !== -1) {
+                categoriesStore.splice(storeIdx, 1);
+            }
+
+            return { deleted: true, id: catId };
+        }
+
+        const idx = categoriesStore.findIndex(
+            (c) => c.id.toLowerCase() === stringId.toLowerCase()
+        );
+        if (idx === -1) {
+            throw ApiError.notFound('Category not found');
+        }
+
+        const cat = categoriesStore[idx];
+        const assignedCount = productsStore.filter(
+            (p) =>
+                p.category &&
+                (p.category.toLowerCase() === cat.id.toLowerCase() ||
+                 p.category.toLowerCase() === cat.name.toLowerCase())
+        ).length;
+
+        if (assignedCount > 0) {
+            throw ApiError.badRequest(
+                `Cannot delete category "${cat.name}" because ${assignedCount} product(s) are assigned to it.`
+            );
+        }
+
         categoriesStore.splice(idx, 1);
-        return { deleted: true, id };
+        return { deleted: true, id: cat.id };
     }
 
     // 4. Coupons & Promotional Offers

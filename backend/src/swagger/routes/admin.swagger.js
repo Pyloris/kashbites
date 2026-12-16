@@ -62,6 +62,40 @@
  *     responses:
  *       200:
  *         description: Categories list
+ *   post:
+ *     summary: Create a category
+ *     tags: [Admin]
+ *     responses:
+ *       201:
+ *         description: Category created
+ *
+ * /admin/categories/{id}:
+ *   put:
+ *     summary: Update a category
+ *     tags: [Admin]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Category updated
+ *   delete:
+ *     summary: Delete a category (only if no products are assigned)
+ *     tags: [Admin]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Category deleted
+ *       400:
+ *         description: Category has assigned products and cannot be deleted
  *
  * /admin/coupons:
  *   get:

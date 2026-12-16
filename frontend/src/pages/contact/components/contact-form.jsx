@@ -81,7 +81,7 @@ export const ContactForm = () => {
           >
             <option value="General Harvest Inquiry">General Harvest Inquiry</option>
             <option value="Order Tracking / Air Courier Help">Order Tracking / Air Courier Help</option>
-            <option value="Royal Festive Box & Corporate Gifting">Royal Festive Box & Corporate Gifting</option>
+            <option value="Corporate & Bulk Gifting">Corporate & Bulk Gifting</option>
             <option value="Wholesale & Cooperative Sourcing">Wholesale & Cooperative Sourcing</option>
           </select>
         </div>

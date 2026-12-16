@@ -9,7 +9,7 @@ export const CatalogHeader = ({ searchQuery, onSearchChange }) => {
         <SectionHeader
           eyebrow="Direct-from-Kashmir Harvest Catalog"
           title="All Kashmiri Dry Fruits & Gifting Editions"
-          subtitle="Pure single-origin Kagzi walnuts, Mamra almonds, sun-dried apricots, and royal emerald hampers. Handpicked in Shopian & Pulwama."
+          subtitle="Pure single-origin Kagzi walnuts, Mamra almonds, and sun-dried apricots. Handpicked in Shopian & Pulwama."
           align="left"
         />
       </div>

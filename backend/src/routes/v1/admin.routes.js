@@ -21,6 +21,7 @@ router.delete('/products/:id', adminAuth, AdminController.adminDeleteProduct);
 // 3. Categories
 router.get('/categories', adminAuth, AdminController.adminGetCategories);
 router.post('/categories', adminAuth, AdminController.adminCreateCategory);
+router.put('/categories/:id', adminAuth, AdminController.adminUpdateCategory);
 router.delete('/categories/:id', adminAuth, AdminController.adminDeleteCategory);
 
 // 4. Coupons & Promotional Offers
