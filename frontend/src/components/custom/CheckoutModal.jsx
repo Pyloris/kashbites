@@ -73,6 +73,15 @@ export const CheckoutModal = ({ isOpen, onClose, onOrderSuccess }) => {
 
   const [paymentMethod, setPaymentMethod] = useState('ONLINE'); // Default to Razorpay Online
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const potentialOnlineDiscount = Math.round(
+    (Math.max(0, checkoutSubtotal - checkoutDiscount) * 5) / 100
+  );
+  const onlineDiscount = paymentMethod === 'ONLINE' ? potentialOnlineDiscount : 0;
+  const payableTotal = Math.max(
+    0,
+    checkoutSubtotal - checkoutDiscount - onlineDiscount + checkoutShippingFee
+  );
   const [errorMessage, setErrorMessage] = useState('');
   const [noticeMessage, setNoticeMessage] = useState('');
   const [completedOrder, setCompletedOrder] = useState(null);
@@ -513,15 +522,18 @@ export const CheckoutModal = ({ isOpen, onClose, onOrderSuccess }) => {
                     <CreditCard className="w-5 h-5 text-brand-emerald" />
                     <span className="font-bold text-xs text-brand-text-display">Online Payment (Razorpay)</span>
                   </div>
-                  <span className="text-[10px] bg-brand-gold/20 text-brand-gold-dark font-bold px-1.5 py-0.5 rounded">
-                    RECOMMENDED
+                  <span className="badge-shine-wiggle text-[10px] bg-brand-emerald-darker text-white border border-brand-gold/60 font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">
+                    5% Discount
                   </span>
                 </div>
                 <p className="text-[11px] text-brand-text-muted leading-relaxed">
                   UPI (GPay, PhonePe, Paytm), Debit/Credit Cards, NetBanking & Wallets.
                 </p>
                 <div className="flex items-center gap-2 mt-2 pt-2 border-t border-brand-sand-subtle text-[10px] text-brand-emerald font-semibold">
-                  <QrCode className="w-3.5 h-3.5" /> Instant UPI QR · Zero Processing Fee
+                  <QrCode className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    Pay online for an instant 5% discount{potentialOnlineDiscount > 0 ? ` (Save ₹${potentialOnlineDiscount})` : ''}
+                  </span>
                 </div>
               </button>
 
@@ -543,7 +555,7 @@ export const CheckoutModal = ({ isOpen, onClose, onOrderSuccess }) => {
                   Inspect the Kashmiri authenticity seal before paying cash or UPI to the courier.
                 </p>
                 <div className="flex items-center gap-2 mt-2 pt-2 border-t border-brand-sand-subtle text-[10px] text-brand-text-muted">
-                  <Truck className="w-3.5 h-3.5 text-brand-gold" /> Standard verification at delivery
+                  <Truck className="w-3.5 h-3.5 text-brand-gold shrink-0" /> Standard pricing (no 5% online discount)
                 </div>
               </button>
             </div>
@@ -584,6 +596,13 @@ export const CheckoutModal = ({ isOpen, onClose, onOrderSuccess }) => {
                 </div>
               )}
 
+              {onlineDiscount > 0 && (
+                <div className="flex justify-between items-center text-brand-emerald font-semibold">
+                  <span>Online Payment Discount (5%):</span>
+                  <span className="font-mono">-₹{onlineDiscount}</span>
+                </div>
+              )}
+
               <div className="flex justify-between items-center text-brand-text-muted">
                 <span>Air Express Shipping:</span>
                 <span className="font-mono text-brand-emerald font-bold">
@@ -593,7 +612,7 @@ export const CheckoutModal = ({ isOpen, onClose, onOrderSuccess }) => {
 
               <div className="pt-2 border-t border-brand-sand flex justify-between items-center text-sm font-bold text-brand-text-display">
                 <span>Total Payable:</span>
-                <span className="font-mono text-base text-brand-emerald">₹{checkoutTotal}</span>
+                <span className="font-mono text-base text-brand-emerald">₹{payableTotal}</span>
               </div>
             </div>
           </div>
@@ -617,8 +636,8 @@ export const CheckoutModal = ({ isOpen, onClose, onOrderSuccess }) => {
             {isSubmitting
               ? 'Processing Secure Checkout...'
               : paymentMethod === 'ONLINE'
-              ? `Pay Now via Razorpay · ₹${checkoutTotal}`
-              : `Confirm Cash on Delivery · ₹${checkoutTotal}`}
+              ? `Pay Now via Razorpay · ₹${payableTotal}`
+              : `Confirm Cash on Delivery · ₹${payableTotal}`}
           </Button>
 
           <p className="text-[11px] text-center text-brand-text-muted">

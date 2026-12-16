@@ -33,6 +33,7 @@ const TemporaryOrderSchema = new Schema({
     subtotal: { type: Number, required: true },
     shippingFee: { type: Number, default: 0 },
     discount: { type: Number, default: 0 },
+    onlineDiscount: { type: Number, default: 0 },
     total: { type: Number, required: true },
     couponCode: { type: String },
     source: { type: String, enum: ['cart', 'buy_now'], default: 'cart' },

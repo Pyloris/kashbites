@@ -4,7 +4,7 @@ const SiteSettingsSchema = new Schema(
     {
         key: { type: String, default: 'global', unique: true },
         freeShippingThreshold: { type: Number, default: 999 },
-        standardShippingFee: { type: Number, default: 99 },
+        standardShippingFee: { type: Number, default: 60 },
         firstOrderPromoCode: { type: String, default: 'FIRST10' },
         firstOrderDiscountPercent: { type: Number, default: 10 },
         currency: { type: String, default: 'INR' },

@@ -19,6 +19,8 @@ export const normalizeProduct = (raw) => {
         price: Number(raw.price ?? 499),
         originalPrice: Number(raw.originalPrice ?? Math.round(Number(raw.price ?? 499) * 1.2)),
         packetWeight: raw.packetWeight || '',
+        origin: raw.origin || raw.certificate?.originDistrict || '',
+        batchCode: raw.batchCode || raw.certificate?.certificateNumber || '',
         discountBadge: raw.discountBadge,
         promotionalOfferTag: raw.promotionalOfferTag || raw.discountBadge,
         rating: Number(raw.rating ?? 4.9),

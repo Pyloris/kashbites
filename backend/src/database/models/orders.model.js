@@ -51,6 +51,7 @@ const OrderSchema = new Schema({
     subtotal: { type: Number, required: true },
     shippingFee: { type: Number, default: 0 },
     discount: { type: Number, default: 0 },
+    onlineDiscount: { type: Number, default: 0 },
     total: { type: Number, required: true },
 }, { timestamps: true });
 

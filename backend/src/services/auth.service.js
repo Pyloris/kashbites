@@ -70,8 +70,7 @@ export class AuthService {
             throw ApiError.conflict('An account with this email already exists');
         }
 
-        const newUser = {
-            _id: `usr-${Date.now()}`,
+        const newUserData = {
             name,
             email: cleanEmail,
             phone: phone || '+91 90000 00000',
@@ -87,12 +86,11 @@ export class AuthService {
             createdAt: new Date().toISOString(),
         };
 
-        usersStore.push(newUser);
-
         if (mongoose.connection.readyState === 1) {
-            const created = await User.create(newUser);
+            const created = await User.create(newUserData);
             const userObj = created.toObject();
             delete userObj.password;
+            usersStore.push(userObj);
             const token = signToken({
                 id: String(created._id),
                 userId: String(created._id),
@@ -105,6 +103,12 @@ export class AuthService {
                 user: userObj,
             };
         }
+
+        const newUser = {
+            _id: `usr-${Date.now()}`,
+            ...newUserData,
+        };
+        usersStore.push(newUser);
 
         const { password: _, ...userData } = newUser;
         const token = signToken({

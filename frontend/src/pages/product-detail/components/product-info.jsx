@@ -11,7 +11,70 @@ import {
 import { BuyNow } from '../../../components/custom/index.js';
 import { ShoppingBag, Truck, RotateCcw, Copy, Check, Tag, MapPin, Image as ImageIcon, BadgeCheck } from 'lucide-react';
 
-const PAYMENT_BADGES = ['UPI', 'Visa', 'Mastercard', 'RuPay', 'Paytm', 'Cash on Delivery'];
+const PAYMENT_BADGES = [
+  {
+    id: 'upi',
+    label: 'UPI',
+    icon: (
+      <svg viewBox="0 0 48 20" className="h-4 w-auto" aria-hidden="true">
+        <text x="2" y="15" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="13" fill="#4B5563" letterSpacing="-0.5">UPI</text>
+        <polygon points="31,4 37,10 31,16" fill="#097939" />
+        <polygon points="36,4 42,10 36,16" fill="#F47920" />
+      </svg>
+    ),
+  },
+  {
+    id: 'visa',
+    label: 'Visa',
+    icon: (
+      <svg viewBox="0 0 48 20" className="h-4 w-auto" aria-hidden="true">
+        <text x="3" y="15" fontFamily="system-ui, sans-serif" fontWeight="900" fontStyle="italic" fontSize="14" fill="#1A1F71" letterSpacing="-0.5">VISA</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'mastercard',
+    label: 'Mastercard',
+    icon: (
+      <svg viewBox="0 0 36 22" className="h-4 w-auto" aria-hidden="true">
+        <circle cx="13" cy="11" r="8" fill="#EB001B" />
+        <circle cx="23" cy="11" r="8" fill="#F79E1B" fillOpacity="0.9" />
+      </svg>
+    ),
+  },
+  {
+    id: 'rupay',
+    label: 'RuPay',
+    icon: (
+      <svg viewBox="0 0 58 20" className="h-4 w-auto" aria-hidden="true">
+        <text x="2" y="14" fontFamily="system-ui, sans-serif" fontWeight="800" fontStyle="italic" fontSize="12" fill="#094A8E">RuPay</text>
+        <polygon points="46,5 52,10 46,15" fill="#F37021" />
+        <polygon points="50,5 56,10 50,15" fill="#008941" />
+      </svg>
+    ),
+  },
+  {
+    id: 'paytm',
+    label: 'Paytm',
+    icon: (
+      <svg viewBox="0 0 54 20" className="h-4 w-auto" aria-hidden="true">
+        <text x="2" y="14" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="12" fill="#002970">Pay</text>
+        <text x="24" y="14" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="12" fill="#00BAF2">tm</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'cod',
+    label: 'Cash on Delivery',
+    icon: (
+      <svg viewBox="0 0 28 20" className="h-4 w-auto" aria-hidden="true">
+        <rect x="2" y="3" width="24" height="14" rx="2.5" fill="#ECFDF5" stroke="#065F46" strokeWidth="1.6" />
+        <circle cx="14" cy="10" r="3" fill="#065F46" />
+        <path d="M5 6h2M21 14h2" stroke="#065F46" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+];
 
 export const ProductInfo = ({
   product,
@@ -184,7 +247,7 @@ export const ProductInfo = ({
                       )}
                       {!nw.tag && Number(nw.price) >= freeShippingThreshold && (
                         <span className="text-[10px] font-bold text-brand-emerald">
-                          Ships free
+                          With free shipping
                         </span>
                       )}
                     </div>
@@ -314,10 +377,12 @@ export const ProductInfo = ({
       <div className="flex flex-wrap gap-1.5">
         {PAYMENT_BADGES.map((badge) => (
           <span
-            key={badge}
-            className="px-2.5 py-1 rounded-md border border-brand-sand bg-white text-[10px] font-semibold text-brand-text-muted"
+            key={badge.id}
+            title={badge.label}
+            aria-label={badge.label}
+            className="inline-flex items-center justify-center px-2.5 py-1.5 rounded-md border border-brand-sand bg-white shadow-2xs"
           >
-            {badge}
+            {badge.icon}
           </span>
         ))}
       </div>
@@ -358,7 +423,7 @@ export const ProductInfo = ({
       <div className="grid grid-cols-2 gap-3 pt-2 border-t border-brand-sand">
         <div className="flex items-center gap-2 text-xs text-brand-text-muted">
           <Truck className="w-4 h-4 text-brand-gold shrink-0" />
-          <span>Standard Shipping (2-3 Days)</span>
+          <span>Standard Shipping (3-15 Days)</span>
         </div>
         <div className="flex items-center gap-2 text-xs text-brand-text-muted">
           <RotateCcw className="w-4 h-4 text-brand-gold shrink-0" />

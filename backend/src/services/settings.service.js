@@ -4,7 +4,7 @@ import { SiteSettings } from '../database/models/site-settings.model.js';
 export const DEFAULT_SITE_SETTINGS = {
     key: 'global',
     freeShippingThreshold: 999,
-    standardShippingFee: 99,
+    standardShippingFee: 60,
     firstOrderPromoCode: 'FIRST10',
     firstOrderDiscountPercent: 10,
     currency: 'INR',

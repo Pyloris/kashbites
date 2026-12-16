@@ -9,7 +9,7 @@ export const CartProvider = ({ children }) => {
     const [validateCouponMutation] = useValidateCouponMutation();
     const { settings } = useSettings();
     const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 999);
-    const standardShippingFee = Number(settings?.standardShippingFee ?? 99);
+    const standardShippingFee = Number(settings?.standardShippingFee ?? 60);
     const [items, setItems] = useState(() => {
         try {
             const saved = localStorage.getItem('kashbites_cart');

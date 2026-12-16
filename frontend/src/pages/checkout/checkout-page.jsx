@@ -94,6 +94,15 @@ export const CheckoutPage = () => {
 
   const [paymentMethod, setPaymentMethod] = useState('ONLINE');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const potentialOnlineDiscount = Math.round(
+    (Math.max(0, checkoutSubtotal - checkoutDiscount) * 5) / 100
+  );
+  const onlineDiscount = paymentMethod === 'ONLINE' ? potentialOnlineDiscount : 0;
+  const payableTotal = Math.max(
+    0,
+    checkoutSubtotal - checkoutDiscount - onlineDiscount + checkoutShippingFee
+  );
   const [errorMessage, setErrorMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [noticeMessage, setNoticeMessage] = useState('');
@@ -457,7 +466,7 @@ export const CheckoutPage = () => {
                     {showMobileSummary ? 'Hide Order Summary' : 'Show Order Summary'} ({checkoutItems.length})
                   </span>
                 </span>
-                <span className="font-mono text-sm text-brand-emerald">₹{checkoutTotal}</span>
+                <span className="font-mono text-sm text-brand-emerald">₹{payableTotal}</span>
               </button>
               {showMobileSummary && (
                 <div className="px-4 pb-4 pt-2 border-t border-brand-sand space-y-2.5 text-xs">
@@ -762,15 +771,18 @@ export const CheckoutPage = () => {
                           Online Payment (Razorpay)
                         </span>
                       </div>
-                      <span className="text-[10px] bg-brand-gold/20 text-brand-gold-dark font-bold px-1.5 py-0.5 rounded">
-                        RECOMMENDED
+                      <span className="badge-shine-wiggle text-[10px] bg-brand-emerald-darker text-white border border-brand-gold/60 font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">
+                        5% Discount
                       </span>
                     </div>
                     <p className="text-xs text-brand-text-muted leading-relaxed">
                       UPI (GPay, PhonePe, Paytm), Debit/Credit Cards, NetBanking &amp; Wallets.
                     </p>
                     <div className="flex items-center gap-2 mt-3 pt-2 border-t border-brand-sand-subtle text-[11px] text-brand-emerald font-semibold">
-                      <QrCode className="w-3.5 h-3.5" /> Instant UPI QR · Zero Processing Fee
+                      <QrCode className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Pay online for an instant 5% discount{potentialOnlineDiscount > 0 ? ` (Save ₹${potentialOnlineDiscount})` : ''}
+                      </span>
                     </div>
                   </button>
 
@@ -793,7 +805,7 @@ export const CheckoutPage = () => {
                       Inspect the Kashmiri authenticity seal before paying cash or UPI to the courier.
                     </p>
                     <div className="flex items-center gap-2 mt-3 pt-2 border-t border-brand-sand-subtle text-[11px] text-brand-text-muted">
-                      <Truck className="w-3.5 h-3.5 text-brand-gold" /> Standard verification at delivery
+                      <Truck className="w-3.5 h-3.5 text-brand-gold shrink-0" /> Standard pricing (no 5% online discount)
                     </div>
                   </button>
                 </div>
@@ -830,8 +842,8 @@ export const CheckoutPage = () => {
                     {isSubmitting
                       ? 'Processing Secure Checkout...'
                       : paymentMethod === 'ONLINE'
-                      ? `Pay Now via Razorpay · ₹${checkoutTotal}`
-                      : `Confirm Cash on Delivery · ₹${checkoutTotal}`}
+                      ? `Pay Now via Razorpay · ₹${payableTotal}`
+                      : `Confirm Cash on Delivery · ₹${payableTotal}`}
                   </Button>
                 </div>
               </div>
@@ -1066,6 +1078,13 @@ export const CheckoutPage = () => {
                     </div>
                   )}
 
+                  {onlineDiscount > 0 && (
+                    <div className="flex justify-between text-brand-emerald font-semibold">
+                      <span>Online Payment Discount (5%):</span>
+                      <span className="font-mono">-₹{onlineDiscount}</span>
+                    </div>
+                  )}
+
                   <div className="flex justify-between text-brand-text-muted">
                     <span>Standard Shipping:</span>
                     <span className="font-mono text-brand-emerald font-bold">
@@ -1075,7 +1094,7 @@ export const CheckoutPage = () => {
 
                   <div className="pt-2 border-t border-brand-sand flex justify-between items-center text-sm font-bold text-brand-text-display">
                     <span>Total Payable:</span>
-                    <span className="font-mono text-lg text-brand-emerald">₹{checkoutTotal}</span>
+                    <span className="font-mono text-lg text-brand-emerald">₹{payableTotal}</span>
                   </div>
                 </div>
 

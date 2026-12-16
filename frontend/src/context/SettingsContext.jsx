@@ -3,7 +3,7 @@ import appConfig from '../config/app-config';
 
 export const DEFAULT_SITE_SETTINGS = {
     freeShippingThreshold: appConfig.commerce?.freeShippingThreshold ?? 999,
-    standardShippingFee: appConfig.commerce?.standardShippingFee ?? 99,
+    standardShippingFee: appConfig.commerce?.standardShippingFee ?? 60,
     firstOrderPromoCode: 'FIRST10',
     firstOrderDiscountPercent: 10,
     currency: 'INR',

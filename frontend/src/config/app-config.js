@@ -70,7 +70,7 @@ export const appConfig = {
     currency: 'INR',
     currencySymbol: '₹',
     freeShippingThreshold: 999,
-    standardShippingFee: 99,
+    standardShippingFee: 60,
     defaultPromoCode: 'KASHMIR10',
     defaultDiscountPercent: 10,
   },

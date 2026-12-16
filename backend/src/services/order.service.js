@@ -65,6 +65,16 @@ export class OrderService {
     }
 
     /**
+     * Calculate 5% online payment discount on net item subtotal (after coupon discount).
+     * Never applied to Cash on Delivery (COD) orders.
+     */
+    static calculateOnlinePaymentDiscount({ subtotal, couponDiscount = 0, isOnline = false }) {
+        if (!isOnline) return 0;
+        const netItemsAmount = Math.max(0, Number(subtotal || 0) - Number(couponDiscount || 0));
+        return Math.round((netItemsAmount * 5) / 100);
+    }
+
+    /**
      * Validate coupon code against subtotal
      */
     static async validateCoupon({ code, subtotal = 1000 }) {
@@ -247,7 +257,7 @@ export class OrderService {
         const shippingFee =
             subtotal >= Number(settings.freeShippingThreshold ?? 999)
                 ? 0
-                : Number(settings.standardShippingFee ?? 99);
+                : Number(settings.standardShippingFee ?? 60);
 
         return { validatedItems, subtotal, shippingFee };
     }
@@ -399,6 +409,11 @@ export class OrderService {
             throw ApiError.badRequest('Incomplete order payload: items and shippingAddress are required');
         }
 
+        const normalizedMethod = String(paymentMethod || 'COD').trim().toUpperCase();
+        if (normalizedMethod !== 'COD') {
+            throw ApiError.badRequest('Online payments must be initiated and verified via Razorpay');
+        }
+
         // 1. Validate items and recalculate server-side prices
         const { validatedItems, subtotal, shippingFee } = await OrderService.validateAndPriceItems({ items });
 
@@ -412,8 +427,9 @@ export class OrderService {
             createIfNotFound: true,
         });
 
-        // 3. Server-side discount calculation
+        // 3. Server-side discount calculation (no 5% online discount for COD)
         const discount = OrderService.calculateCouponDiscount(couponCode, subtotal);
+        const onlineDiscount = 0;
         const total = Math.max(0, subtotal + shippingFee - discount);
 
         if (couponCode && discount > 0) {
@@ -421,9 +437,8 @@ export class OrderService {
             if (usedCoupon) usedCoupon.usageCount += 1;
         }
 
-        const isOnline = paymentMethod === 'ONLINE' || paymentMethod === 'CARD' || paymentMethod === 'UPI';
-        const finalPaymentMethod = isOnline ? 'ONLINE' : 'COD';
-        const finalPaymentStatus = isOnline ? 'Paid' : 'Pending';
+        const finalPaymentMethod = 'COD';
+        const finalPaymentStatus = 'Pending';
 
         const orderNumber = `KB-${Math.floor(10000 + Math.random() * 90000)}`;
         const newOrder = {
@@ -462,6 +477,7 @@ export class OrderService {
             subtotal,
             shippingFee,
             discount,
+            onlineDiscount,
             total,
             createdAt: new Date().toISOString(),
         };
@@ -522,9 +538,14 @@ export class OrderService {
             createIfNotFound: false,
         });
 
-        // 3. Calculate coupon discount server-side
+        // 3. Calculate coupon discount + 5% online payment discount server-side
         const discount = OrderService.calculateCouponDiscount(couponCode, subtotal);
-        const total = Math.max(0, subtotal + shippingFee - discount);
+        const onlineDiscount = OrderService.calculateOnlinePaymentDiscount({
+            subtotal,
+            couponDiscount: discount,
+            isOnline: true,
+        });
+        const total = Math.max(0, subtotal + shippingFee - discount - onlineDiscount);
 
         // 4. Create Razorpay order via Razorpay SDK
         const temporaryOrderId = `TMP-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -582,6 +603,7 @@ export class OrderService {
             subtotal,
             shippingFee,
             discount,
+            onlineDiscount,
             total,
             couponCode: couponCode || '',
             source: source || 'cart',
@@ -610,6 +632,7 @@ export class OrderService {
                 subtotal,
                 shippingFee,
                 discount,
+                onlineDiscount,
                 total,
                 itemsCount: validatedItems.length,
             },
@@ -689,6 +712,7 @@ export class OrderService {
             subtotal: tempOrder.subtotal,
             shippingFee: tempOrder.shippingFee,
             discount: tempOrder.discount,
+            onlineDiscount: tempOrder.onlineDiscount || 0,
             total: tempOrder.total,
             createdAt: new Date().toISOString(),
         };

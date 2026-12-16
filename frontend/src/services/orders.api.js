@@ -29,6 +29,7 @@ export const normalizeOrder = (raw) => ({
     subtotal: Number(raw.subtotal ?? raw.totalAmount ?? 0),
     shippingFee: Number(raw.shippingFee ?? 0),
     discount: Number(raw.discount ?? 0),
+    onlineDiscount: Number(raw.onlineDiscount ?? 0),
     total: Number(raw.total ?? raw.totalAmount ?? 0),
     createdAt: raw.createdAt || new Date().toISOString(),
 });
