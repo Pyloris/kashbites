@@ -8,6 +8,7 @@ const ProductSchema = new Schema({
     description: { type: String, required: true },
     price: { type: Number, required: true },
     originalPrice: { type: Number, required: true },
+    packetWeight: { type: String, default: '' },
     rating: { type: Number, default: 4.8 },
     reviewCount: { type: Number, default: 0 },
     images: [{ type: String }],

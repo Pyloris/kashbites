@@ -142,6 +142,7 @@ export const AdminInventoryPage = () => {
       category: categories[0]?.id || categories[0]?.slug || 'walnuts',
       price: '',
       originalPrice: '',
+      packetWeight: '',
       origin: '',
       batchCode: '',
       stockQuantity: 50,
@@ -177,6 +178,7 @@ export const AdminInventoryPage = () => {
       category: product.category || categories[0]?.id || 'walnuts',
       price: product.price ?? product.netWeights?.[0]?.price ?? '',
       originalPrice: product.originalPrice ?? product.netWeights?.[0]?.originalPrice ?? '',
+      packetWeight: product.packetWeight || '',
       origin: product.origin || product.certificate?.originDistrict || '',
       batchCode: product.batchCode || product.certificate?.certificateNumber || '',
       stockQuantity: product.stockQuantity ?? 50,
@@ -355,6 +357,7 @@ export const AdminInventoryPage = () => {
       category: formData.category,
       price: basePrice,
       originalPrice: baseOriginalPrice,
+      packetWeight: String(formData.packetWeight || '').trim(),
       origin: formData.origin,
       batchCode: formData.batchCode,
       stockQuantity: Number(formData.stockQuantity || 0),
@@ -749,7 +752,7 @@ export const AdminInventoryPage = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="font-bold text-brand-emerald uppercase tracking-wider block mb-1">
                     Selling Price (₹ per 1 Pack) *
@@ -784,6 +787,19 @@ export const AdminInventoryPage = () => {
                       className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="font-bold text-brand-emerald uppercase tracking-wider block mb-1">
+                    Single Packet Weight
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 250g or 500g"
+                    value={formData.packetWeight}
+                    onChange={(e) => setFormData({ ...formData, packetWeight: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
+                  />
                 </div>
               </div>
 

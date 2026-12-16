@@ -18,6 +18,7 @@ export const normalizeProduct = (raw) => {
             'Hand-selected from Kashmiri valley orchards and nitrogen-sealed for lasting freshness.',
         price: Number(raw.price ?? 499),
         originalPrice: Number(raw.originalPrice ?? Math.round(Number(raw.price ?? 499) * 1.2)),
+        packetWeight: raw.packetWeight || '',
         discountBadge: raw.discountBadge,
         promotionalOfferTag: raw.promotionalOfferTag || raw.discountBadge,
         rating: Number(raw.rating ?? 4.9),

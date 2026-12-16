@@ -9,7 +9,7 @@ import {
   Button,
 } from '../../../components/ui/index.js';
 import { BuyNow } from '../../../components/custom/index.js';
-import { ShoppingBag, Truck, RotateCcw, Copy, Check, Tag, MapPin, Image as ImageIcon } from 'lucide-react';
+import { ShoppingBag, Truck, RotateCcw, Copy, Check, Tag, MapPin, Image as ImageIcon, BadgeCheck } from 'lucide-react';
 
 const PAYMENT_BADGES = ['UPI', 'Visa', 'Mastercard', 'RuPay', 'Paytm', 'Cash on Delivery'];
 
@@ -73,13 +73,17 @@ export const ProductInfo = ({
   return (
     <div className="space-y-6">
       <div>
-        <span className="text-xs font-bold uppercase tracking-widest text-brand-gold block mb-1">
-          {product.tagline}
-        </span>
+        {product.tagline && (
+          <div className="mb-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-gold-tint border border-brand-gold/40 text-brand-emerald-darker text-[11px] font-bold uppercase tracking-wider">
+              <BadgeCheck className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
+              <span>{product.tagline}</span>
+            </span>
+          </div>
+        )}
         <h1 className="font-serif-brand text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-text-display leading-tight">
           {product.name}
         </h1>
-        <p className="text-xs text-brand-text-muted mt-1">{product.subtitle}</p>
 
         <div className="flex items-center gap-3 mt-3">
           <RatingStars rating={avgRating} count={reviewsCount} size="sm" showScore />
@@ -185,9 +189,9 @@ export const ProductInfo = ({
                       )}
                     </div>
                     <span className="block text-[11px] text-brand-text-muted mt-0.5">
-                      {product.packWeight
-                        ? `${packs} × ${product.packWeight}, ${currencySymbol}${unitPerPack} a pouch`
-                        : `${packs} ${packs === 1 ? 'pouch' : 'pouches'}, ${currencySymbol}${unitPerPack} a pouch`}
+                      {product.packetWeight || product.packWeight
+                        ? `${packs} x ${product.packetWeight || product.packWeight}, ${currencySymbol}${unitPerPack} per packet`
+                        : `${packs} ${packs === 1 ? 'packet' : 'packets'}, ${currencySymbol}${unitPerPack} per packet`}
                     </span>
                   </div>
                 </div>

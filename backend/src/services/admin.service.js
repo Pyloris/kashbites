@@ -313,6 +313,7 @@ export class AdminService {
             description,
             price,
             originalPrice,
+            packetWeight,
             images,
             primaryImage,
             netWeights,
@@ -385,6 +386,7 @@ export class AdminService {
             description: (description || tagline || subtitle || name).trim(),
             price: Number(price || basePrice || 0),
             originalPrice: Number(originalPrice || (price || basePrice ? Math.round(Number(price || basePrice) * 1.25) : 0)),
+            packetWeight: String(packetWeight || '').trim(),
             rating: 5.0,
             reviewCount: 0,
             reviewsCount: 0,
@@ -479,6 +481,7 @@ export class AdminService {
 
         if (updates.price !== undefined) parsedUpdates.price = effectiveBasePrice;
         if (updates.originalPrice !== undefined) parsedUpdates.originalPrice = effectiveBaseOriginalPrice;
+        if (updates.packetWeight !== undefined) parsedUpdates.packetWeight = String(updates.packetWeight || '').trim();
 
         if (Array.isArray(updates.netWeights)) {
             parsedUpdates.netWeights = updates.netWeights
