@@ -24,13 +24,23 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
 
   const [inputCoupon, setInputCoupon] = useState('');
   const [couponError, setCouponError] = useState('');
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
 
-  const handleApplyCoupon = (e) => {
+  const handleApplyCoupon = async (e) => {
     e.preventDefault();
     setCouponError('');
     if (!inputCoupon.trim()) return;
-    applyCoupon(inputCoupon);
-    setInputCoupon('');
+    setIsApplyingCoupon(true);
+    try {
+      const res = await applyCoupon(inputCoupon);
+      if (res?.success) {
+        setInputCoupon('');
+      } else {
+        setCouponError(res?.message || 'Invalid or expired promo code.');
+      }
+    } finally {
+      setIsApplyingCoupon(false);
+    }
   };
 
   const freeShippingRemaining = Math.max(0, 999 - subtotal);
@@ -56,7 +66,7 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
                   className="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl border border-brand-sand bg-white uppercase placeholder:normal-case focus:outline-none focus:border-brand-emerald"
                 />
               </div>
-              <Button type="submit" variant="outline" size="sm">
+              <Button type="submit" variant="outline" size="sm" loading={isApplyingCoupon} disabled={isApplyingCoupon}>
                 Apply
               </Button>
             </form>
@@ -92,7 +102,7 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
               )}
 
               <div className="flex justify-between text-brand-text-muted">
-                <span>Air Express Shipping:</span>
+                <span>Standard Shipping:</span>
                 <span className="font-mono text-brand-emerald font-semibold">
                   {shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}
                 </span>
@@ -150,8 +160,8 @@ export const CartDrawer = ({ onProceedToCheckout }) => {
               <Truck className="w-4 h-4 shrink-0" />
               <span>
                 {freeShippingRemaining === 0
-                  ? 'You unlocked FREE Air Express delivery!'
-                  : `Add ₹${freeShippingRemaining} more for FREE Air Express delivery`}
+                  ? 'You unlocked FREE Standard Shipping!'
+                  : `Add ₹${freeShippingRemaining} more for FREE Standard Shipping`}
               </span>
             </div>
             <div className="h-1.5 w-full rounded-full bg-white overflow-hidden">

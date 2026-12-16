@@ -22,6 +22,10 @@ export const CatalogPage = () => {
     if (cat && cat !== selectedCategory) {
       setSelectedCategory(cat);
     }
+    const q = searchParams.get('search');
+    if (q !== null && q !== searchQuery) {
+      setSearchQuery(q);
+    }
   }, [searchParams]);
 
   const handleCategorySelect = (cat) => {
@@ -58,10 +62,12 @@ export const CatalogPage = () => {
 
   const categoryTabs = [
     { id: 'all', label: 'All Dry Fruits' },
-    ...categories.map((c) => ({
-      id: c.slug || c.id || c.name.toLowerCase(),
-      label: c.name,
-    })),
+    ...categories
+      .filter((c) => (c.slug || c.id || '').toLowerCase() !== 'all')
+      .map((c) => ({
+        id: c.slug || c.id || c.name.toLowerCase(),
+        label: c.name,
+      })),
   ];
 
   const sortOptions = [

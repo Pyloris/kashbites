@@ -120,7 +120,12 @@ const PurchaseVariantCard = ({ parentProduct, variant, productImageMap }) => {
               leftIcon={<ShoppingBag className="w-4 h-4" />}
               onClick={() => addPurchaseVariantToCart(parentProduct, variant)}
             >
-              {ctaLabel}
+              <span>{ctaLabel}</span>
+              {savings > 0 && (
+                <span className="ml-2 px-2 py-0.5 rounded-full bg-brand-gold text-brand-emerald-darker text-[11px] font-extrabold uppercase tracking-wide">
+                  Save ₹{savings}
+                </span>
+              )}
             </Button>
           </div>
         </div>

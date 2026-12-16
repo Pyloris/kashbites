@@ -13,7 +13,7 @@ export const AboutCta = () => {
         Experience the Authentic Taste of the Valley
       </h2>
       <p className="text-xs sm:text-sm text-brand-sand-light max-w-xl mx-auto">
-        Order fresh 2026 autumn crop Kagzi walnuts, Mamra almonds, and royal festive hampers with complimentary express air delivery over ₹999.
+        Order fresh 2026 autumn crop Kagzi walnuts, Mamra almonds, and royal festive hampers with complimentary Standard Shipping over ₹999.
       </p>
       <div className="pt-2">
         <Button

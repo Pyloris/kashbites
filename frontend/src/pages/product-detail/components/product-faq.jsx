@@ -14,9 +14,9 @@ const DEFAULT_FAQS = [
       'Never. We sun-cure our harvests naturally in mountain air without sulphites, artificial polish, or chemical bleaching.',
   },
   {
-    question: 'How long does Air Express delivery take?',
+    question: 'How long does Standard Shipping take?',
     answer:
-      'Orders ship directly from Srinagar via Air Express and typically arrive within 1–2 days in J&K, 2–3 days in metro cities, and 3–5 days across India.',
+      'Orders ship directly from Srinagar via Standard Shipping and typically arrive within 1–2 days in J&K, 2–3 days in metro cities, and 3–5 days across India.',
   },
   {
     question: 'What if I am not satisfied with the freshness or purity?',

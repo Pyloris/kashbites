@@ -39,8 +39,8 @@ export class ProductService {
             ];
         }
         let sortOption = { createdAt: -1 };
-        if (sort === 'price-low') sortOption = { price: 1 };
-        if (sort === 'price-high') sortOption = { price: -1 };
+        if (sort === 'price-low' || sort === 'price-asc') sortOption = { price: 1 };
+        if (sort === 'price-high' || sort === 'price-desc') sortOption = { price: -1 };
         if (sort === 'rating') sortOption = { rating: -1 };
 
         const list = await Product.find(query).sort(sortOption).lean();
@@ -176,9 +176,9 @@ export class ProductService {
             serviceable: true,
             pincode: cleanPin,
             estimatedDays,
-            courier: 'Air Express from Srinagar',
+            courier: 'Standard Shipping from Srinagar',
             codAvailable: true,
-            message: `Estimated delivery in ${estimatedDays} via Air Express from Srinagar · COD available`,
+            message: `Estimated delivery in ${estimatedDays} via Standard Shipping from Srinagar · COD available`,
         };
     }
 }

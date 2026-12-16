@@ -24,7 +24,7 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
             product: p,
             weightObj: nw,
             title: `${p.name} · ${nw.weight}`,
-            subtitle: nw.subtitle || (Number(nw.price) >= 999 ? 'Ships free via Air Express' : p.tagline),
+            subtitle: nw.subtitle || (Number(nw.price) >= 999 ? 'Ships free via Standard Shipping' : p.tagline),
             tag: nw.tag || (pct > 0 ? `${pct}% off` : 'Value Pack'),
             price: Number(nw.price),
             originalPrice: orig,
@@ -52,7 +52,7 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
               Buy more, pay less
             </h2>
             <p className="text-xs text-brand-sand-light mt-1">
-              Larger harvest packs with lower per-gram pricing and free Air Express shipping over ₹999.
+              Larger harvest packs with lower per-gram pricing and free Standard Shipping over ₹999.
             </p>
           </div>
         </div>

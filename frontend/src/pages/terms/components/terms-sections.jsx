@@ -25,12 +25,12 @@ export const TermsSections = () => {
             <Truck className="w-5 h-5" />
           </div>
           <h2 className="font-serif-brand text-xl font-bold text-brand-text-display">
-            2. Air Express Dispatch & Delivery
+            2. Standard Shipping &amp; Delivery
           </h2>
         </div>
         <div className="space-y-2 text-xs sm:text-sm text-brand-text-body leading-relaxed">
           <p>
-            Orders are processed and cold-nitrogen hermetically sealed at our Srinagar facility. Standard air transit time is <strong>2 to 4 business days</strong> for major metro locations (Delhi, Mumbai, Bengaluru, Hyderabad, Chennai) and 3 to 6 days for other pincodes.
+            Orders are processed and cold-nitrogen hermetically sealed at our Srinagar facility. Standard shipping transit time is <strong>2 to 4 business days</strong> for major metro locations (Delhi, Mumbai, Bengaluru, Hyderabad, Chennai) and 3 to 6 days for other pincodes.
           </p>
           <p className="text-brand-text-muted">
             Adverse weather in the Kashmir Valley causing Srinagar Airport ground delays will be immediately communicated to you via SMS and WhatsApp.

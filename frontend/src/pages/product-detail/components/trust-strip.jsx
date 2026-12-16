@@ -16,7 +16,7 @@ const TRUST_ITEMS = [
   {
     icon: Truck,
     title: '2-3 day delivery',
-    subtitle: 'Sent by express air',
+    subtitle: 'Standard Shipping',
   },
   {
     icon: Award,

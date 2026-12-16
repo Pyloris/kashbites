@@ -31,6 +31,10 @@ export const ProductInfo = ({
   const currentWeightObj =
     product.netWeights?.find((w) => w.weight === selectedWeight) ||
     product.netWeights?.[0];
+  const isOutOfStock =
+    product.inStock === false ||
+    currentWeightObj?.inStock === false ||
+    currentWeightObj?.stockQuantity === 0;
   const unitPrice = Number(currentWeightObj?.price || product.price || 0);
   const unitOriginal = Number(currentWeightObj?.originalPrice || Math.round(unitPrice * 1.25));
   const currentPrice = unitPrice * quantity;
@@ -142,6 +146,11 @@ export const ProductInfo = ({
                       <span className="text-sm font-bold text-brand-text-display">
                         {nw.weight}
                       </span>
+                      {(nw.inStock === false || nw.stockQuantity === 0) && (
+                        <span className="text-[10px] font-bold text-red-700 bg-red-50 px-1.5 py-0.5 rounded">
+                          Out of stock
+                        </span>
+                      )}
                       {nw.tag && (
                         <span className="text-[10px] font-bold text-brand-emerald bg-brand-emerald-tint px-1.5 py-0.5 rounded">
                           {nw.tag}
@@ -194,27 +203,34 @@ export const ProductInfo = ({
 
           <button
             type="button"
+            disabled={isOutOfStock}
             onClick={() => addToCart(product, selectedWeight, quantity)}
-            className="btn-gloss flex-1 h-12 rounded-xl bg-[#C59432] hover:bg-[#b58529] text-[#0A2416] font-bold text-sm transition-colors cursor-pointer shadow-xs"
+            className={`btn-gloss flex-1 h-12 rounded-xl font-bold text-sm transition-colors shadow-xs ${
+              isOutOfStock
+                ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                : 'bg-[#C59432] hover:bg-[#b58529] text-[#0A2416] cursor-pointer'
+            }`}
           >
-            Add to cart, ₹{currentPrice}
+            {isOutOfStock ? 'Out of stock' : `Add to cart, ₹${currentPrice}`}
           </button>
         </div>
 
-        <BuyNow
-          product={product}
-          selectedWeight={selectedWeight}
-          quantity={quantity}
-          showIcon={false}
-          label="Buy now"
-          className="w-full !h-12 !rounded-xl !bg-[#0E331E] hover:!bg-[#0A2416] !text-white font-bold text-sm"
-        />
+        {!isOutOfStock && (
+          <BuyNow
+            product={product}
+            selectedWeight={selectedWeight}
+            quantity={quantity}
+            showIcon={false}
+            label="Buy now"
+            className="w-full !h-12 !rounded-xl !bg-[#0E331E] hover:!bg-[#0A2416] !text-white font-bold text-sm"
+          />
+        )}
 
         <div className="px-3.5 py-2 rounded-xl bg-brand-emerald-tint/60 border border-brand-emerald/20 flex items-center gap-2 text-xs text-brand-emerald font-medium">
           <Truck className="w-4 h-4 shrink-0" />
           <span>
             {currentPrice >= 999
-              ? 'This order qualifies for FREE Air Express delivery!'
+              ? 'This order qualifies for FREE Standard Shipping!'
               : `Only ₹${999 - currentPrice} more for free delivery.`}
           </span>
         </div>
@@ -320,7 +336,7 @@ export const ProductInfo = ({
       <div className="grid grid-cols-2 gap-3 pt-2 border-t border-brand-sand">
         <div className="flex items-center gap-2 text-xs text-brand-text-muted">
           <Truck className="w-4 h-4 text-brand-gold shrink-0" />
-          <span>Express 2-3 Day Air Delivery</span>
+          <span>Standard Shipping (2-3 Days)</span>
         </div>
         <div className="flex items-center gap-2 text-xs text-brand-text-muted">
           <RotateCcw className="w-4 h-4 text-brand-gold shrink-0" />

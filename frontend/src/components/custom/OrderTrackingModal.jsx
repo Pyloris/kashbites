@@ -42,8 +42,8 @@ export const OrderTrackingModal = ({ isOpen, onClose, initialOrderNumber }) => {
       done: true,
     },
     {
-      title: 'Dispatched via Air Courier',
-      desc: 'Priority air courier transit from Srinagar Airport (SXR)',
+      title: 'Dispatched via Standard Shipping',
+      desc: 'Standard shipping transit from Srinagar Hub',
       done: selectedOrder?.orderStatus === 'Shipped' || selectedOrder?.orderStatus === 'Delivered',
     },
     {

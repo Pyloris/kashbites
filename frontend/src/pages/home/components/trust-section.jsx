@@ -20,7 +20,7 @@ const TRUST_BAR_ITEMS = [
   {
     icon: Clock,
     title: '2-3 day delivery',
-    subtitle: 'Sent by express air',
+    subtitle: 'Standard Shipping',
   },
 ];
 

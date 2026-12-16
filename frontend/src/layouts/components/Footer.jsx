@@ -112,7 +112,7 @@ export const Footer = ({ onNavigate, onOpenTracking }) => {
                   onClick={onOpenTracking}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Track Air Courier Dispatch
+                  Track Order
                 </button>
               </li>
               <li>

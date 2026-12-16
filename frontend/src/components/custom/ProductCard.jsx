@@ -18,6 +18,10 @@ export const ProductCard = ({ product, onSelect }) => {
     (currentPrice === product.price && product.originalPrice
       ? product.originalPrice
       : Math.round(currentPrice * 1.25));
+  const isOutOfStock =
+    product.inStock === false ||
+    currentWeightObj?.inStock === false ||
+    currentWeightObj?.stockQuantity === 0;
 
   const handleCardClick = () => {
     if (onSelect) {
@@ -56,13 +60,19 @@ export const ProductCard = ({ product, onSelect }) => {
             </Badge>
           </div>
 
-          {product.isFeatured && (
+          {isOutOfStock ? (
+            <div className="absolute top-3 right-3">
+              <Badge variant="danger" size="sm">
+                Out of Stock
+              </Badge>
+            </div>
+          ) : product.isFeatured ? (
             <div className="absolute top-3 right-3">
               <Badge variant="gold" size="sm">
                 Featured
               </Badge>
             </div>
-          )}
+          ) : null}
         </div>
 
         <Card.Body className="!p-3 sm:!p-4 space-y-2.5 sm:space-y-3">
@@ -113,23 +123,26 @@ export const ProductCard = ({ product, onSelect }) => {
         <Button
           variant="outline"
           size="sm"
+          disabled={isOutOfStock}
           onClick={handleAddToCart}
           className="flex-1 btn-gloss-subtle"
           leftIcon={<ShoppingBag className="w-3.5 h-3.5" />}
         >
-          Add
+          {isOutOfStock ? 'Unavailable' : 'Add'}
         </Button>
 
-        <BuyNow
-          product={product}
-          selectedWeight={selectedWeight}
-          quantity={1}
-          size="sm"
-          variant="primary"
-          className="flex-1"
-          label="Buy Now"
-          showIcon={false}
-        />
+        {!isOutOfStock && (
+          <BuyNow
+            product={product}
+            selectedWeight={selectedWeight}
+            quantity={1}
+            size="sm"
+            variant="primary"
+            className="flex-1"
+            label="Buy Now"
+            showIcon={false}
+          />
+        )}
       </Card.Footer>
     </Card>
   );

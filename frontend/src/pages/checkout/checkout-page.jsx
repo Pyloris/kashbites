@@ -95,6 +95,7 @@ export const CheckoutPage = () => {
   const [paymentMethod, setPaymentMethod] = useState('ONLINE');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [noticeMessage, setNoticeMessage] = useState('');
   const [completedOrder, setCompletedOrder] = useState(null);
 
@@ -169,36 +170,64 @@ export const CheckoutPage = () => {
     setErrorMessage('');
   };
 
+  const getFieldValidationError = (field, val) => {
+    const value = String(val || '').trim();
+    switch (field) {
+      case 'fullName':
+        return value ? '' : 'Full name is required.';
+      case 'email':
+        return value && value.includes('@') && value.includes('.')
+          ? ''
+          : 'Enter a valid email address.';
+      case 'phone':
+        return value.replace(/[^0-9]/g, '').length >= 10
+          ? ''
+          : 'Enter a valid 10-digit mobile number.';
+      case 'addressLine1':
+        return value ? '' : 'Street / house address is required.';
+      case 'city':
+        return value ? '' : 'City / town is required.';
+      case 'state':
+        return value ? '' : 'State is required.';
+      case 'pincode':
+        return value.replace(/[^0-9]/g, '').length === 6
+          ? ''
+          : 'Enter a valid 6-digit PIN code.';
+      default:
+        return '';
+    }
+  };
+
+  const handleFieldChange = (field, value) => {
+    setAddress((prev) => ({ ...prev, [field]: value }));
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        [field]: getFieldValidationError(field, value),
+      }));
+    }
+  };
+
+  const handleFieldBlur = (field) => {
+    const err = getFieldValidationError(field, address[field]);
+    setFieldErrors((prev) => ({ ...prev, [field]: err }));
+  };
+
   const validateAddressStep = () => {
     setErrorMessage('');
-    if (!address.fullName.trim()) {
-      setErrorMessage('Please enter your full name.');
-      return false;
+    const fields = ['fullName', 'email', 'phone', 'addressLine1', 'city', 'state', 'pincode'];
+    const nextErrors = {};
+    let firstError = '';
+    for (const f of fields) {
+      const err = getFieldValidationError(f, address[f]);
+      if (err) {
+        nextErrors[f] = err;
+        if (!firstError) firstError = err;
+      }
     }
-    if (!address.email.trim() || !address.email.includes('@') || !address.email.includes('.')) {
-      setErrorMessage('Please enter a valid email address for order updates.');
-      return false;
-    }
-    const cleanPhone = address.phone.replace(/[^0-9]/g, '');
-    if (cleanPhone.length < 10) {
-      setErrorMessage('Please enter a valid 10-digit mobile number.');
-      return false;
-    }
-    if (!address.addressLine1.trim()) {
-      setErrorMessage('Please enter your flat / street delivery address.');
-      return false;
-    }
-    if (!address.city.trim()) {
-      setErrorMessage('Please enter your city / town.');
-      return false;
-    }
-    if (!address.state.trim()) {
-      setErrorMessage('Please enter your state.');
-      return false;
-    }
-    const cleanPincode = address.pincode.replace(/[^0-9]/g, '');
-    if (cleanPincode.length !== 6) {
-      setErrorMessage('Please enter a valid 6-digit Indian PIN code.');
+    setFieldErrors(nextErrors);
+    if (firstError) {
+      setErrorMessage(firstError);
       return false;
     }
     return true;
@@ -597,7 +626,9 @@ export const CheckoutPage = () => {
                     required
                     placeholder="e.g. Rahul Sharma"
                     value={address.fullName}
-                    onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
+                    error={fieldErrors.fullName}
+                    onChange={(e) => handleFieldChange('fullName', e.target.value)}
+                    onBlur={() => handleFieldBlur('fullName')}
                   />
 
                   <Input
@@ -606,7 +637,9 @@ export const CheckoutPage = () => {
                     required
                     placeholder="e.g. 9876543210"
                     value={address.phone}
-                    onChange={(e) => setAddress({ ...address, phone: e.target.value })}
+                    error={fieldErrors.phone}
+                    onChange={(e) => handleFieldChange('phone', e.target.value)}
+                    onBlur={() => handleFieldBlur('phone')}
                   />
 
                   <div className="sm:col-span-2">
@@ -616,7 +649,9 @@ export const CheckoutPage = () => {
                       required
                       placeholder="e.g. rahul.sharma@example.com"
                       value={address.email}
-                      onChange={(e) => setAddress({ ...address, email: e.target.value })}
+                      error={fieldErrors.email}
+                      onChange={(e) => handleFieldChange('email', e.target.value)}
+                      onBlur={() => handleFieldBlur('email')}
                     />
                   </div>
 
@@ -627,7 +662,9 @@ export const CheckoutPage = () => {
                       required
                       placeholder="House/Apartment, Street name, Locality"
                       value={address.addressLine1}
-                      onChange={(e) => setAddress({ ...address, addressLine1: e.target.value })}
+                      error={fieldErrors.addressLine1}
+                      onChange={(e) => handleFieldChange('addressLine1', e.target.value)}
+                      onBlur={() => handleFieldBlur('addressLine1')}
                     />
                   </div>
 
@@ -637,7 +674,7 @@ export const CheckoutPage = () => {
                       type="text"
                       placeholder="e.g. Near Dal Gate, Behind Police Station"
                       value={address.addressLine2}
-                      onChange={(e) => setAddress({ ...address, addressLine2: e.target.value })}
+                      onChange={(e) => handleFieldChange('addressLine2', e.target.value)}
                     />
                   </div>
 
@@ -647,7 +684,9 @@ export const CheckoutPage = () => {
                     required
                     placeholder="e.g. New Delhi, Mumbai, Srinagar"
                     value={address.city}
-                    onChange={(e) => setAddress({ ...address, city: e.target.value })}
+                    error={fieldErrors.city}
+                    onChange={(e) => handleFieldChange('city', e.target.value)}
+                    onBlur={() => handleFieldBlur('city')}
                   />
 
                   <Input
@@ -656,7 +695,9 @@ export const CheckoutPage = () => {
                     required
                     placeholder="e.g. Jammu & Kashmir, Delhi, Maharashtra"
                     value={address.state}
-                    onChange={(e) => setAddress({ ...address, state: e.target.value })}
+                    error={fieldErrors.state}
+                    onChange={(e) => handleFieldChange('state', e.target.value)}
+                    onBlur={() => handleFieldBlur('state')}
                   />
 
                   <div className="sm:col-span-2">
@@ -667,9 +708,11 @@ export const CheckoutPage = () => {
                       maxLength={6}
                       placeholder="e.g. 190001"
                       value={address.pincode}
+                      error={fieldErrors.pincode}
                       onChange={(e) =>
-                        setAddress({ ...address, pincode: e.target.value.replace(/[^0-9]/g, '') })
+                        handleFieldChange('pincode', e.target.value.replace(/[^0-9]/g, ''))
                       }
+                      onBlur={() => handleFieldBlur('pincode')}
                     />
                   </div>
                 </div>
@@ -944,7 +987,7 @@ export const CheckoutPage = () => {
                         </div>
                       )}
                       <div className="flex justify-between text-brand-text-muted">
-                        <span>Air Express Shipping:</span>
+                        <span>Standard Shipping:</span>
                         <span className="font-mono text-brand-emerald font-bold">
                           {Number(completedOrder.shippingFee || 0) === 0
                             ? 'FREE'
@@ -1024,7 +1067,7 @@ export const CheckoutPage = () => {
                   )}
 
                   <div className="flex justify-between text-brand-text-muted">
-                    <span>Air Express Shipping:</span>
+                    <span>Standard Shipping:</span>
                     <span className="font-mono text-brand-emerald font-bold">
                       {checkoutShippingFee === 0 ? 'FREE' : `₹${checkoutShippingFee}`}
                     </span>
@@ -1037,7 +1080,7 @@ export const CheckoutPage = () => {
                 </div>
 
                 <p className="text-[11px] text-center text-brand-text-muted pt-1">
-                  100% Himalayan Authenticity Guarantee · Direct Air Courier from Srinagar
+                  100% Himalayan Authenticity Guarantee · Standard Shipping from Srinagar
                 </p>
               </div>
             </div>

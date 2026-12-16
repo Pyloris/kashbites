@@ -175,29 +175,39 @@ export const CartProvider = ({ children }) => {
 
     const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
-    const applyCoupon = (code) => {
-        const trimmed = String(code).trim().toUpperCase();
-        if (!trimmed) return false;
+    const applyCoupon = async (code) => {
+        const trimmed = String(code || '').trim().toUpperCase();
+        if (!trimmed) {
+            return { success: false, message: 'Please enter a promo code.' };
+        }
         const currentCheckoutSubtotal = checkoutSource === 'buy_now' && buyNowItem
             ? buyNowItem.price * buyNowItem.quantity
             : subtotal;
 
-        validateCouponMutation({ code: trimmed, subtotal: Math.max(currentCheckoutSubtotal, 500) })
-            .unwrap()
-            .then((res) => {
-                if (res.success && res.data) {
-                    setCouponCode(res.data.code);
-                    if (res.data.discountType === 'FLAT') {
-                        setFlatDiscount(Number(res.data.discountValue));
-                        setDiscountPercent(0);
-                    } else {
-                        setDiscountPercent(Number(res.data.discountValue) / 100);
-                        setFlatDiscount(0);
-                    }
+        try {
+            const res = await validateCouponMutation({
+                code: trimmed,
+                subtotal: currentCheckoutSubtotal,
+            }).unwrap();
+
+            if (res.success && res.data) {
+                setCouponCode(res.data.code);
+                if (res.data.discountType === 'FLAT') {
+                    setFlatDiscount(Number(res.data.discountValue));
+                    setDiscountPercent(0);
+                } else {
+                    setDiscountPercent(Number(res.data.discountValue) / 100);
+                    setFlatDiscount(0);
                 }
-            })
-            .catch(() => {});
-        return true;
+                return { success: true, coupon: res.data };
+            }
+            return { success: false, message: res?.message || 'Invalid coupon code.' };
+        } catch (err) {
+            return {
+                success: false,
+                message: err?.data?.message || err?.message || 'Invalid or expired promo code.',
+            };
+        }
     };
 
     const removeCoupon = () => {

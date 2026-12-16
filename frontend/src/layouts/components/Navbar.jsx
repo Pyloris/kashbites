@@ -135,7 +135,14 @@ export const Navbar = ({
             {/* Search Input Box */}
             <div className="relative">
               {isSearchExpanded ? (
-                <div className="flex items-center bg-white border border-brand-gold rounded-full px-2.5 sm:px-3 py-1.5 shadow-sm w-36 sm:w-64 transition-all">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const q = (searchQuery || '').trim();
+                    navigate(q ? `/catalog?search=${encodeURIComponent(q)}` : '/catalog');
+                  }}
+                  className="flex items-center bg-white border border-brand-gold rounded-full px-2.5 sm:px-3 py-1.5 shadow-sm w-36 sm:w-64 transition-all"
+                >
                   <Search className="w-4 h-4 text-brand-sand-dark mr-2 shrink-0" />
                   <input
                     type="text"
@@ -146,6 +153,8 @@ export const Navbar = ({
                     autoFocus
                   />
                   <button
+                    type="button"
+                    aria-label="Clear search"
                     onClick={() => {
                       setIsSearchExpanded(false);
                       onSearchChange('');
@@ -154,7 +163,7 @@ export const Navbar = ({
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
-                </div>
+                </form>
               ) : (
                 <button
                   onClick={() => setIsSearchExpanded(true)}

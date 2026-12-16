@@ -7,7 +7,6 @@ import {
   CategoryBar,
   PromoStrip,
   ValuePacksSection,
-  OrchardJourney,
   HomeTestimonials,
   HarvestNewsletter,
   SignatureBoxBanner,
@@ -129,10 +128,7 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
         <ComparisonTable />
       </div>
 
-      {/* 8. From Our Orchards to Your Kitchen */}
-      <OrchardJourney />
-
-      {/* 9. Provenance & Harvest Heritage Story */}
+      {/* 7. Provenance & Harvest Heritage Story */}
       <KashmirOriginStory />
 
       {/* 10. Top Customer Testimonials */}

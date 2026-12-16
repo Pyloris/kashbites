@@ -1054,6 +1054,41 @@ export const AdminInventoryPage = () => {
                         </button>
                       </div>
 
+                      {/* Variation Tag & Description / Subtitle */}
+                      <div className="sm:col-span-4 pt-2 mt-1 border-t border-brand-sand/50">
+                        <label className="text-[10px] text-brand-text-muted font-bold block mb-0.5">
+                          Badge Tag (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Ships free, Lowest price per pouch"
+                          value={nw.tag || ''}
+                          onChange={(e) => {
+                            const updated = [...formData.netWeights];
+                            updated[idx] = { ...updated[idx], tag: e.target.value };
+                            setFormData({ ...formData, netWeights: updated });
+                          }}
+                          className="w-full p-2 rounded-lg border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-8 pt-2 mt-1 sm:border-t sm:border-brand-sand/50">
+                        <label className="text-[10px] text-brand-text-muted font-bold block mb-0.5">
+                          Variation Description / Subtitle (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 3 x 250 g, ₹490 a pouch"
+                          value={nw.subtitle || ''}
+                          onChange={(e) => {
+                            const updated = [...formData.netWeights];
+                            updated[idx] = { ...updated[idx], subtitle: e.target.value };
+                            setFormData({ ...formData, netWeights: updated });
+                          }}
+                          className="w-full p-2 rounded-lg border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
+                        />
+                      </div>
+
                       {/* Per-variation Images */}
                       <div className="sm:col-span-12 pt-2 mt-1 border-t border-brand-sand/50 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">

@@ -11,7 +11,6 @@ import {
   PurchaseVariantsSection,
   TrustStrip,
   ComparisonTable,
-  ProductHighlights,
   PurityGuaranteeBanner,
   ProductFaq,
   RelatedProducts,
@@ -121,8 +120,6 @@ const ProductDetailContent = ({ product, onBack }) => {
         <TrustStrip />
 
         <ComparisonTable product={product} />
-
-        <ProductHighlights product={product} />
 
         <PurchaseVariantsSection product={product} />
 
