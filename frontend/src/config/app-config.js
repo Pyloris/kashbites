@@ -59,9 +59,8 @@ export const appConfig = {
     keyId: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_UC0jrEP1uQrKg0',
   },
 
-  // Google Analytics 4 (GA4) & Meta Pixel
+  // Meta Pixel
   analytics: {
-    gaMeasurementId: import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-SDYCFY7LKV',
     metaPixelId: import.meta.env.VITE_META_PIXEL_ID || '1427412709510344',
   },
 

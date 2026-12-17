@@ -1,40 +1,9 @@
 /**
- * Analytics Helper: Google Analytics 4 (GA4) + Meta Pixel
+ * Analytics Helper: Meta Pixel
  */
 
-let initializedGaId = null;
 let initializedPixelId = null;
 let skipNextPixelPageView = false;
-
-export const initGA = (measurementId) => {
-  if (!measurementId || typeof window === 'undefined' || typeof document === 'undefined') {
-    return;
-  }
-  if (initializedGaId === measurementId) {
-    return;
-  }
-
-  initializedGaId = measurementId;
-
-  window.dataLayer = window.dataLayer || [];
-  window.gtag =
-    window.gtag ||
-    function gtag() {
-      window.dataLayer.push(arguments);
-    };
-
-  if (!document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${measurementId}"]`)) {
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-    document.head.appendChild(script);
-  }
-
-  window.gtag('js', new Date());
-  window.gtag('config', measurementId, {
-    send_page_view: false,
-  });
-};
 
 export const initMetaPixel = (pixelId) => {
   if (!pixelId || typeof window === 'undefined' || typeof document === 'undefined') {
@@ -72,16 +41,8 @@ export const initMetaPixel = (pixelId) => {
   window.fbq('track', 'PageView');
 };
 
-export const trackPageView = (path, title) => {
+export const trackPageView = () => {
   if (typeof window === 'undefined') return;
-
-  if (initializedGaId && typeof window.gtag === 'function') {
-    window.gtag('event', 'page_view', {
-      page_path: path,
-      page_location: window.location.href,
-      page_title: title || document.title,
-    });
-  }
 
   if (initializedPixelId && typeof window.fbq === 'function') {
     if (skipNextPixelPageView) {
@@ -92,28 +53,8 @@ export const trackPageView = (path, title) => {
   }
 };
 
-export const trackEvent = (eventName, params = {}) => {
-  if (initializedGaId && typeof window !== 'undefined' && typeof window.gtag === 'function') {
-    window.gtag('event', eventName, params);
-  }
-};
-
-export const trackAddToCart = ({ id, name, variant, price, quantity = 1 }) => {
+export const trackAddToCart = ({ id, name, price, quantity = 1 }) => {
   const value = Number(price || 0) * Number(quantity || 1);
-
-  trackEvent('add_to_cart', {
-    currency: 'INR',
-    value,
-    items: [
-      {
-        item_id: String(id),
-        item_name: name,
-        item_variant: variant,
-        price: Number(price || 0),
-        quantity: Number(quantity || 1),
-      },
-    ],
-  });
 
   if (initializedPixelId && typeof window !== 'undefined' && typeof window.fbq === 'function') {
     window.fbq('track', 'AddToCart', {
@@ -126,22 +67,8 @@ export const trackAddToCart = ({ id, name, variant, price, quantity = 1 }) => {
   }
 };
 
-export const trackPurchase = ({ orderNumber, total, shippingFee = 0, items = [] }) => {
+export const trackPurchase = ({ total, items = [] }) => {
   const value = Number(total || 0);
-
-  trackEvent('purchase', {
-    transaction_id: orderNumber,
-    value,
-    currency: 'INR',
-    shipping: Number(shippingFee || 0),
-    items: items.map((item) => ({
-      item_id: String(item.productId || item.name),
-      item_name: item.name,
-      item_variant: item.weight,
-      price: Number(item.price || 0),
-      quantity: Number(item.quantity || 1),
-    })),
-  });
 
   if (initializedPixelId && typeof window !== 'undefined' && typeof window.fbq === 'function') {
     window.fbq('track', 'Purchase', {
