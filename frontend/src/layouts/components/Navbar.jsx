@@ -4,6 +4,7 @@ import { Logo } from '../../components/ui/index.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
+import { useGetCategoriesQuery } from '../../services/products.api.js';
 import { Search, ShoppingBag, UserCheck, Sparkles, X, User, Settings } from 'lucide-react';
 
 export const Navbar = ({
@@ -56,6 +57,11 @@ export const Navbar = ({
   const { totalItemsCount, setIsCartOpen } = useCart();
   const { user, isAuthenticated, setIsAuthModalOpen } = useAuth();
   const { settings } = useSettings();
+  const { data: categories = [] } = useGetCategoriesQuery();
+  const navCategories = React.useMemo(
+    () => categories.filter((c) => c.id && c.id !== 'all' && Number(c.count) > 0).slice(0, 4),
+    [categories]
+  );
   const promoCode = settings?.firstOrderPromoCode || 'FIRST10';
   const promoDiscountPct = Number(settings?.firstOrderDiscountPercent ?? 10);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
@@ -120,36 +126,19 @@ export const Navbar = ({
             >
               Home
             </button>
-            <button
-              onClick={() => handleNav('catalog', 'walnuts')}
-              className={`hover:text-brand-emerald-dark transition-colors whitespace-nowrap shrink-0 pb-1 cursor-pointer border-b-2 ${
-                isCategoryActive('walnuts')
-                  ? 'text-brand-emerald-dark font-semibold border-brand-emerald'
-                  : 'border-transparent'
-              }`}
-            >
-              Kashmiri Walnuts
-            </button>
-            <button
-              onClick={() => handleNav('catalog', 'almonds')}
-              className={`hover:text-brand-emerald-dark transition-colors whitespace-nowrap shrink-0 pb-1 cursor-pointer border-b-2 ${
-                isCategoryActive('almonds')
-                  ? 'text-brand-emerald-dark font-semibold border-brand-emerald'
-                  : 'border-transparent'
-              }`}
-            >
-              Mamra Almonds
-            </button>
-            <button
-              onClick={() => handleNav('catalog', 'apricots')}
-              className={`hover:text-brand-emerald-dark transition-colors whitespace-nowrap shrink-0 pb-1 cursor-pointer border-b-2 ${
-                isCategoryActive('apricots')
-                  ? 'text-brand-emerald-dark font-semibold border-brand-emerald'
-                  : 'border-transparent'
-              }`}
-            >
-              Sun-Dried Apricots
-            </button>
+            {navCategories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => handleNav('catalog', cat.id)}
+                className={`hover:text-brand-emerald-dark transition-colors whitespace-nowrap shrink-0 pb-1 cursor-pointer border-b-2 ${
+                  isCategoryActive(cat.id)
+                    ? 'text-brand-emerald-dark font-semibold border-brand-emerald'
+                    : 'border-transparent'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
           </nav>
 
           {/* Actions */}
