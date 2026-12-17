@@ -374,6 +374,7 @@ export class AdminService {
     static async createProduct(payload) {
         const {
             name,
+            slug: rawSlug,
             category,
             tagline,
             subtitle,
@@ -400,20 +401,20 @@ export class AdminService {
         }
 
         const baseSlug =
-            name
+            String(rawSlug || name)
                 .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '_')
-                .replace(/^_|_$/g, '') || `product_${Date.now()}`;
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '') || `product-${Date.now()}`;
 
         let slug = baseSlug;
         let suffix = 2;
         if (mongoose.connection.readyState === 1) {
             while (await Product.exists({ slug })) {
-                slug = `${baseSlug}_${suffix++}`;
+                slug = `${baseSlug}-${suffix++}`;
             }
         } else {
             while (productsStore.some((p) => p.slug === slug)) {
-                slug = `${baseSlug}_${suffix++}`;
+                slug = `${baseSlug}-${suffix++}`;
             }
         }
 
@@ -537,6 +538,33 @@ export class AdminService {
         }
 
         const parsedUpdates = { ...updates };
+
+        if (updates.slug !== undefined) {
+            const normalizedSlug = String(updates.slug || updates.name || existing.name || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
+            if (!normalizedSlug) {
+                throw ApiError.badRequest('Product slug cannot be empty');
+            }
+            if (mongoose.connection.readyState === 1) {
+                const duplicate = await Product.findOne({
+                    slug: normalizedSlug,
+                    _id: { $ne: existing._id },
+                }).lean();
+                if (duplicate) {
+                    throw ApiError.conflict(`Slug "${normalizedSlug}" is already in use by another product`);
+                }
+            } else {
+                const duplicate = productsStore.find(
+                    (p) => p.slug === normalizedSlug && String(p._id) !== String(existing._id)
+                );
+                if (duplicate) {
+                    throw ApiError.conflict(`Slug "${normalizedSlug}" is already in use by another product`);
+                }
+            }
+            parsedUpdates.slug = normalizedSlug;
+        }
 
         if (updates.images !== undefined) {
             const sanitizedImages = Array.isArray(updates.images)

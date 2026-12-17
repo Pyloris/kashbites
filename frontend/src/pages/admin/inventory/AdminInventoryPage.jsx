@@ -36,8 +36,10 @@ export const AdminInventoryPage = () => {
   const [imageUrlInput, setImageUrlInput] = useState('');
 
   // Form State
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
+    slug: '',
     subtitle: '',
     category: 'walnuts',
     price: '',
@@ -136,8 +138,10 @@ export const AdminInventoryPage = () => {
   const openAddModal = () => {
     setEditingProduct(null);
     setImageUrlInput('');
+    setSlugManuallyEdited(false);
     setFormData({
       name: '',
+      slug: '',
       subtitle: '',
       category: categories[0]?.id || categories[0]?.slug || 'walnuts',
       price: '',
@@ -167,6 +171,7 @@ export const AdminInventoryPage = () => {
   const openEditModal = (product) => {
     setEditingProduct(product);
     setImageUrlInput('');
+    setSlugManuallyEdited(true);
     const resolvedImages = Array.isArray(product.images) && product.images.length > 0
       ? product.images
       : [product.primaryImage].filter(Boolean);
@@ -174,6 +179,7 @@ export const AdminInventoryPage = () => {
 
     setFormData({
       name: product.name || '',
+      slug: product.slug || (product.name ? product.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : ''),
       subtitle: product.subtitle || product.tagline || '',
       category: product.category || categories[0]?.id || 'walnuts',
       price: product.price ?? product.netWeights?.[0]?.price ?? '',
@@ -352,6 +358,10 @@ export const AdminInventoryPage = () => {
 
     const payload = {
       name: formData.name.trim(),
+      slug: String(formData.slug || formData.name)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, ''),
       subtitle: formData.subtitle.trim(),
       tagline: formData.subtitle.trim(),
       category: formData.category,
@@ -716,7 +726,19 @@ export const AdminInventoryPage = () => {
                     required
                     placeholder="e.g. Extra-Bold Mamra Almonds"
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => {
+                      const nextName = e.target.value;
+                      setFormData((prev) => ({
+                        ...prev,
+                        name: nextName,
+                        slug: slugManuallyEdited
+                          ? prev.slug
+                          : nextName
+                              .toLowerCase()
+                              .replace(/[^a-z0-9]+/g, '-')
+                              .replace(/^-|-$/g, ''),
+                      }));
+                    }}
                     className="w-full p-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
                   />
                 </div>
@@ -737,6 +759,29 @@ export const AdminInventoryPage = () => {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-brand-emerald uppercase tracking-wider block mb-1">
+                  Product Slug (URL) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. extra-bold-mamra-almonds"
+                  value={formData.slug}
+                  onChange={(e) => {
+                    setSlugManuallyEdited(true);
+                    setFormData({
+                      ...formData,
+                      slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
+                    });
+                  }}
+                  className="w-full p-2.5 rounded-xl border border-brand-sand text-xs font-mono focus:outline-none focus:border-brand-emerald"
+                />
+                <p className="text-[11px] text-brand-text-muted mt-1">
+                  Used in product URL: <span className="font-mono">/product/{formData.slug || 'product-name'}</span>
+                </p>
               </div>
 
               <div>

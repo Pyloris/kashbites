@@ -111,13 +111,13 @@ export const handleUnauthorizedResponse = ({ isAdmin = false } = {}) => {
 export const getProductSlug = (product) => {
   if (!product) return '';
   if (product.slug) {
-    return String(product.slug).replace(/-/g, '_');
+    return String(product.slug).replace(/_/g, '-');
   }
   if (product.name) {
     return String(product.name)
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_|_$/g, '');
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
   }
   return String(product._id || product.id || '');
 };

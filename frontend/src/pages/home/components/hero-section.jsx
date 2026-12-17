@@ -56,7 +56,7 @@ export const HeroSection = ({ onExplore, onSelectProduct, products = [] }) => {
     );
     const target = matched
       ? getProductSlug(matched)
-      : String(slide.slug || slide.id || '').replace(/-/g, '_');
+      : String(slide.slug || slide.id || '').replace(/_/g, '-');
     if (onSelectProduct) {
       onSelectProduct(target);
     }
