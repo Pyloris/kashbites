@@ -3,6 +3,7 @@ import { useCart } from '../../context/CartContext.jsx';
 import { Card, Badge, PriceTag, RatingStars, Button, OptimizedImage } from '../ui/index.js';
 import { BuyNow } from './BuyNow.jsx';
 import { ShoppingBag } from 'lucide-react';
+import { getProductSlug } from '../../helpers/helpers.js';
 
 export const ProductCard = ({ product, onSelect }) => {
   const { addToCart } = useCart();
@@ -25,7 +26,7 @@ export const ProductCard = ({ product, onSelect }) => {
 
   const handleCardClick = () => {
     if (onSelect) {
-      onSelect(product._id);
+      onSelect(getProductSlug(product));
     }
   };
 

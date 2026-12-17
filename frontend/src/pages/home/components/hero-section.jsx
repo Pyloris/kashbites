@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ShieldCheck, Award, Mountain, Sparkles } from 'lucide-react';
 import { Button, Badge } from '../../../components/ui/index.js';
+import { getProductSlug } from '../../../helpers/helpers.js';
 
 const HERO_SLIDES = [
   {
@@ -53,7 +54,9 @@ export const HeroSection = ({ onExplore, onSelectProduct, products = [] }) => {
     const matched = products.find(
       (p) => p.slug === slide.slug || p._id === slide.id || p.slug === slide.id
     );
-    const target = matched?.slug || matched?._id || slide.slug || slide.id;
+    const target = matched
+      ? getProductSlug(matched)
+      : String(slide.slug || slide.id || '').replace(/-/g, '_');
     if (onSelectProduct) {
       onSelectProduct(target);
     }

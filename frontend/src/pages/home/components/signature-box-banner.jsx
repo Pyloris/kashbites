@@ -1,4 +1,5 @@
 import React from 'react';
+import { getProductSlug } from '../../../helpers/helpers.js';
 import { useCart } from '../../../context/CartContext.jsx';
 import { Sparkles, ArrowRight, Gift, Check } from 'lucide-react';
 import { Button } from '../../../components/ui/index.js';
@@ -34,7 +35,7 @@ export const SignatureBoxBanner = ({ comboProduct, onSelectProduct }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-6 relative">
             <div
-              onClick={() => comboProduct && onSelectProduct(comboProduct._id)}
+              onClick={() => comboProduct && onSelectProduct(getProductSlug(comboProduct))}
               className="relative group rounded-2xl overflow-hidden border-2 border-brand-gold shadow-2xl cursor-pointer bg-brand-emerald-deep"
             >
               <img

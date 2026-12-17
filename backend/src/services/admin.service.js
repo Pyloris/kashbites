@@ -353,13 +353,23 @@ export class AdminService {
             throw ApiError.badRequest('Product name and category are required');
         }
 
-        const slug =
+        const baseSlug =
             name
                 .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-|-$/g, '') +
-            '-' +
-            Math.floor(100 + Math.random() * 900);
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_|_$/g, '') || `product_${Date.now()}`;
+
+        let slug = baseSlug;
+        let suffix = 2;
+        if (mongoose.connection.readyState === 1) {
+            while (await Product.exists({ slug })) {
+                slug = `${baseSlug}_${suffix++}`;
+            }
+        } else {
+            while (productsStore.some((p) => p.slug === slug)) {
+                slug = `${baseSlug}_${suffix++}`;
+            }
+        }
 
         const resolvedBasePrice = Number(price || netWeights?.[0]?.price || 0);
         const resolvedBaseOriginalPrice = Number(

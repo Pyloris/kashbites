@@ -3,6 +3,7 @@ import { ShoppingBag, Sparkles } from 'lucide-react';
 import { Badge, Button } from '../../../components/ui/index.js';
 import { useCart } from '../../../context/CartContext.jsx';
 import { useSettings } from '../../../context/SettingsContext.jsx';
+import { getProductSlug } from '../../../helpers/helpers.js';
 
 export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
   const { addToCart } = useCart();
@@ -82,7 +83,7 @@ export const ValuePacksSection = ({ products = [], onSelectProduct }) => {
               className="bg-white text-brand-text-display rounded-2xl border border-brand-gold/30 overflow-hidden shadow-lg hover:shadow-xl transition-shadow flex flex-col justify-between"
             >
               <div
-                onClick={() => onSelectProduct?.(card.product._id)}
+                onClick={() => onSelectProduct?.(getProductSlug(card.product))}
                 className="cursor-pointer"
               >
                 <div className="relative aspect-square bg-brand-canvas/60 overflow-hidden border-b border-brand-sand">

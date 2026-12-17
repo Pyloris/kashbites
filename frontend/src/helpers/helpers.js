@@ -107,3 +107,17 @@ export const handleUnauthorizedResponse = ({ isAdmin = false } = {}) => {
     window.location.replace('/admin/auth');
   }
 };
+
+export const getProductSlug = (product) => {
+  if (!product) return '';
+  if (product.slug) {
+    return String(product.slug).replace(/-/g, '_');
+  }
+  if (product.name) {
+    return String(product.name)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+  }
+  return String(product._id || product.id || '');
+};

@@ -66,10 +66,17 @@ export class ProductService {
             'kb-prod-08': 'kashmiri-raisins',
         };
         const targetId = legacySlugMap[id] || id;
+        const slugVariants = Array.from(
+            new Set([
+                targetId,
+                String(targetId).replace(/_/g, '-'),
+                String(targetId).replace(/-/g, '_'),
+            ])
+        );
 
         const query = mongoose.Types.ObjectId.isValid(targetId)
-            ? { $or: [{ _id: targetId }, { slug: targetId }] }
-            : { slug: targetId };
+            ? { $or: [{ _id: targetId }, { slug: { $in: slugVariants } }] }
+            : { slug: { $in: slugVariants } };
 
         let product = null;
         if (mongoose.connection.readyState === 1) {
@@ -77,13 +84,21 @@ export class ProductService {
         }
 
         if (!product) {
+            const normalizeNameToSlug = (name) =>
+                String(name || '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '_')
+                    .replace(/^_|_$/g, '');
+            const normalizedTarget = String(targetId).toLowerCase().replace(/-/g, '_');
+
             product = productsStore.find(
                 (p) =>
-                    p.slug === targetId ||
+                    slugVariants.includes(p.slug) ||
                     String(p._id) === String(targetId) ||
                     String(p.id) === String(targetId) ||
                     p.slug === id ||
-                    String(p.id) === String(id)
+                    String(p.id) === String(id) ||
+                    normalizeNameToSlug(p.name) === normalizedTarget
             );
         }
 
