@@ -33,7 +33,12 @@ export const AdminAuthProvider = ({ children }) => {
         setToken(res.token);
         return { success: true, admin: res.data };
       }
-      return { success: false, message: res.message || 'Invalid admin credentials' };
+      return {
+        success: false,
+        statusCode: res.statusCode,
+        retryAfterSeconds: res.retryAfterSeconds,
+        message: res.message || 'Invalid admin credentials',
+      };
     } catch (err) {
       return { success: false, message: err.message || 'Login failed' };
     } finally {

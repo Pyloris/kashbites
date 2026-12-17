@@ -2,12 +2,13 @@ import { Router } from 'express';
 import { AdminController } from '../../controllers/admin.controller.js';
 import { PrelaunchController } from '../../controllers/prelaunch.controller.js';
 import { auth } from '../../middleware/auth/index.js';
+import { adminLoginRateLimiter } from '../../middleware/rate-limit.js';
 
 const router = Router();
 const adminAuth = auth({ role: ['superadmin'] });
 
 // 1. Admin Auth & Dashboard Stats
-router.post('/auth/login', AdminController.adminLogin);
+router.post('/auth/login', adminLoginRateLimiter, AdminController.adminLogin);
 router.get('/stats', adminAuth, AdminController.getAdminDashboardStats);
 
 // 2. Inventory & Products

@@ -1,8 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Navigate, useLocation } from 'react-router-dom';
-import { ShieldCheck, Lock, User, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, ArrowRight, Clock } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext.jsx';
 import { Logo } from '../../../components/ui/index.js';
+
+const formatCountdown = (seconds) => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return mins > 0 ? `${mins}m ${String(secs).padStart(2, '0')}s` : `${secs}s`;
+};
 
 export const AdminAuthPage = () => {
   const navigate = useNavigate();
@@ -13,6 +19,15 @@ export const AdminAuthPage = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return undefined;
+    const timer = setInterval(() => {
+      setLockoutSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lockoutSeconds]);
 
   // If already logged in, redirect to dashboard
   if (isAuthenticated) {
@@ -22,6 +37,7 @@ export const AdminAuthPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (lockoutSeconds > 0) return;
     setError('');
 
     if (!username.trim() || !password) {
@@ -31,6 +47,10 @@ export const AdminAuthPage = () => {
 
     const res = await login(username, password);
     if (!res.success) {
+      setPassword('');
+      if (res.statusCode === 429) {
+        setLockoutSeconds(res.retryAfterSeconds || 900);
+      }
       setError(res.message || 'Authentication failed. Please verify credentials.');
     } else {
       const from = location.state?.from?.pathname || '/admin/dashboard';
@@ -63,9 +83,23 @@ export const AdminAuthPage = () => {
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
-          {error && (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-              {error}
+          {(error || lockoutSeconds > 0) && (
+            <div
+              className={`p-3.5 rounded-xl border text-xs font-medium flex items-start gap-2 ${
+                lockoutSeconds > 0
+                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                  : 'bg-red-50 border-red-200 text-red-700'
+              }`}
+            >
+              {lockoutSeconds > 0 && <Clock className="w-4 h-4 shrink-0 mt-0.5" />}
+              <div>
+                <p>{error || 'Too many failed login attempts.'}</p>
+                {lockoutSeconds > 0 && (
+                  <p className="mt-1 font-bold">
+                    Try again in {formatCountdown(lockoutSeconds)}.
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
@@ -79,9 +113,14 @@ export const AdminAuthPage = () => {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="shoaibwani"
+                placeholder="Enter admin username"
                 autoComplete="username"
-                className="w-full text-xs pl-10 pr-3.5 py-2.5 rounded-xl border border-brand-sand bg-white text-brand-text-display placeholder:text-brand-text-subtle focus:outline-none focus:border-brand-emerald focus:ring-1 focus:ring-brand-emerald"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={100}
+                disabled={lockoutSeconds > 0}
+                className="w-full text-xs pl-10 pr-3.5 py-2.5 rounded-xl border border-brand-sand bg-white text-brand-text-display placeholder:text-brand-text-subtle focus:outline-none focus:border-brand-emerald focus:ring-1 focus:ring-brand-emerald disabled:opacity-60"
                 required
               />
             </div>
@@ -115,10 +154,16 @@ export const AdminAuthPage = () => {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brand-emerald hover:bg-brand-emerald-dark text-brand-gold font-bold text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer disabled:opacity-60"
+              disabled={isLoading || lockoutSeconds > 0}
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brand-emerald hover:bg-brand-emerald-dark text-brand-gold font-bold text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span>{isLoading ? 'Authenticating...' : 'Sign In to Portal'}</span>
+              <span>
+                {lockoutSeconds > 0
+                  ? `Locked (${formatCountdown(lockoutSeconds)})`
+                  : isLoading
+                  ? 'Authenticating...'
+                  : 'Sign In to Portal'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

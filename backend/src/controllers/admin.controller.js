@@ -6,7 +6,9 @@ import { SettingsService } from '../services/settings.service.js';
 export class AdminController {
     // 1. Admin Auth & Dashboard
     static adminLogin = catchError(async (req, res) => {
-        const { username, password } = req.body;
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Pragma', 'no-cache');
+        const { username, password } = req.body || {};
         const result = await AdminService.login({ username, password });
         return res.json({
             status: 1,

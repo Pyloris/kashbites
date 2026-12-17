@@ -234,27 +234,45 @@ const formatWebhookLogForAdmin = (l) => ({
 export class AdminService {
     // 1. Admin Authentication & Dashboard
     static async login({ username, password }) {
-        if (!username || !password) {
+        if (typeof username !== 'string' || typeof password !== 'string') {
             throw ApiError.badRequest('Username and password are required');
         }
-        const cleanUsername = String(username).trim().toLowerCase();
-        const admin = adminsStore.find((a) => a.username.toLowerCase() === cleanUsername && a.password === password);
-        if (!admin) {
+
+        const cleanUsername = username.trim().toLowerCase();
+        if (!cleanUsername || !password || cleanUsername.length > 100 || password.length > 256) {
+            throw ApiError.badRequest('Invalid username or password format');
+        }
+
+        const admin = adminsStore.find((a) => a.username.toLowerCase() === cleanUsername);
+        const expectedDigest = crypto
+            .createHash('sha256')
+            .update(admin?.password || '__dummy_password__')
+            .digest();
+        const providedDigest = crypto
+            .createHash('sha256')
+            .update(password)
+            .digest();
+        const passwordMatches = Boolean(admin) && crypto.timingSafeEqual(expectedDigest, providedDigest);
+
+        if (!passwordMatches) {
             throw ApiError.unauthorized('Invalid admin credentials');
         }
 
         admin.lastLogin = new Date().toISOString();
         const { password: _, ...adminData } = admin;
 
-        const token = signToken({
-            id: admin._id || admin.username || 'admin',
-            userId: admin._id || admin.username || 'admin',
-            username: admin.username,
-            email: admin.email,
-            name: admin.name || admin.fullName || 'Shoaib Wani',
-            role: admin.role || 'superadmin',
-            isAdmin: true,
-        });
+        const token = signToken(
+            {
+                id: admin._id || admin.username || 'admin',
+                userId: admin._id || admin.username || 'admin',
+                username: admin.username,
+                email: admin.email,
+                name: admin.name || admin.fullName || 'Shoaib Wani',
+                role: admin.role || 'superadmin',
+                isAdmin: true,
+            },
+            { expiresIn: '12h' }
+        );
 
         return {
             token,

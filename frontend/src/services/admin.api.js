@@ -336,13 +336,27 @@ export const {
 // Safe JSON parser helper to prevent "Unexpected token '<' ..." HTML errors
 const parseJsonResponse = async (res) => {
   const text = await res.text();
+  const retryAfterHeader = res.headers.get('Retry-After');
+  const parsedRetryHeader = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : null;
   try {
-    return JSON.parse(text);
+    const json = JSON.parse(text);
+    const retryAfterSeconds =
+      json?.data?.retryAfterSeconds ??
+      (Number.isFinite(parsedRetryHeader) && parsedRetryHeader > 0 ? parsedRetryHeader : null);
+    return {
+      ...json,
+      statusCode: res.status,
+      ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
+    };
   } catch {
     const stripped = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     return {
       success: false,
       status: 0,
+      statusCode: res.status,
+      ...(Number.isFinite(parsedRetryHeader) && parsedRetryHeader > 0
+        ? { retryAfterSeconds: parsedRetryHeader }
+        : {}),
       message: stripped.slice(0, 150) || `Server error (${res.status}: ${res.statusText || 'Non-JSON response'})`,
     };
   }

@@ -1,6 +1,6 @@
 import { Queue } from 'bullmq';
 import { redisConnection } from '../config/redis.js';
-import { Product } from '../database/models/products.model.js';
+import { Admin } from '../database/models/admins.model.js';
 import mongoose from 'mongoose';
 
 export const SEED_QUEUE_NAME = 'database-seed';
@@ -25,10 +25,10 @@ export const checkIfDataSeeded = async () => {
         if (mongoose.connection.readyState !== 1) {
             return false;
         }
-        const count = await Product.countDocuments();
+        const count = await Admin.countDocuments();
         return count > 0;
     } catch (err) {
-        console.warn('[SeedQueue] Error checking seeded status:', err?.message || err);
+        console.warn('[SeedQueue] Error checking admin seed status:', err?.message || err);
         return false;
     }
 };

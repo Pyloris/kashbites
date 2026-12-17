@@ -43,6 +43,10 @@ export class ApiError extends Error {
         return new ApiError(412, message, meta);
     }
 
+    static tooManyRequests(message = "Too many requests, please try again later", meta = {}) {
+        return new ApiError(429, message, meta);
+    }
+
     static internal(message = "Internal server error", meta = {}) {
         return new ApiError(500, message, meta);
     }

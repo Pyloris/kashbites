@@ -156,7 +156,7 @@ export class EmailService {
                                 : ''
                         }
                         <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; color: #4b5563;">
-                            <span>Air Express Shipping</span>
+                            <span>Standard Shipping</span>
                             <span style="font-family: monospace; color: #0f382c; font-weight: 600;">${order.shippingFee === 0 ? 'FREE' : `₹${order.shippingFee}`}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #e5e7eb; font-size: 15px; font-weight: 700; color: #111827;">
@@ -176,9 +176,9 @@ export class EmailService {
                         </p>
                     </div>
 
-                    <!-- Air Express Notice -->
+                    <!-- Standard Shipping Notice -->
                     <div style="background-color: #fef9c3; border: 1px solid #fef08a; border-radius: 8px; padding: 12px; font-size: 12px; color: #854d0e; text-align: center;">
-                        ✈️ Your parcel is being packed at our <strong>Srinagar Cold-Packing facility</strong>. Estimated delivery: <strong>3-4 business days</strong>.
+                        📦 Your parcel is being packed at our <strong>Srinagar Cold-Packing facility</strong>. Estimated delivery: <strong>3-15 days</strong>.
                     </div>
                 </div>
 
@@ -229,7 +229,7 @@ export class EmailService {
                         <div><strong>Date:</strong> ${new Date().toLocaleDateString('en-IN', { dateStyle: 'long' })}</div>
                     </div>
 
-                    <p style="font-size: 13px; color: #6b7280; text-align: center;">Your order is now being cold-packed and readied for air dispatch from Srinagar.</p>
+                    <p style="font-size: 13px; color: #6b7280; text-align: center;">Your order is now being cold-packed and readied for standard dispatch from Srinagar.</p>
                 </div>
 
                 <div style="background-color: #f9fafb; padding: 14px; text-align: center; font-size: 11px; color: #9ca3af; border-top: 1px solid #e5e7eb;">
