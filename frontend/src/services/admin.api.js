@@ -1,6 +1,12 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { appConfig } from '../config/app-config.js';
-import { getAdminToken, setAdminAuth, clearAdminAuth, getAdminSession } from '../helpers/helpers.js';
+import {
+  getAdminToken,
+  setAdminAuth,
+  clearAdminAuth,
+  getAdminSession,
+  handleUnauthorizedResponse,
+} from '../helpers/helpers.js';
 
 // Re-export token & session helpers so existing modules importing from admin.api.js continue working
 export {
@@ -21,21 +27,35 @@ export const setAdminStore = (storeInstance) => {
   _store = storeInstance;
 };
 
+const rawAdminBaseQuery = fetchBaseQuery({
+  baseUrl: appConfig.api.baseUrl,
+  prepareHeaders: (headers) => {
+    const token = getAdminToken();
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+    return headers;
+  },
+});
+
+const adminBaseQueryWithAuthCheck = async (args, api, extraOptions) => {
+  const result = await rawAdminBaseQuery(args, api, extraOptions);
+  const url = typeof args === 'string' ? args : args?.url || '';
+  const isLoginEndpoint = url.includes('/admin/auth/login');
+
+  if (result.error?.status === 401 && !isLoginEndpoint) {
+    handleUnauthorizedResponse({ isAdmin: true });
+  }
+
+  return result;
+};
+
 /**
  * RTK Query API for Admin functionalities
  */
 export const adminApi = createApi({
   reducerPath: 'adminApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: appConfig.api.baseUrl,
-    prepareHeaders: (headers) => {
-      const token = getAdminToken();
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery: adminBaseQueryWithAuthCheck,
   tagTypes: [
     'AdminStats',
     'AdminProducts',
@@ -335,6 +355,10 @@ export const {
 
 // Safe JSON parser helper to prevent "Unexpected token '<' ..." HTML errors
 const parseJsonResponse = async (res) => {
+  if (res.status === 401 && !String(res.url || '').includes('/admin/auth/login')) {
+    handleUnauthorizedResponse({ isAdmin: true });
+  }
+
   const text = await res.text();
   const retryAfterHeader = res.headers.get('Retry-After');
   const parsedRetryHeader = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : null;

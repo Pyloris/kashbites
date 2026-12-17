@@ -271,7 +271,7 @@ export class AdminService {
                 role: admin.role || 'superadmin',
                 isAdmin: true,
             },
-            { expiresIn: '12h' }
+            { expiresIn: '1d' }
         );
 
         return {

@@ -23,6 +23,16 @@ export const AdminAuthProvider = ({ children }) => {
     }
   }, []);
 
+  useEffect(() => {
+    const onUnauthorized = () => {
+      clearAdminAuth();
+      setAdminUser(null);
+      setToken('');
+    };
+    window.addEventListener('kashbites:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('kashbites:unauthorized', onUnauthorized);
+  }, []);
+
   const login = async (username, password) => {
     setIsLoading(true);
     try {

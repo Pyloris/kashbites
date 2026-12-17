@@ -36,6 +36,19 @@ export const AuthProvider = ({ children }) => {
         }
     }, [profileUser, isGetMeError, token]);
 
+    useEffect(() => {
+        const onUnauthorized = (event) => {
+            clearStoreToken();
+            setUser(null);
+            setToken(null);
+            if (!event?.detail?.isAdmin && !window.location.pathname.startsWith('/admin')) {
+                setIsAuthModalOpen(true);
+            }
+        };
+        window.addEventListener('kashbites:unauthorized', onUnauthorized);
+        return () => window.removeEventListener('kashbites:unauthorized', onUnauthorized);
+    }, []);
+
     const isLoading = Boolean(token) && isGetMeLoading && !user;
 
     const [loginMutation] = useLoginMutation();

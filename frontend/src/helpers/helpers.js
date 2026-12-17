@@ -88,3 +88,22 @@ export const clearAdminAuth = () => {
     console.error('Failed to clear admin auth from localStorage:', err);
   }
 };
+
+export const handleUnauthorizedResponse = ({ isAdmin = false } = {}) => {
+  clearAdminAuth();
+  clearStoreToken();
+
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  window.dispatchEvent(
+    new CustomEvent('kashbites:unauthorized', { detail: { isAdmin } })
+  );
+
+  const pathname = window.location.pathname || '';
+  const isAdminContext = isAdmin || pathname.startsWith('/admin');
+  if (isAdminContext && pathname !== '/admin/auth' && pathname !== '/admin/login') {
+    window.location.replace('/admin/auth');
+  }
+};
