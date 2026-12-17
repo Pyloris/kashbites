@@ -202,6 +202,12 @@ export class AdminController {
         return ApiResponse.success(res, order, `Order ${targetOrderId} has been cancelled`);
     });
 
+    static adminDeleteOrder = catchError(async (req, res) => {
+        const targetOrderId = req.params.id || req.params.orderNumber || req.params.orderId;
+        const result = await AdminService.deleteOrder({ id: targetOrderId });
+        return ApiResponse.success(res, result, `Cancelled order ${targetOrderId} deleted`);
+    });
+
     // 8. Users
     static adminGetUsers = catchError(async (_req, res) => {
         const users = await AdminService.getUsers();

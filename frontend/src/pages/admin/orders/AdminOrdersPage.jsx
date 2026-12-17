@@ -11,6 +11,7 @@ import {
   Send,
   AlertCircle,
   RefreshCw,
+  Trash2,
 } from 'lucide-react';
 import { adminApi } from '../../../services/admin.api.js';
 import { AdminHeader } from '../components/AdminHeader.jsx';
@@ -179,6 +180,26 @@ export const AdminOrdersPage = () => {
       }
     } catch (err) {
       console.error('Cancel order error:', err);
+    }
+  };
+
+  const handleDeleteOrder = async (order) => {
+    const orderNum = order.orderNumber || order.orderId || order._id;
+    if (!window.confirm(`Permanently delete cancelled order ${orderNum}?`)) {
+      return;
+    }
+    try {
+      const orderId = order._id || order.orderNumber || order.orderId;
+      const res = await adminApi.deleteOrder(orderId);
+      if (res.success) {
+        showNotice(`Deleted cancelled order ${orderNum}`);
+        loadOrders();
+      } else {
+        alert(res.message || 'Failed to delete order');
+      }
+    } catch (err) {
+      console.error('Delete order error:', err);
+      alert(err?.message || 'Failed to delete order');
     }
   };
 
@@ -356,35 +377,30 @@ export const AdminOrdersPage = () => {
 
                         <td className="py-3.5 px-4 text-right">
                           <div className="inline-flex items-center justify-end gap-1.5">
-                            {ord.rehbarpostSynced ? (
+                            {ord.rehbarpostSynced && (
                               <span
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
                                 title={ord.rehbarpostSyncedAt ? `Synced at ${new Date(ord.rehbarpostSyncedAt).toLocaleString()}` : 'Synced with RehbarPost'}
                               >
                                 <CheckCircle2 className="w-3 h-3" />
-                                RehbarPost
+                                Synced
                               </span>
-                            ) : (
-                              ord.orderStatus !== 'Cancelled' && (
-                                <button
-                                  onClick={() => handleSyncOrderToRehbarPost(ord)}
-                                  disabled={syncingOrderId === orderNum}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 disabled:opacity-50 transition-colors cursor-pointer"
-                                  title={ord.rehbarpostSyncError ? `Retry RehbarPost (${ord.rehbarpostSyncError})` : 'Send order to RehbarPost'}
-                                >
-                                  <Truck className="w-3.5 h-3.5" />
-                                  {syncingOrderId === orderNum ? 'Sending...' : 'Send to RehbarPost'}
-                                </button>
-                              )
                             )}
 
-                            <button
-                              onClick={() => handlePushWebhook(ord)}
-                              className="p-1.5 rounded-lg text-brand-text-subtle hover:text-brand-emerald hover:bg-brand-emerald-tint transition-colors cursor-pointer"
-                              title="Push manifest to shipping carrier"
-                            >
-                              <Send className="w-4 h-4" />
-                            </button>
+                            {!ord.rehbarpostSynced && ord.orderStatus !== 'Cancelled' && (
+                              <button
+                                onClick={() => handleSyncOrderToRehbarPost(ord)}
+                                disabled={syncingOrderId === orderNum}
+                                className="p-1.5 rounded-lg text-brand-text-subtle hover:text-brand-emerald hover:bg-brand-emerald-tint disabled:opacity-50 transition-colors cursor-pointer"
+                                title={
+                                  ord.rehbarpostSyncError
+                                    ? `Send to RehbarPost (Last error: ${ord.rehbarpostSyncError})`
+                                    : 'Send order to RehbarPost'
+                                }
+                              >
+                                <Send className={`w-4 h-4 ${syncingOrderId === orderNum ? 'animate-pulse text-brand-emerald' : ''}`} />
+                              </button>
+                            )}
 
                             <button
                               onClick={() => setSelectedOrder(ord)}
@@ -394,13 +410,21 @@ export const AdminOrdersPage = () => {
                               <Eye className="w-4 h-4" />
                             </button>
 
-                            {ord.orderStatus !== 'Cancelled' && (
+                            {ord.orderStatus !== 'Cancelled' ? (
                               <button
                                 onClick={() => openCancelModal(ord)}
                                 className="p-1.5 rounded-lg text-brand-text-subtle hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                                 title="Cancel order"
                               >
                                 <XCircle className="w-4 h-4" />
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => handleDeleteOrder(ord)}
+                                className="p-1.5 rounded-lg text-brand-text-subtle hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                title="Delete cancelled order"
+                              >
+                                <Trash2 className="w-4 h-4" />
                               </button>
                             )}
                           </div>

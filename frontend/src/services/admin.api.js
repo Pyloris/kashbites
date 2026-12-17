@@ -449,6 +449,8 @@ adminApi.updateOrderStatus = (id, status, note) =>
   adminFetch(`/admin/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, note }) });
 adminApi.cancelOrder = (id, reason) =>
   adminFetch(`/admin/orders/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) });
+adminApi.deleteOrder = (id) =>
+  adminFetch(`/admin/orders/${id}`, { method: 'DELETE' });
 adminApi.getUsers = () => adminFetch('/admin/users');
 adminApi.updateUserPassword = (id, newPassword) =>
   adminFetch(`/admin/users/${id}/password`, { method: 'PUT', body: JSON.stringify({ newPassword }) });

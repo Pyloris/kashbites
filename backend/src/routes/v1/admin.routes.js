@@ -49,6 +49,7 @@ router.post('/orders/rehbarpost/sync-statuses', adminAuth, AdminController.admin
 router.post('/orders/:id/rehbarpost', adminAuth, AdminController.adminSyncOrderToRehbarPost);
 router.patch('/orders/:id/status', adminAuth, AdminController.adminUpdateOrderStatus);
 router.post('/orders/:id/cancel', adminAuth, AdminController.adminCancelOrder);
+router.delete('/orders/:id', adminAuth, AdminController.adminDeleteOrder);
 
 // 8. Customer Accounts & Password Management
 router.get('/users', adminAuth, AdminController.adminGetUsers);

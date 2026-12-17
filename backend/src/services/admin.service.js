@@ -17,7 +17,8 @@ import { Product } from '../database/models/products.model.js';
 import { Category } from '../database/models/categories.model.js';
 import { Coupon } from '../database/models/coupons.model.js';
 import { Order } from '../database/models/orders.model.js';
-import { ShippingConfig } from '../database/models/shipping-configs.model.js';
+import { User } from '../database/models/users.model.js';
+import { ShippingConfig, WebhookLog } from '../database/models/shipping-configs.model.js';
 import { RehbarPostService } from './rehbarpost.service.js';
 import { signToken } from '../middleware/auth/index.js';
 import mongoose from 'mongoose';
@@ -287,6 +288,51 @@ export class AdminService {
     }
 
     static async getDashboardStats() {
+        if (mongoose.connection.readyState === 1) {
+            const [
+                totalProducts,
+                outOfStockProducts,
+                orders,
+                totalUsers,
+                activeCoupons,
+                totalPrelaunchLeads,
+                shippingDoc,
+                recentWebhooksCount,
+            ] = await Promise.all([
+                Product.countDocuments(),
+                Product.countDocuments({ $or: [{ inStock: false }, { stockQuantity: 0 }] }),
+                Order.find({}, 'orderStatus total').lean(),
+                User.countDocuments(),
+                Coupon.countDocuments({ isActive: true, isInternal: { $ne: true } }),
+                PrelaunchLead.countDocuments().catch(() => 0),
+                ShippingConfig.findOne().sort({ updatedAt: -1 }).lean(),
+                WebhookLog.countDocuments(),
+            ]);
+
+            const totalOrders = orders.length;
+            const activeOrders = orders.filter(
+                (o) => o.orderStatus !== 'Delivered' && o.orderStatus !== 'Cancelled'
+            ).length;
+            const cancelledOrders = orders.filter((o) => o.orderStatus === 'Cancelled').length;
+            const totalRevenue = orders
+                .filter((o) => o.orderStatus !== 'Cancelled')
+                .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+
+            return {
+                totalProducts,
+                outOfStockProducts,
+                totalOrders,
+                activeOrders,
+                cancelledOrders,
+                totalRevenue,
+                totalUsers,
+                activeCoupons,
+                totalPrelaunchLeads,
+                webhookEnabled: shippingDoc ? Boolean(shippingDoc.isEnabled) : shippingConfigStore.isEnabled,
+                recentWebhooksCount,
+            };
+        }
+
         const totalProducts = productsStore.length;
         const outOfStockProducts = productsStore.filter((p) => !p.inStock || p.stockQuantity === 0).length;
         const totalOrders = ordersStore.length;
@@ -985,6 +1031,9 @@ export class AdminService {
 
     // 4. Coupons & Promotional Offers
     static async getCoupons() {
+        if (mongoose.connection.readyState === 1) {
+            return await Coupon.find({ isInternal: { $ne: true } }).sort({ createdAt: -1 }).lean();
+        }
         return couponsStore.filter((c) => !c.isInternal);
     }
 
@@ -1004,6 +1053,27 @@ export class AdminService {
         }
 
         const cleanCode = String(code).trim().toUpperCase();
+        if (mongoose.connection.readyState === 1) {
+            const existing = await Coupon.findOne({ code: cleanCode }).lean();
+            if (existing) {
+                throw ApiError.conflict('Coupon code already exists');
+            }
+            const created = await Coupon.create({
+                code: cleanCode,
+                description:
+                    description ||
+                    `${discountType === 'PERCENTAGE' ? discountValue + '%' : '₹' + discountValue} discount coupon`,
+                discountType: discountType === 'FLAT' ? 'FLAT' : 'PERCENTAGE',
+                discountValue: Number(discountValue),
+                minOrderAmount: Number(minOrderAmount || 0),
+                maxDiscountAmount: maxDiscountAmount ? Number(maxDiscountAmount) : undefined,
+                isActive: true,
+                expiryDate,
+                usageCount: 0,
+            });
+            return created.toObject();
+        }
+
         if (couponsStore.some((c) => c.code === cleanCode)) {
             throw ApiError.conflict('Coupon code already exists');
         }
@@ -1028,6 +1098,17 @@ export class AdminService {
     }
 
     static async updateCoupon({ id, updates }) {
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(id)
+                ? { $or: [{ _id: id }, { code: String(id).toUpperCase() }] }
+                : { code: String(id).toUpperCase() };
+            const updated = await Coupon.findOneAndUpdate(query, { $set: updates }, { new: true }).lean();
+            if (!updated) {
+                throw ApiError.notFound('Coupon not found');
+            }
+            return updated;
+        }
+
         const coupon = couponsStore.find((c) => c._id === id || c.code === id);
         if (!coupon) {
             throw ApiError.notFound('Coupon not found');
@@ -1037,6 +1118,17 @@ export class AdminService {
     }
 
     static async deleteCoupon({ id }) {
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(id)
+                ? { $or: [{ _id: id }, { code: String(id).toUpperCase() }] }
+                : { code: String(id).toUpperCase() };
+            const deleted = await Coupon.findOneAndDelete(query).lean();
+            if (!deleted) {
+                throw ApiError.notFound('Coupon not found');
+            }
+            return { deleted: true, id };
+        }
+
         const idx = couponsStore.findIndex((c) => c._id === id || c.code === id);
         if (idx === -1) {
             throw ApiError.notFound('Coupon not found');
@@ -1111,8 +1203,12 @@ export class AdminService {
 
     // 5 & 6. Shipping Provider Config & 2-Way Webhooks
     static async getShippingConfig() {
+        let logs = webhookLogsStore;
         if (mongoose.connection.readyState === 1) {
-            const doc = await ShippingConfig.findOne().sort({ updatedAt: -1 }).lean();
+            const [doc, dbLogs] = await Promise.all([
+                ShippingConfig.findOne().sort({ updatedAt: -1 }).lean(),
+                WebhookLog.find().sort({ createdAt: -1 }).limit(100).lean(),
+            ]);
             if (doc) {
                 if (doc.providerName !== undefined) shippingConfigStore.providerName = doc.providerName;
                 if (doc.rehbarpostApiUrl !== undefined) shippingConfigStore.rehbarpostApiUrl = doc.rehbarpostApiUrl;
@@ -1123,10 +1219,13 @@ export class AdminService {
                 if (doc.isEnabled !== undefined) shippingConfigStore.isEnabled = doc.isEnabled;
                 if (doc.autoPushOnNewOrder !== undefined) shippingConfigStore.autoPushOnNewOrder = doc.autoPushOnNewOrder;
             }
+            if (Array.isArray(dbLogs)) {
+                logs = dbLogs;
+            }
         }
         return {
             config: shippingConfigStore,
-            logs: webhookLogsStore.map(formatWebhookLogForAdmin),
+            logs: logs.map(formatWebhookLogForAdmin),
         };
     }
 
@@ -1322,67 +1421,154 @@ export class AdminService {
     static async updateOrderStatus({ id, payload }) {
         const { status, orderStatus, paymentStatus, trackingNumber, courierName, note } = payload;
         const nextStatus = status || orderStatus;
-        const order = ordersStore.find((o) => o.orderNumber === id || o.orderId === id || o._id === id);
+
+        let dbOrder = null;
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(id)
+                ? { $or: [{ orderNumber: id }, { _id: id }] }
+                : { orderNumber: id };
+            dbOrder = await Order.findOne(query);
+        }
+
+        const storeOrder = ordersStore.find(
+            (o) => o.orderNumber === id || o.orderId === id || String(o._id) === String(id)
+        );
+        const order = dbOrder || storeOrder;
         if (!order) {
             throw ApiError.notFound('Order not found');
         }
 
-        if (nextStatus) order.orderStatus = nextStatus;
-        if (paymentStatus) order.paymentStatus = paymentStatus;
-        if (trackingNumber !== undefined) order.trackingNumber = trackingNumber;
-        if (courierName !== undefined) order.courierName = courierName;
+        const applyUpdates = (target) => {
+            if (nextStatus) target.orderStatus = nextStatus;
+            if (paymentStatus) target.paymentStatus = paymentStatus;
+            if (trackingNumber !== undefined) target.trackingNumber = trackingNumber;
+            if (courierName !== undefined) target.courierName = courierName;
+            if (!Array.isArray(target.statusHistory)) {
+                target.statusHistory = [];
+            }
+            target.statusHistory.push({
+                status: target.orderStatus,
+                note: note || `Status updated manually to ${target.orderStatus} by Admin`,
+                updatedBy: 'shoaibwani (Admin)',
+                timestamp: new Date().toISOString(),
+            });
+        };
 
-        if (!Array.isArray(order.statusHistory)) {
-            order.statusHistory = [];
+        applyUpdates(order);
+        if (dbOrder && storeOrder && dbOrder !== storeOrder) {
+            applyUpdates(storeOrder);
         }
-        order.statusHistory.push({
-            status: order.orderStatus,
-            note: note || `Status updated manually to ${order.orderStatus} by Admin`,
-            updatedBy: 'shoaibwani (Admin)',
-            timestamp: new Date().toISOString(),
-        });
+
+        if (dbOrder) {
+            await dbOrder.save();
+            return formatOrderForAdmin(dbOrder.toObject());
+        }
 
         return formatOrderForAdmin(order);
     }
 
     static async cancelOrder({ id, reason }) {
-        const order = ordersStore.find((o) => o.orderNumber === id || o.orderId === id || o._id === id);
+        let dbOrder = null;
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(id)
+                ? { $or: [{ orderNumber: id }, { _id: id }] }
+                : { orderNumber: id };
+            dbOrder = await Order.findOne(query);
+        }
+
+        const storeOrder = ordersStore.find(
+            (o) => o.orderNumber === id || o.orderId === id || String(o._id) === String(id)
+        );
+        const order = dbOrder || storeOrder;
         if (!order) {
             throw ApiError.notFound('Order not found');
         }
 
-        order.orderStatus = 'Cancelled';
-        if (order.paymentStatus === 'Paid') {
-            order.paymentStatus = 'Refunded';
+        const applyCancel = (target) => {
+            target.orderStatus = 'Cancelled';
+            if (target.paymentStatus === 'Paid') {
+                target.paymentStatus = 'Refunded';
+            }
+            if (!Array.isArray(target.statusHistory)) {
+                target.statusHistory = [];
+            }
+            target.statusHistory.push({
+                status: 'Cancelled',
+                note: reason || 'Order cancelled by Administrator',
+                updatedBy: 'shoaibwani (Admin)',
+                timestamp: new Date().toISOString(),
+            });
+        };
+
+        applyCancel(order);
+        if (dbOrder && storeOrder && dbOrder !== storeOrder) {
+            applyCancel(storeOrder);
         }
 
-        if (!Array.isArray(order.statusHistory)) {
-            order.statusHistory = [];
+        if (dbOrder) {
+            await dbOrder.save();
+            return formatOrderForAdmin(dbOrder.toObject());
         }
-        order.statusHistory.push({
-            status: 'Cancelled',
-            note: reason || 'Order cancelled by Administrator',
-            updatedBy: 'shoaibwani (Admin)',
-            timestamp: new Date().toISOString(),
-        });
 
         return formatOrderForAdmin(order);
     }
 
+    static async deleteOrder({ id }) {
+        let dbOrder = null;
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(id)
+                ? { $or: [{ orderNumber: id }, { _id: id }] }
+                : { orderNumber: id };
+            dbOrder = await Order.findOne(query);
+        }
+
+        const storeIdx = ordersStore.findIndex(
+            (o) => o.orderNumber === id || o.orderId === id || String(o._id) === String(id)
+        );
+        const order = dbOrder || (storeIdx !== -1 ? ordersStore[storeIdx] : null);
+        if (!order) {
+            throw ApiError.notFound('Order not found');
+        }
+        if (order.orderStatus !== 'Cancelled') {
+            throw ApiError.badRequest('Only cancelled orders can be deleted');
+        }
+
+        if (dbOrder) {
+            await Order.deleteOne({ _id: dbOrder._id });
+        }
+        if (storeIdx !== -1) {
+            ordersStore.splice(storeIdx, 1);
+        }
+
+        return { deleted: true, id: order.orderNumber || String(order._id) };
+    }
+
     // 8. Customer Accounts & Password Management
     static async getUsers() {
-        return usersStore.map((u) => {
-            const userOrders = ordersStore.filter(
+        const isDbConnected = mongoose.connection.readyState === 1;
+        const rawUsers = isDbConnected
+            ? await User.find().sort({ createdAt: -1 }).lean()
+            : usersStore;
+        const allOrders = isDbConnected ? await Order.find().lean() : ordersStore;
+
+        return rawUsers.map((u) => {
+            const uid = String(u._id || u.id || '');
+            const uEmail = u.email ? String(u.email).trim().toLowerCase() : '';
+            const uPhone = u.phone ? String(u.phone).trim() : '';
+            const uName = u.name ? String(u.name).trim().toLowerCase() : '';
+
+            const userOrders = allOrders.filter(
                 (o) =>
-                    o.shippingAddress?.phone === u.phone ||
-                    o.customer?.phone === u.phone ||
-                    o.shippingAddress?.fullName?.toLowerCase() === u.name?.toLowerCase() ||
-                    o.customer?.fullName?.toLowerCase() === u.name?.toLowerCase()
+                    (uid && o.customerId && String(o.customerId) === uid) ||
+                    (uEmail && (o.customerEmail?.toLowerCase() === uEmail || o.shippingAddress?.email?.toLowerCase() === uEmail)) ||
+                    (uPhone && (o.shippingAddress?.phone === uPhone || o.customerPhone === uPhone || o.customer?.phone === uPhone)) ||
+                    (uName && (o.shippingAddress?.fullName?.toLowerCase() === uName || o.customer?.fullName?.toLowerCase() === uName))
             );
             const { password: _, ...safeUser } = u;
             const totalSpent = userOrders.reduce((acc, o) => acc + (Number(o.total ?? o.totalAmount) || 0), 0);
             return {
                 ...safeUser,
+                _id: uid,
                 joinedDate: u.joinedDate || (u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : 'Oct 2026'),
                 loyaltyPoints: u.loyaltyPoints ?? u.chinarPoints ?? 250,
                 orderCount: userOrders.length,
@@ -1397,12 +1583,28 @@ export class AdminService {
             throw ApiError.badRequest('New password must be at least 4 characters long');
         }
 
-        const user = usersStore.find((u) => u._id === id || u.email === id);
+        const trimmedPassword = String(newPassword).trim();
+
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(id)
+                ? { $or: [{ _id: id }, { email: String(id).toLowerCase() }] }
+                : { email: String(id).toLowerCase() };
+            const dbUser = await User.findOne(query);
+            if (dbUser) {
+                dbUser.password = trimmedPassword;
+                await dbUser.save();
+                const safeDbUser = dbUser.toObject();
+                delete safeDbUser.password;
+                return safeDbUser;
+            }
+        }
+
+        const user = usersStore.find((u) => String(u._id) === String(id) || u.email === id);
         if (!user) {
             throw ApiError.notFound('Customer account not found');
         }
 
-        user.password = String(newPassword).trim();
+        user.password = trimmedPassword;
         const { password: _, ...safeUser } = user;
         return safeUser;
     }
