@@ -3,9 +3,11 @@ import assert from 'node:assert';
 import { EmailService } from '../src/services/email.service.js';
 import {
     EMAIL_QUEUE_NAME,
+    ADMIN_ORDER_NOTIFICATION_EMAIL,
     getEmailQueue,
     dispatchEmailJob,
     dispatchOrderConfirmationEmail,
+    dispatchAdminNewOrderEmail,
     dispatchPaymentSuccessEmail,
     dispatchWelcomeEmail,
 } from '../src/queues/email.queue.js';
@@ -172,5 +174,22 @@ describe('SMTP Email Sending Queue & Worker Suite', () => {
         assert.strictEqual(result.to, 'test-worker@kashbites.in');
         assert.ok(result.subject.includes('KB-88219'));
         assert.ok(result.messageId);
+    });
+
+    it('12. dispatchAdminNewOrderEmail dispatches new order notification to kashbitesindia@gmail.com', async () => {
+        const html = EmailService.renderAdminNewOrderTemplate(mockOrder);
+        assert.ok(html.includes('New Order Created'));
+        assert.ok(html.includes('KB-88219'));
+        assert.ok(html.includes('Irfan Mir'));
+
+        const job = await dispatchAdminNewOrderEmail(mockOrder);
+        assert.ok(job);
+        assert.ok(job.id);
+        if (job.data) {
+            assert.strictEqual(job.data.to, 'kashbitesindia@gmail.com');
+            assert.strictEqual(ADMIN_ORDER_NOTIFICATION_EMAIL, 'kashbitesindia@gmail.com');
+            assert.ok(job.data.subject.includes('KB-88219'));
+            assert.strictEqual(job.data.template, 'admin-new-order');
+        }
     });
 });

@@ -85,7 +85,7 @@ export const CheckoutPage = () => {
     handleCheckoutSuccess,
   } = useCart();
 
-  const { user } = useAuth();
+  const { user, checkoutGuest } = useAuth();
 
   const { data: freshUser, isFetching: isFetchingUser } = useGetMeQuery(undefined, {
     skip: !user,
@@ -119,6 +119,7 @@ export const CheckoutPage = () => {
 
   const [paymentMethod, setPaymentMethod] = useState('ONLINE');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isContinuingToPayment, setIsContinuingToPayment] = useState(false);
 
   const potentialOnlineDiscount = Math.round(
     (Math.max(0, checkoutSubtotal - checkoutDiscount) * 5) / 100
@@ -277,11 +278,27 @@ export const CheckoutPage = () => {
     return true;
   };
 
-  const handleContinueToPayment = (e) => {
+  const handleContinueToPayment = async (e) => {
     e.preventDefault();
-    if (validateAddressStep()) {
-      setCurrentStep(2);
+    if (!validateAddressStep()) {
+      return;
     }
+
+    if (!user) {
+      setIsContinuingToPayment(true);
+      try {
+        await checkoutGuest({
+          fullName: address.fullName,
+          email: address.email,
+          phone: address.phone,
+          shippingAddress: address,
+        });
+      } finally {
+        setIsContinuingToPayment(false);
+      }
+    }
+
+    setCurrentStep(2);
   };
 
   const handlePlaceOrder = async () => {
@@ -766,10 +783,11 @@ export const CheckoutPage = () => {
                     type="submit"
                     variant="primary"
                     size="lg"
+                    disabled={isContinuingToPayment}
                     className="w-full sm:w-auto btn-gloss"
                     rightIcon={<ArrowRight className="w-4 h-4" />}
                   >
-                    Continue to Payment
+                    {isContinuingToPayment ? 'Continuing...' : 'Continue to Payment'}
                   </Button>
                 </div>
               </form>

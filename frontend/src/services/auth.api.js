@@ -18,6 +18,14 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['User'],
     }),
+    checkoutGuest: builder.mutation({
+      query: (payload) => ({
+        url: '/auth/checkout-guest',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['User'],
+    }),
     getMe: builder.query({
       query: () => '/auth/me',
       transformResponse: (response) => response?.data || null,
@@ -60,6 +68,7 @@ export const authApi = baseApi.injectEndpoints({
 export const {
   useLoginMutation,
   useRegisterMutation,
+  useCheckoutGuestMutation,
   useGetMeQuery,
   useUpdateProfileMutation,
   useAddAddressMutation,

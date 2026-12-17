@@ -25,6 +25,23 @@ export class AuthController {
         });
     });
 
+    static checkoutGuest = catchError(async (req, res) => {
+        const { fullName, name, email, phone, shippingAddress } = req.body;
+        const result = await AuthService.checkoutGuest({
+            fullName: fullName || name,
+            email,
+            phone,
+            shippingAddress,
+        });
+        return res.status(result.isNew ? 201 : 200).json({
+            status: 1,
+            success: true,
+            isNew: result.isNew,
+            token: result.token,
+            data: result.user,
+        });
+    });
+
     static getMe = catchError(async (req, res) => {
         const authHeader = req.headers.authorization;
         const userId = req.user?.id;
@@ -64,6 +81,7 @@ export class AuthController {
 // Named exports for backward compatibility
 export const login = AuthController.login;
 export const register = AuthController.register;
+export const checkoutGuest = AuthController.checkoutGuest;
 export const getMe = AuthController.getMe;
 export const updateProfile = AuthController.updateProfile;
 export const addAddress = AuthController.addAddress;

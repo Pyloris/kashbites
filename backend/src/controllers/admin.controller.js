@@ -166,6 +166,30 @@ export class AdminController {
         return ApiResponse.success(res, orders, 'Orders retrieved successfully');
     });
 
+    static adminSyncOrderToRehbarPost = catchError(async (req, res) => {
+        const { id } = req.params;
+        const result = await AdminService.syncOrderToRehbarPost({ orderId: id });
+        return ApiResponse.success(res, result, `Order ${result.orderNumber} synced to RehbarPost`);
+    });
+
+    static adminSyncAllOrdersToRehbarPost = catchError(async (_req, res) => {
+        const result = await AdminService.syncAllOrdersToRehbarPost();
+        return ApiResponse.success(
+            res,
+            result,
+            `Synced ${result.synced} of ${result.total} unsynced orders to RehbarPost`
+        );
+    });
+
+    static adminSyncRehbarPostStatuses = catchError(async (_req, res) => {
+        const result = await AdminService.syncRehbarPostStatuses();
+        return ApiResponse.success(
+            res,
+            result,
+            `Checked ${result.checked} orders; updated ${result.updated} statuses from RehbarPost`
+        );
+    });
+
     static adminUpdateOrderStatus = catchError(async (req, res) => {
         const targetOrderId = req.params.id || req.params.orderNumber || req.params.orderId;
         const order = await AdminService.updateOrderStatus({ id: targetOrderId, payload: req.body });

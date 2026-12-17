@@ -1,9 +1,12 @@
 import mongoose, { Schema } from 'mongoose';
 
 const ShippingConfigSchema = new Schema({
-    providerName: { type: String, required: true },
-    outboundWebhookUrl: { type: String, required: true },
-    secretToken: { type: String, required: true },
+    providerName: { type: String, default: 'RehbarPost' },
+    rehbarpostApiUrl: { type: String, default: 'https://api.rehbarpost.com' },
+    rehbarpostApiKey: { type: String, default: '' },
+    rehbarpostWarehouseId: { type: String, default: '' },
+    outboundWebhookUrl: { type: String, default: '' },
+    secretToken: { type: String, default: '' },
     isEnabled: { type: Boolean, default: true },
     autoPushOnNewOrder: { type: Boolean, default: true },
 }, { timestamps: true });

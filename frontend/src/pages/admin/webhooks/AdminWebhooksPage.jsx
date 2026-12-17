@@ -5,7 +5,10 @@ import { AdminHeader } from '../components/AdminHeader.jsx';
 
 export const AdminWebhooksPage = () => {
   const [config, setConfig] = useState({
-    providerName: 'Delhivery Air Express (Srinagar Hub)',
+    providerName: 'RehbarPost',
+    rehbarpostApiUrl: 'https://api.rehbarpost.com',
+    rehbarpostApiKey: '',
+    rehbarpostWarehouseId: '',
     outboundWebhookUrl: 'https://shipping-webhook.kashbites-logistics.io/v1/orders/push',
     secretToken: 'kb_whsec_srinagar_2026',
     isEnabled: true,
@@ -108,10 +111,56 @@ export const AdminWebhooksPage = () => {
                 <input
                   type="text"
                   required
-                  value={config.providerName}
+                  value={config.providerName || ''}
                   onChange={(e) => setConfig({ ...config, providerName: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald"
                 />
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-brand-canvas/60 border border-brand-sand/80 space-y-3">
+                <span className="font-bold text-brand-emerald uppercase tracking-wider block text-[11px]">
+                  RehbarPost API Credentials
+                </span>
+
+                <div>
+                  <label className="font-bold text-brand-text-display block mb-1">
+                    RehbarPost Base URL
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    placeholder="https://api.rehbarpost.com"
+                    value={config.rehbarpostApiUrl || ''}
+                    onChange={(e) => setConfig({ ...config, rehbarpostApiUrl: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-brand-sand bg-white text-xs focus:outline-none focus:border-brand-emerald font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-brand-text-display block mb-1">
+                    RehbarPost API Key (Bearer Token)
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="Paste your RehbarPost API Key"
+                    value={config.rehbarpostApiKey || ''}
+                    onChange={(e) => setConfig({ ...config, rehbarpostApiKey: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-brand-sand bg-white text-xs focus:outline-none focus:border-brand-emerald font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-brand-text-display block mb-1">
+                    RehbarPost Warehouse ID (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Leave blank to auto-use default warehouse"
+                    value={config.rehbarpostWarehouseId || ''}
+                    onChange={(e) => setConfig({ ...config, rehbarpostWarehouseId: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-brand-sand bg-white text-xs focus:outline-none focus:border-brand-emerald font-mono"
+                  />
+                </div>
               </div>
 
               <div>
@@ -120,8 +169,7 @@ export const AdminWebhooksPage = () => {
                 </label>
                 <input
                   type="url"
-                  required
-                  value={config.outboundWebhookUrl}
+                  value={config.outboundWebhookUrl || ''}
                   onChange={(e) => setConfig({ ...config, outboundWebhookUrl: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald font-mono"
                 />
@@ -133,8 +181,7 @@ export const AdminWebhooksPage = () => {
                 </label>
                 <input
                   type="text"
-                  required
-                  value={config.secretToken}
+                  value={config.secretToken || ''}
                   onChange={(e) => setConfig({ ...config, secretToken: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-brand-sand text-xs focus:outline-none focus:border-brand-emerald font-mono font-bold"
                 />

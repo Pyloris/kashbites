@@ -35,6 +35,11 @@ export const appConfig = {
     SHIPPING_WEBHOOK_SECRET: Config.get("SHIPPING_WEBHOOK_SECRET", "kb_whsec_srinagar_2026"),
     SHIPPING_OUTBOUND_WEBHOOK_URL: Config.get("SHIPPING_OUTBOUND_WEBHOOK_URL", "https://shipping-webhook.kashbites-logistics.io/v1/orders/push"),
 
+    // RehbarPost Shipping Partner API
+    REHBARPOST_API_URL: Config.get("REHBARPOST_API_URL", "https://api.rehbarpost.com"),
+    REHBARPOST_API_KEY: Config.get("REHBARPOST_API_KEY", ""),
+    REHBARPOST_WAREHOUSE_ID: Config.get("REHBARPOST_WAREHOUSE_ID", ""),
+
     // Razorpay Payment Gateway
     RAZORPAY_KEY_ID: Config.get("RAZORPAY_KEY_ID", ""),
     RAZORPAY_KEY_SECRET: Config.get("RAZORPAY_KEY_SECRET", ""),

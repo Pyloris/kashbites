@@ -8,6 +8,7 @@ const memberAuth = auth({ role: ['superadmin', 'member'] });
 // Public auth endpoints
 router.post('/login', AuthController.login);
 router.post('/register', AuthController.register);
+router.post('/checkout-guest', AuthController.checkoutGuest);
 
 // Protected customer account endpoints
 router.get('/me', memberAuth, AuthController.getMe);

@@ -193,6 +193,79 @@ export class EmailService {
     }
 
     /**
+     * Admin New Order Notification Email Template
+     */
+    static renderAdminNewOrderTemplate(order) {
+        const itemsHtml = (order.items || [])
+            .map(
+                (item) => `
+                <tr style="border-bottom: 1px solid #e5e7eb;">
+                    <td style="padding: 10px 8px; font-size: 14px; color: #111827;">
+                        <strong>${item.name}</strong><br/>
+                        <span style="font-size: 12px; color: #6b7280;">Weight: ${item.weight} | Qty: ${item.quantity}</span>
+                    </td>
+                    <td style="padding: 10px 8px; font-size: 14px; color: #0f382c; font-family: monospace; text-align: right; font-weight: 600;">
+                        ₹${Number(item.price) * Number(item.quantity)}
+                    </td>
+                </tr>`
+            )
+            .join('');
+
+        const addr = order.shippingAddress || {};
+        const customerEmail = order.customerEmail || addr.email || 'N/A';
+        const customerPhone = order.customerPhone || addr.phone || 'N/A';
+
+        return `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>New Order Created - #${order.orderNumber}</title>
+        </head>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; margin: 0; padding: 20px;">
+            <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e5e7eb;">
+                <div style="background-color: #0f382c; padding: 24px; text-align: center; color: #ffffff;">
+                    <h1 style="margin: 0; font-size: 22px; font-weight: 700;">New Order Created</h1>
+                    <p style="margin: 6px 0 0; font-size: 13px; color: #d4af37;">Order #${order.orderNumber} · ₹${order.total}</p>
+                </div>
+
+                <div style="padding: 24px;">
+                    <p style="margin: 0 0 16px; font-size: 14px; color: #374151;">
+                        A new order has been created on <strong>KashBites</strong>.
+                    </p>
+
+                    <div style="background-color: #f3f4f6; border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.7; color: #111827; margin-bottom: 20px;">
+                        <div><strong>Order Number:</strong> <span style="font-family: monospace;">#${order.orderNumber}</span></div>
+                        <div><strong>Payment Method:</strong> ${order.paymentMethod || 'N/A'} (${order.paymentStatus || 'Pending'})</div>
+                        <div><strong>Customer:</strong> ${addr.fullName || 'N/A'}</div>
+                        <div><strong>Email:</strong> ${customerEmail}</div>
+                        <div><strong>Phone:</strong> ${customerPhone}</div>
+                        <div><strong>Shipping Address:</strong> ${addr.addressLine1 || ''}${addr.addressLine2 ? `, ${addr.addressLine2}` : ''}, ${addr.city || ''}, ${addr.state || ''} - ${addr.pincode || ''}</div>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #0f382c; text-align: left;">
+                                <th style="padding: 8px; font-size: 12px; color: #4b5563; text-transform: uppercase;">Items</th>
+                                <th style="padding: 8px; font-size: 12px; color: #4b5563; text-transform: uppercase; text-align: right;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsHtml}
+                        </tbody>
+                    </table>
+
+                    <div style="text-align: right; font-size: 16px; font-weight: 700; color: #0f382c; border-top: 1px solid #e5e7eb; padding-top: 12px;">
+                        Total: ₹${order.total}
+                    </div>
+                </div>
+            </div>
+        </body>
+        </html>`;
+    }
+
+    /**
      * Payment Success / Receipt Email Template
      */
     static renderPaymentSuccessTemplate(order, paymentInfo = {}) {

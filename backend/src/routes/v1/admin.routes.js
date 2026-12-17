@@ -44,6 +44,9 @@ router.post('/webhooks/shipping', AdminController.handleIncomingShippingWebhook)
 
 // 7. Orders Management
 router.get('/orders', adminAuth, AdminController.adminGetOrders);
+router.post('/orders/rehbarpost/sync-all', adminAuth, AdminController.adminSyncAllOrdersToRehbarPost);
+router.post('/orders/rehbarpost/sync-statuses', adminAuth, AdminController.adminSyncRehbarPostStatuses);
+router.post('/orders/:id/rehbarpost', adminAuth, AdminController.adminSyncOrderToRehbarPost);
 router.patch('/orders/:id/status', adminAuth, AdminController.adminUpdateOrderStatus);
 router.post('/orders/:id/cancel', adminAuth, AdminController.adminCancelOrder);
 

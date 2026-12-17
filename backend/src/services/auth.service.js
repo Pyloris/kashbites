@@ -3,6 +3,8 @@ import { Admin } from '../database/models/admins.model.js';
 import { usersStore, adminsStore } from '../data/store.js';
 import { ApiError } from '../errors/api-error.js';
 import { signToken, verifyToken } from '../middleware/auth/index.js';
+import { OrderService } from './order.service.js';
+import { dispatchAccountCredentialsEmail } from '../queues/email.queue.js';
 import mongoose from 'mongoose';
 
 export class AuthService {
@@ -121,6 +123,56 @@ export class AuthService {
         return {
             token,
             user: userData,
+        };
+    }
+
+    static async checkoutGuest({ fullName, email, phone, shippingAddress = {} }) {
+        const cleanEmail = email ? String(email).trim().toLowerCase() : '';
+        const cleanName = fullName ? String(fullName).trim() : '';
+
+        if (!cleanName || !cleanEmail) {
+            throw ApiError.badRequest('Full name and email address are required');
+        }
+
+        const { customer, isNew, rawPassword } = await OrderService.findOrCreateCustomer({
+            fullName: cleanName,
+            email: cleanEmail,
+            phone,
+            shippingAddress,
+            createIfNotFound: true,
+        });
+
+        if (isNew && customer && rawPassword) {
+            dispatchAccountCredentialsEmail({
+                user: {
+                    ...customer,
+                    name: customer.name || cleanName,
+                    email: customer.email || cleanEmail,
+                },
+                rawPassword,
+            }).catch((err) =>
+                console.warn('[AuthService] Checkout guest credentials email dispatch note:', err.message)
+            );
+
+            const token = signToken({
+                id: String(customer._id),
+                userId: String(customer._id),
+                email: customer.email,
+                name: customer.name,
+                role: customer.role || 'member',
+            });
+
+            return {
+                isNew: true,
+                token,
+                user: customer,
+            };
+        }
+
+        return {
+            isNew: false,
+            token: null,
+            user: null,
         };
     }
 

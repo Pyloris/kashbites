@@ -30,7 +30,10 @@ export const ordersStore = [];
 export const reviewsStore = [];
 // 9. Shipping Provider Webhook Configuration & Audit Logs
 export const shippingConfigStore = {
-    providerName: 'Delhivery Air Express (Srinagar Hub)',
+    providerName: 'RehbarPost',
+    rehbarpostApiUrl: process.env.REHBARPOST_API_URL || 'https://api.rehbarpost.com',
+    rehbarpostApiKey: process.env.REHBARPOST_API_KEY || '',
+    rehbarpostWarehouseId: process.env.REHBARPOST_WAREHOUSE_ID || '',
     outboundWebhookUrl: 'https://shipping-webhook.kashbites-logistics.io/v1/orders/push',
     secretToken: 'kb_whsec_srinagar_2026',
     isEnabled: true,

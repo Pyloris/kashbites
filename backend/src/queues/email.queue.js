@@ -3,6 +3,7 @@ import { redisConnection } from '../config/redis.js';
 import { EmailService } from '../services/email.service.js';
 
 export const EMAIL_QUEUE_NAME = 'email-sending';
+export const ADMIN_ORDER_NOTIFICATION_EMAIL = 'kashbitesindia@gmail.com';
 
 let emailQueue = null;
 
@@ -74,7 +75,13 @@ export const dispatchEmailJob = async ({
         EmailService.sendEmail({
             to,
             subject,
-            html: html || (template === 'order-confirmation' && templateData ? EmailService.renderOrderConfirmationTemplate(templateData) : ''),
+            html:
+                html ||
+                (template === 'order-confirmation' && templateData
+                    ? EmailService.renderOrderConfirmationTemplate(templateData)
+                    : template === 'admin-new-order' && templateData
+                      ? EmailService.renderAdminNewOrderTemplate(templateData)
+                      : ''),
             text,
             from,
             attachments,
@@ -105,6 +112,27 @@ export const dispatchOrderConfirmationEmail = async (order) => {
         template: 'order-confirmation',
         templateData: order,
         jobId: `order-conf-${order.orderNumber}`,
+    });
+};
+
+/**
+ * Dispatches a new order notification email to the store admin
+ */
+export const dispatchAdminNewOrderEmail = async (order) => {
+    if (!order?.orderNumber) {
+        return null;
+    }
+
+    const subject = `New Order Created: #${order.orderNumber} (₹${order.total}) - KashBites`;
+    const html = EmailService.renderAdminNewOrderTemplate(order);
+
+    return await dispatchEmailJob({
+        to: ADMIN_ORDER_NOTIFICATION_EMAIL,
+        subject,
+        html,
+        template: 'admin-new-order',
+        templateData: order,
+        jobId: `admin-new-order-${order.orderNumber}`,
     });
 };
 
@@ -180,9 +208,11 @@ export const dispatchWelcomeEmail = async (user) => {
 
 export default {
     EMAIL_QUEUE_NAME,
+    ADMIN_ORDER_NOTIFICATION_EMAIL,
     getEmailQueue,
     dispatchEmailJob,
     dispatchOrderConfirmationEmail,
+    dispatchAdminNewOrderEmail,
     dispatchPaymentSuccessEmail,
     dispatchWelcomeEmail,
     dispatchAccountCredentialsEmail,

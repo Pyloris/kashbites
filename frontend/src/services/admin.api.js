@@ -439,6 +439,12 @@ adminApi.createOffer = (data) =>
 adminApi.deleteOffer = (id) =>
   adminFetch(`/admin/offers/${id}`, { method: 'DELETE' });
 adminApi.getOrders = () => adminFetch('/admin/orders');
+adminApi.syncOrderToRehbarPost = (orderId) =>
+  adminFetch(`/admin/orders/${orderId}/rehbarpost`, { method: 'POST' });
+adminApi.syncAllOrdersToRehbarPost = () =>
+  adminFetch('/admin/orders/rehbarpost/sync-all', { method: 'POST' });
+adminApi.syncRehbarPostStatuses = () =>
+  adminFetch('/admin/orders/rehbarpost/sync-statuses', { method: 'POST' });
 adminApi.updateOrderStatus = (id, status, note) =>
   adminFetch(`/admin/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, note }) });
 adminApi.cancelOrder = (id, reason) =>

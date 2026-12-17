@@ -21,6 +21,11 @@ export const processEmailJob = async (job) => {
             if (!finalSubject) {
                 finalSubject = `Your KashBites Order #${templateData.orderNumber} is Confirmed! 🏔️`;
             }
+        } else if (template === 'admin-new-order' && templateData) {
+            finalHtml = EmailService.renderAdminNewOrderTemplate(templateData);
+            if (!finalSubject) {
+                finalSubject = `New Order Created: #${templateData.orderNumber} (₹${templateData.total}) - KashBites`;
+            }
         } else if (template === 'payment-success' && templateData) {
             finalHtml = EmailService.renderPaymentSuccessTemplate(templateData.order, templateData.paymentInfo);
             if (!finalSubject) {

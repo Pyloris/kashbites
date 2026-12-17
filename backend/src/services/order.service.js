@@ -8,6 +8,7 @@ import { User } from '../database/models/users.model.js';
 import { Product } from '../database/models/products.model.js';
 import { Coupon } from '../database/models/coupons.model.js';
 import { SettingsService } from './settings.service.js';
+import { RehbarPostService } from './rehbarpost.service.js';
 import {
     ordersStore,
     couponsStore,
@@ -20,6 +21,7 @@ import {
 import { ApiError } from '../errors/api-error.js';
 import {
     dispatchOrderConfirmationEmail,
+    dispatchAdminNewOrderEmail,
     dispatchPaymentSuccessEmail,
     dispatchWelcomeEmail,
     dispatchAccountCredentialsEmail,
@@ -492,6 +494,9 @@ export class OrderService {
         dispatchOrderConfirmationEmail(newOrder).catch((err) =>
             console.warn('[OrderService] Order confirmation email queue note:', err.message)
         );
+        dispatchAdminNewOrderEmail(newOrder).catch((err) =>
+            console.warn('[OrderService] Admin new order email queue note:', err.message)
+        );
 
         // If a guest account was newly created on the go for this order, dispatch login credentials email
         if (isNew && rawPassword && (customer.email || shippingAddress.email)) {
@@ -509,12 +514,18 @@ export class OrderService {
 
         ordersStore.unshift(newOrder);
 
+        let resultOrder = newOrder;
         if (mongoose.connection.readyState === 1) {
             const created = await Order.create(newOrder);
-            return created.toObject();
+            resultOrder = created.toObject();
         }
 
-        return newOrder;
+        // Automatically push new order to RehbarPost shipping partner
+        RehbarPostService.createOrder(resultOrder).catch((err) =>
+            console.warn('[OrderService] RehbarPost auto-sync note:', err.message)
+        );
+
+        return resultOrder;
     }
 
     /**
@@ -734,6 +745,9 @@ export class OrderService {
         dispatchOrderConfirmationEmail(actualOrder).catch((err) =>
             console.warn('[OrderService] Order confirmation email queue note:', err.message)
         );
+        dispatchAdminNewOrderEmail(actualOrder).catch((err) =>
+            console.warn('[OrderService] Admin new order email queue note:', err.message)
+        );
         dispatchPaymentSuccessEmail(actualOrder, { paymentId: actualOrder.razorpayPaymentId }).catch((err) =>
             console.warn('[OrderService] Payment receipt email queue note:', err.message)
         );
@@ -760,12 +774,18 @@ export class OrderService {
 
         ordersStore.unshift(actualOrder);
 
+        let resultOrder = actualOrder;
         if (mongoose.connection.readyState === 1) {
             const created = await Order.create(actualOrder);
-            return created.toObject();
+            resultOrder = created.toObject();
         }
 
-        return actualOrder;
+        // Automatically push paid order to RehbarPost shipping partner
+        RehbarPostService.createOrder(resultOrder).catch((err) =>
+            console.warn('[OrderService] RehbarPost auto-sync note:', err.message)
+        );
+
+        return resultOrder;
     }
 
     /**

@@ -16,6 +16,9 @@ import { PrelaunchLead } from '../database/models/prelaunch-leads.model.js';
 import { Product } from '../database/models/products.model.js';
 import { Category } from '../database/models/categories.model.js';
 import { Coupon } from '../database/models/coupons.model.js';
+import { Order } from '../database/models/orders.model.js';
+import { ShippingConfig } from '../database/models/shipping-configs.model.js';
+import { RehbarPostService } from './rehbarpost.service.js';
 import { signToken } from '../middleware/auth/index.js';
 import mongoose from 'mongoose';
 
@@ -1098,6 +1101,19 @@ export class AdminService {
 
     // 5 & 6. Shipping Provider Config & 2-Way Webhooks
     static async getShippingConfig() {
+        if (mongoose.connection.readyState === 1) {
+            const doc = await ShippingConfig.findOne().sort({ updatedAt: -1 }).lean();
+            if (doc) {
+                if (doc.providerName !== undefined) shippingConfigStore.providerName = doc.providerName;
+                if (doc.rehbarpostApiUrl !== undefined) shippingConfigStore.rehbarpostApiUrl = doc.rehbarpostApiUrl;
+                if (doc.rehbarpostApiKey !== undefined) shippingConfigStore.rehbarpostApiKey = doc.rehbarpostApiKey;
+                if (doc.rehbarpostWarehouseId !== undefined) shippingConfigStore.rehbarpostWarehouseId = doc.rehbarpostWarehouseId;
+                if (doc.outboundWebhookUrl !== undefined) shippingConfigStore.outboundWebhookUrl = doc.outboundWebhookUrl;
+                if (doc.secretToken !== undefined) shippingConfigStore.secretToken = doc.secretToken;
+                if (doc.isEnabled !== undefined) shippingConfigStore.isEnabled = doc.isEnabled;
+                if (doc.autoPushOnNewOrder !== undefined) shippingConfigStore.autoPushOnNewOrder = doc.autoPushOnNewOrder;
+            }
+        }
         return {
             config: shippingConfigStore,
             logs: webhookLogsStore.map(formatWebhookLogForAdmin),
@@ -1105,12 +1121,34 @@ export class AdminService {
     }
 
     static async updateShippingConfig(updates) {
-        const { providerName, outboundWebhookUrl, secretToken, isEnabled, autoPushOnNewOrder } = updates;
+        const {
+            providerName,
+            rehbarpostApiUrl,
+            rehbarpostApiKey,
+            rehbarpostWarehouseId,
+            outboundWebhookUrl,
+            secretToken,
+            isEnabled,
+            autoPushOnNewOrder,
+        } = updates;
         if (providerName !== undefined) shippingConfigStore.providerName = providerName;
+        if (rehbarpostApiUrl !== undefined) shippingConfigStore.rehbarpostApiUrl = String(rehbarpostApiUrl).trim();
+        if (rehbarpostApiKey !== undefined) shippingConfigStore.rehbarpostApiKey = String(rehbarpostApiKey).trim();
+        if (rehbarpostWarehouseId !== undefined) shippingConfigStore.rehbarpostWarehouseId = String(rehbarpostWarehouseId).trim();
         if (outboundWebhookUrl !== undefined) shippingConfigStore.outboundWebhookUrl = outboundWebhookUrl;
         if (secretToken !== undefined) shippingConfigStore.secretToken = secretToken;
         if (isEnabled !== undefined) shippingConfigStore.isEnabled = Boolean(isEnabled);
         if (autoPushOnNewOrder !== undefined) shippingConfigStore.autoPushOnNewOrder = Boolean(autoPushOnNewOrder);
+
+        if (mongoose.connection.readyState === 1) {
+            const existing = await ShippingConfig.findOne().sort({ updatedAt: -1 });
+            if (existing) {
+                Object.assign(existing, shippingConfigStore);
+                await existing.save();
+            } else {
+                await ShippingConfig.create(shippingConfigStore);
+            }
+        }
 
         return shippingConfigStore;
     }
@@ -1229,7 +1267,46 @@ export class AdminService {
 
     // 7. Orders Management
     static async getOrders() {
+        if (mongoose.connection.readyState === 1) {
+            const dbOrders = await Order.find().sort({ createdAt: -1 }).lean();
+            return dbOrders.map(formatOrderForAdmin);
+        }
         return ordersStore.map(formatOrderForAdmin);
+    }
+
+    static async syncOrderToRehbarPost({ orderId }) {
+        let order = null;
+        if (mongoose.connection.readyState === 1) {
+            const query = mongoose.Types.ObjectId.isValid(orderId)
+                ? { $or: [{ orderNumber: orderId }, { _id: orderId }] }
+                : { orderNumber: orderId };
+            order = await Order.findOne(query).lean();
+        }
+        if (!order) {
+            order = ordersStore.find(
+                (o) => o.orderNumber === orderId || o.orderId === orderId || String(o._id) === String(orderId)
+            );
+        }
+        if (!order) {
+            throw ApiError.notFound('Order not found');
+        }
+
+        const result = await RehbarPostService.createOrder(order);
+        if (!result.success) {
+            throw ApiError.badRequest(result.message || 'Failed to sync order to RehbarPost');
+        }
+        return {
+            ...result,
+            order: formatOrderForAdmin(order),
+        };
+    }
+
+    static async syncAllOrdersToRehbarPost() {
+        return await RehbarPostService.syncAllUnsyncedOrders();
+    }
+
+    static async syncRehbarPostStatuses() {
+        return await RehbarPostService.syncOrderStatuses();
     }
 
     static async updateOrderStatus({ id, payload }) {

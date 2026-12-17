@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
     useLoginMutation,
     useRegisterMutation,
+    useCheckoutGuestMutation,
     useGetMeQuery,
     useUpdateProfileMutation,
     useAddAddressMutation,
@@ -53,6 +54,7 @@ export const AuthProvider = ({ children }) => {
 
     const [loginMutation] = useLoginMutation();
     const [registerMutation] = useRegisterMutation();
+    const [checkoutGuestMutation] = useCheckoutGuestMutation();
     const [updateProfileMutation] = useUpdateProfileMutation();
     const [addAddressMutation] = useAddAddressMutation();
     const [deleteAddressMutation] = useDeleteAddressMutation();
@@ -87,6 +89,21 @@ export const AuthProvider = ({ children }) => {
             return { success: false, message: res.message || 'Registration failed' };
         } catch (err) {
             return { success: false, message: err?.data?.message || err?.message || 'Registration failed' };
+        }
+    };
+
+    const checkoutGuest = async ({ fullName, email, phone, shippingAddress }) => {
+        try {
+            const res = await checkoutGuestMutation({ fullName, email, phone, shippingAddress }).unwrap();
+            if (res.success && res.token && res.data) {
+                setUser(res.data);
+                setToken(res.token);
+                setStoreToken(res.token);
+                return { success: true, isNew: true, user: res.data };
+            }
+            return { success: true, isNew: false };
+        } catch (err) {
+            return { success: false, message: err?.data?.message || err?.message || 'Guest checkout setup failed' };
         }
     };
 
@@ -167,6 +184,7 @@ export const AuthProvider = ({ children }) => {
                 setIsAuthModalOpen,
                 login,
                 register,
+                checkoutGuest,
                 logout,
                 updateProfile,
                 addAddress,
