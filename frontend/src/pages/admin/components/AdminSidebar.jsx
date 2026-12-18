@@ -9,6 +9,7 @@ import {
   Users,
   UserCheck,
   Truck,
+  Star,
   Store,
   LogOut,
   ShieldCheck,
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { to: '/admin/coupons', label: 'Coupons & Offers', icon: Tag },
   { to: '/admin/orders', label: 'Orders & Fulfillment', icon: ShoppingBag },
   { to: '/admin/users', label: 'Customer Accounts', icon: Users },
+  { to: '/admin/reviews', label: 'Customer Reviews', icon: Star },
   { to: '/admin/webhooks', label: 'Shipping Webhooks', icon: Truck },
 ];
 

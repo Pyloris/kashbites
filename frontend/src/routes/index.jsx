@@ -2,6 +2,7 @@ import React from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RootLayout } from '../layouts/RootLayout.jsx';
 import { AdminLayout } from '../layouts/AdminLayout.jsx';
+import { RouteErrorPage } from '../components/custom/RouteErrorPage.jsx';
 import {
   HomePage,
   CatalogPage,
@@ -23,6 +24,7 @@ import {
   AdminCouponsPage,
   AdminOrdersPage,
   AdminUsersPage,
+  AdminReviewsPage,
   AdminLeadsPage,
   AdminWebhooksPage,
   AdminAuthProvider,
@@ -33,6 +35,7 @@ export const routes = [
   {
     path: '/',
     element: <RootLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
       {
         index: true,
@@ -97,6 +100,7 @@ export const routes = [
   {
     path: '/admin',
     element: <AdminLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
       {
         index: true,
@@ -145,6 +149,10 @@ export const routes = [
       {
         path: 'customers',
         element: <AdminUsersPage />,
+      },
+      {
+        path: 'reviews',
+        element: <AdminReviewsPage />,
       },
       {
         path: 'webhooks',

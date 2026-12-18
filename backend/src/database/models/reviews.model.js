@@ -8,6 +8,7 @@ const ReviewSchema = new Schema({
     title: { type: String, required: true },
     comment: { type: String, required: true },
     images: [{ type: String }],
+    videos: [{ type: String }],
     verifiedBuyer: { type: Boolean, default: true },
     date: { type: String, required: true },
 }, { timestamps: true });

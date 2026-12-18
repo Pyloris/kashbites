@@ -2,6 +2,7 @@ import { catchError } from '../errors/catch-error.js';
 import { ApiResponse } from '../utils/api-response.js';
 import { AdminService } from '../services/admin.service.js';
 import { SettingsService } from '../services/settings.service.js';
+import { ReviewService } from '../services/review.service.js';
 
 export class AdminController {
     // 1. Admin Auth & Dashboard
@@ -230,6 +231,25 @@ export class AdminController {
     static adminUpdateSettings = catchError(async (req, res) => {
         const settings = await SettingsService.updateSettings(req.body);
         return ApiResponse.success(res, settings, 'Site settings updated successfully');
+    });
+
+    // 10. Customer Reviews Management
+    static adminGetReviews = catchError(async (req, res) => {
+        const { productId, search } = req.query;
+        const reviews = await ReviewService.adminGetAll({ productId, search });
+        return ApiResponse.success(res, reviews, 'Reviews retrieved successfully');
+    });
+
+    static adminUpdateReview = catchError(async (req, res) => {
+        const { id } = req.params;
+        const review = await ReviewService.adminUpdate({ id, payload: req.body });
+        return ApiResponse.success(res, review, 'Review updated successfully');
+    });
+
+    static adminDeleteReview = catchError(async (req, res) => {
+        const { id } = req.params;
+        const result = await ReviewService.adminDelete({ id });
+        return ApiResponse.success(res, result, 'Review deleted successfully');
     });
 }
 

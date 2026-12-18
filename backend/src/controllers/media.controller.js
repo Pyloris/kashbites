@@ -10,6 +10,12 @@ export class MediaController {
         return ApiResponse.created(res, uploaded, 'Media uploaded successfully');
     });
 
+    static uploadReviewMediaFile = catchError(async (req, res) => {
+        const file = req.file || (Array.isArray(req.files) ? req.files[0] : null);
+        const uploaded = await MediaService.upload({ file, folder: 'reviews' });
+        return ApiResponse.created(res, uploaded, 'Review media uploaded successfully');
+    });
+
     static uploadMultipleMediaFiles = catchError(async (req, res) => {
         const files = Array.isArray(req.files)
             ? req.files

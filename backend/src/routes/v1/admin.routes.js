@@ -58,6 +58,11 @@ router.put('/users/:id/password', adminAuth, AdminController.adminUpdateUserPass
 // 9. Prelaunch VIP Leads Management
 router.get('/leads', adminAuth, PrelaunchController.getLeads);
 router.patch('/leads/:id/status', adminAuth, PrelaunchController.updateLeadStatus);
+
+// 10. Customer Reviews Management
+router.get('/reviews', adminAuth, AdminController.adminGetReviews);
+router.put('/reviews/:id', adminAuth, AdminController.adminUpdateReview);
+router.delete('/reviews/:id', adminAuth, AdminController.adminDeleteReview);
 router.delete('/leads/:id', adminAuth, PrelaunchController.deleteLead);
 
 // 10. Global Site Settings

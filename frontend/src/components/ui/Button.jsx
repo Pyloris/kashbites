@@ -14,6 +14,8 @@ export const Button = ({
   size = 'md',
   icon: Icon,
   iconPosition = 'left',
+  leftIcon,
+  rightIcon,
   loading = false,
   fullWidth = false,
   disabled = false,
@@ -71,9 +73,11 @@ export const Button = ({
         </svg>
       ) : (
         <>
+          {leftIcon && <span className="shrink-0 inline-flex">{leftIcon}</span>}
           {Icon && iconPosition === 'left' && <Icon className={`${iconSizes[size]} shrink-0`} />}
           {children}
           {Icon && iconPosition === 'right' && <Icon className={`${iconSizes[size]} shrink-0`} />}
+          {rightIcon && <span className="shrink-0 inline-flex">{rightIcon}</span>}
         </>
       )}
     </button>

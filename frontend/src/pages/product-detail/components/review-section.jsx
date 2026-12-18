@@ -1,15 +1,55 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Card, Badge, Button, Alert, OptimizedImage } from '../../../components/ui/index.js';
-import { Star, CheckCircle2, MessageSquarePlus, MapPin } from 'lucide-react';
+import { Star, CheckCircle2, MessageSquarePlus, MapPin, ChevronLeft, ChevronRight, X, Play } from 'lucide-react';
 
 export const ReviewSection = ({
   reviews = [],
+  canWriteReview = false,
   showReviewForm,
   onToggleReviewForm,
   reviewSubmitSuccess,
   children,
 }) => {
   const [selectedRating, setSelectedRating] = useState(0);
+  const trackRef = useRef(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  const [activePage, setActivePage] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [lightbox, setLightbox] = useState(null); // { items: [{ kind, url }], index: number, author: string }
+
+  useEffect(() => {
+    if (!lightbox) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setLightbox(null);
+      } else if (e.key === 'ArrowLeft' && lightbox.items.length > 1) {
+        setLightbox((prev) =>
+          prev ? { ...prev, index: (prev.index - 1 + prev.items.length) % prev.items.length } : null
+        );
+      } else if (e.key === 'ArrowRight' && lightbox.items.length > 1) {
+        setLightbox((prev) =>
+          prev ? { ...prev, index: (prev.index + 1) % prev.items.length } : null
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightbox]);
+
+  const openReviewMedia = (review, targetKind, targetIdx) => {
+    const items = [
+      ...(review.images || []).map((url) => ({ kind: 'image', url })),
+      ...(review.videos || []).map((url) => ({ kind: 'video', url })),
+    ];
+    if (items.length === 0) return;
+    const offset = targetKind === 'video' ? (review.images?.length || 0) + targetIdx : targetIdx;
+    setLightbox({
+      items,
+      index: Math.max(0, Math.min(items.length - 1, offset)),
+      author: review.author || 'Verified Customer',
+    });
+  };
 
   const stats = useMemo(() => {
     const total = reviews.length;
@@ -35,12 +75,47 @@ export const ReviewSection = ({
     return reviews.filter((r) => Math.round(Number(r.rating) || 5) === selectedRating);
   }, [reviews, selectedRating]);
 
-  const gridColsClass =
-    filteredReviews.length === 1
-      ? 'grid-cols-1 max-w-2xl'
-      : filteredReviews.length === 2
-      ? 'grid-cols-1 md:grid-cols-2'
-      : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+  const syncCarouselState = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    setCanScrollPrev(scrollLeft > 4);
+    setCanScrollNext(scrollLeft + clientWidth < scrollWidth - 4);
+    const pages = clientWidth > 0 ? Math.max(1, Math.ceil((scrollWidth - 4) / clientWidth)) : 1;
+    setTotalPages(pages);
+    if (pages <= 1) {
+      setActivePage(0);
+    } else {
+      const maxScroll = Math.max(1, scrollWidth - clientWidth);
+      const progress = Math.min(1, Math.max(0, scrollLeft / maxScroll));
+      setActivePage(Math.round(progress * (pages - 1)));
+    }
+  };
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollTo({ left: 0, behavior: 'auto' });
+    syncCarouselState();
+    const onResize = () => syncCarouselState();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [filteredReviews]);
+
+  const scrollByPage = (direction) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = el.clientWidth;
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
+  const scrollToPage = (pageIdx) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const targetLeft = totalPages > 1 ? (pageIdx / (totalPages - 1)) * maxScroll : 0;
+    el.scrollTo({ left: targetLeft, behavior: 'smooth' });
+  };
 
   return (
     <section className="mt-12 pt-10 border-t border-brand-sand space-y-6">
@@ -54,17 +129,19 @@ export const ReviewSection = ({
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          size="md"
-          onClick={onToggleReviewForm}
-          leftIcon={<MessageSquarePlus className="w-4 h-4" />}
-        >
-          {showReviewForm ? 'Cancel Review' : 'Write a Review'}
-        </Button>
+        {canWriteReview && (
+          <Button
+            variant="primary"
+            size="md"
+            onClick={onToggleReviewForm}
+            leftIcon={<MessageSquarePlus className="w-4 h-4" />}
+          >
+            {showReviewForm ? 'Cancel Review' : 'Write a Review'}
+          </Button>
+        )}
       </div>
 
-      {showReviewForm && children}
+      {canWriteReview && showReviewForm && children}
 
       {reviewSubmitSuccess && (
         <Alert variant="success">
@@ -158,91 +235,265 @@ export const ReviewSection = ({
             </div>
           </div>
 
-          {/* Review Cards */}
-          <div className={`grid ${gridColsClass} gap-4 sm:gap-5`}>
-            {filteredReviews.map((r, i) => {
-              const authorName = r.author || 'Verified Customer';
-              const initial = authorName.trim().charAt(0).toUpperCase();
-              return (
-                <Card
-                  key={r._id || i}
-                  className="p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-0.5">
-                        {[...Array(5)].map((_, s) => (
-                          <Star
-                            key={s}
-                            className={`w-3.5 h-3.5 ${
-                              s < r.rating ? 'fill-current text-brand-gold' : 'text-gray-200'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <Badge variant="origin" size="sm">
-                        <CheckCircle2 className="w-3 h-3 mr-1" /> Verified Buyer
-                      </Badge>
-                    </div>
-
-                    {r.title && (
-                      <h4 className="font-serif-brand text-base font-bold text-brand-text-display leading-snug">
-                        {r.title}
-                      </h4>
-                    )}
-
-                    <p className="text-xs text-brand-text-muted leading-relaxed">
-                      &ldquo;{r.comment}&rdquo;
-                    </p>
-
-                    {r.images && r.images.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {r.images.map((img, imgIdx) => (
-                          <OptimizedImage
-                            key={imgIdx}
-                            src={img}
-                            alt="Review attachment"
-                            variant="thumb"
-                            className="w-14 h-14 object-cover rounded-xl border border-brand-sand"
-                          />
-                        ))}
-                      </div>
-                    )}
+          {/* Review Cards Carousel */}
+          {filteredReviews.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-brand-sand p-6 text-center space-y-2">
+              <p className="text-xs text-brand-text-muted">
+                No {selectedRating}-star reviews for this product yet.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSelectedRating(0)}
+                className="text-xs font-bold text-brand-emerald hover:underline cursor-pointer"
+              >
+                Show all {stats.total} reviews
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-xs text-brand-text-muted">
+                    Showing {filteredReviews.length} {selectedRating ? `${selectedRating}-star ` : ''}
+                    {filteredReviews.length === 1 ? 'review' : 'reviews'}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => scrollByPage(-1)}
+                      disabled={!canScrollPrev}
+                      aria-label="Previous reviews"
+                      className="w-9 h-9 rounded-full border border-brand-sand bg-white flex items-center justify-center text-brand-text-display hover:bg-brand-canvas disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollByPage(1)}
+                      disabled={!canScrollNext}
+                      aria-label="Next reviews"
+                      className="w-9 h-9 rounded-full border border-brand-sand bg-white flex items-center justify-center text-brand-text-display hover:bg-brand-canvas disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
+                </div>
+              )}
 
-                  <div className="pt-3 border-t border-brand-sand/70 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-brand-emerald-tint text-brand-emerald font-bold text-xs flex items-center justify-center shrink-0">
-                        {initial}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-brand-text-display truncate">
-                          {authorName}
+              <div
+                ref={trackRef}
+                onScroll={syncCarouselState}
+                className="flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {filteredReviews.map((r, i) => {
+                  const authorName = r.author || 'Verified Customer';
+                  const initial = authorName.trim().charAt(0).toUpperCase();
+                  return (
+                    <Card
+                      key={r._id || i}
+                      className="w-full md:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] shrink-0 snap-start p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow"
+                    >
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-0.5">
+                            {[...Array(5)].map((_, s) => (
+                              <Star
+                                key={s}
+                                className={`w-3.5 h-3.5 ${
+                                  s < r.rating ? 'fill-current text-brand-gold' : 'text-gray-200'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <Badge variant="origin" size="sm">
+                            <CheckCircle2 className="w-3 h-3 mr-1" /> Verified Buyer
+                          </Badge>
                         </div>
-                        {r.location && (
-                          <div className="text-[10px] text-brand-text-subtle flex items-center gap-0.5 truncate">
-                            <MapPin className="w-2.5 h-2.5 shrink-0" />
-                            <span>{r.location}</span>
+
+                        {r.title && (
+                          <h4 className="font-serif-brand text-base font-bold text-brand-text-display leading-snug">
+                            {r.title}
+                          </h4>
+                        )}
+
+                        <p className="text-xs text-brand-text-muted leading-relaxed">
+                          &ldquo;{r.comment}&rdquo;
+                        </p>
+
+                        {((r.images && r.images.length > 0) || (r.videos && r.videos.length > 0)) && (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {r.images?.map((img, imgIdx) => (
+                              <button
+                                key={`img-${imgIdx}`}
+                                type="button"
+                                onClick={() => openReviewMedia(r, 'image', imgIdx)}
+                                aria-label="View review photo in full size"
+                                className="w-16 h-16 rounded-xl overflow-hidden border border-brand-sand hover:border-brand-emerald transition-colors cursor-zoom-in shrink-0"
+                              >
+                                <OptimizedImage
+                                  src={img}
+                                  alt="Review attachment"
+                                  variant="thumb"
+                                  className="w-full h-full object-cover"
+                                />
+                              </button>
+                            ))}
+                            {r.videos?.map((vid, vidIdx) => (
+                              <button
+                                key={`vid-${vidIdx}`}
+                                type="button"
+                                onClick={() => openReviewMedia(r, 'video', vidIdx)}
+                                aria-label="Play review video in full view"
+                                className="relative w-20 h-16 rounded-xl overflow-hidden border border-brand-sand hover:border-brand-emerald transition-colors bg-black cursor-pointer shrink-0 group"
+                              >
+                                <video
+                                  src={vid}
+                                  muted
+                                  playsInline
+                                  preload="metadata"
+                                  className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity"
+                                />
+                                <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                                  <span className="w-7 h-7 rounded-full bg-white/90 text-brand-emerald flex items-center justify-center shadow">
+                                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                                  </span>
+                                </span>
+                              </button>
+                            ))}
                           </div>
                         )}
                       </div>
-                    </div>
 
-                    {r.createdAt && (
-                      <span className="text-[10px] text-brand-text-subtle shrink-0">
-                        {new Date(r.createdAt).toLocaleDateString('en-IN', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </span>
-                    )}
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
+                      <div className="pt-3 border-t border-brand-sand/70 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-7 h-7 rounded-full bg-brand-emerald-tint text-brand-emerald font-bold text-xs flex items-center justify-center shrink-0">
+                            {initial}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-brand-text-display truncate">
+                              {authorName}
+                            </div>
+                            {r.location && (
+                              <div className="text-[10px] text-brand-text-subtle flex items-center gap-0.5 truncate">
+                                <MapPin className="w-2.5 h-2.5 shrink-0" />
+                                <span>{r.location}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {r.createdAt && (
+                          <span className="text-[10px] text-brand-text-subtle shrink-0">
+                            {new Date(r.createdAt).toLocaleDateString('en-IN', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </span>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-1.5 pt-1">
+                  {Array.from({ length: totalPages }).map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => scrollToPage(idx)}
+                      aria-label={`Go to review page ${idx + 1}`}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        activePage === idx
+                          ? 'w-6 bg-brand-emerald'
+                          : 'w-2 bg-brand-sand hover:bg-brand-emerald/40'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </>
+      )}
+
+      {/* Full-detail Media Lightbox */}
+      {lightbox && lightbox.items[lightbox.index] && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setLightbox(null)}
+        >
+          <div
+            className="relative max-w-4xl w-full flex flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-full flex items-center justify-between text-white/90 text-xs px-1">
+              <span>
+                Reviewed by <strong>{lightbox.author}</strong>
+                {lightbox.items.length > 1 && ` • ${lightbox.index + 1} / ${lightbox.items.length}`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                aria-label="Close media preview"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="relative w-full flex items-center justify-center">
+              {lightbox.items.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightbox((prev) =>
+                      prev ? { ...prev, index: (prev.index - 1 + prev.items.length) % prev.items.length } : null
+                    )
+                  }
+                  aria-label="Previous media"
+                  className="absolute left-2 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+
+              {lightbox.items[lightbox.index].kind === 'video' ? (
+                <video
+                  key={lightbox.items[lightbox.index].url}
+                  src={lightbox.items[lightbox.index].url}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[82vh] max-w-full rounded-2xl bg-black shadow-2xl"
+                />
+              ) : (
+                <img
+                  src={lightbox.items[lightbox.index].url}
+                  alt="Review media full view"
+                  className="max-h-[82vh] max-w-full object-contain rounded-2xl shadow-2xl"
+                />
+              )}
+
+              {lightbox.items.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightbox((prev) =>
+                      prev ? { ...prev, index: (prev.index + 1) % prev.items.length } : null
+                    )
+                  }
+                  aria-label="Next media"
+                  className="absolute right-2 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

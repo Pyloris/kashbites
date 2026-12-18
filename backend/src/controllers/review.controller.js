@@ -16,15 +16,16 @@ export class ReviewController {
     });
 
     static createReview = catchError(async (req, res) => {
-        const { productId, author, location, rating, title, comment, images } = req.body;
+        const { productId, rating, title, comment, images, videos } = req.body;
         const review = await ReviewService.create({
             productId,
-            author,
-            location,
+            userId: req.user?.id,
+            fallbackName: req.user?.name,
             rating,
             title,
             comment,
             images,
+            videos,
         });
         return ApiResponse.created(res, review, 'Review submitted successfully');
     });

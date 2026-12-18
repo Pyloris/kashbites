@@ -24,8 +24,10 @@ import {
 } from '../../components/custom/index.js';
 import { Button } from '../../components/ui/index.js';
 import { ChevronLeft } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 const ProductDetailContent = ({ product, onBack }) => {
+  const { isAuthenticated, user } = useAuth();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedWeight, setSelectedWeight] = useState(
     product.netWeights?.[0]?.weight || '500g'
@@ -110,11 +112,12 @@ const ProductDetailContent = ({ product, onBack }) => {
 
         <ReviewSection
           reviews={reviews}
+          canWriteReview={isAuthenticated}
           showReviewForm={showReviewForm}
           onToggleReviewForm={() => setShowReviewForm(!showReviewForm)}
           reviewSubmitSuccess={reviewSubmitSuccess}
         >
-          <ReviewForm onSubmitReview={handleReviewSubmit} />
+          <ReviewForm user={user} onSubmitReview={handleReviewSubmit} />
         </ReviewSection>
 
         <ProductFaq product={product} />

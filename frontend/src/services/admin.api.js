@@ -502,5 +502,13 @@ adminApi.updateLeadStatus = (id, status) =>
   adminFetch(`/prelaunch/leads/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
 adminApi.deleteLead = (id) =>
   adminFetch(`/prelaunch/leads/${id}`, { method: 'DELETE' });
+adminApi.getReviews = (params = {}) => {
+  const qs = new URLSearchParams(params).toString();
+  return adminFetch(`/admin/reviews${qs ? `?${qs}` : ''}`);
+};
+adminApi.updateReview = (id, data) =>
+  adminFetch(`/admin/reviews/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+adminApi.deleteReview = (id) =>
+  adminFetch(`/admin/reviews/${id}`, { method: 'DELETE' });
 
 export default adminApi;
