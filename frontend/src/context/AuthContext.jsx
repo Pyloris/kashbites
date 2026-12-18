@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { baseApi } from '../services/base-api.js';
 import {
     useLoginMutation,
     useRegisterMutation,
@@ -14,6 +16,7 @@ import { getStoreToken, setStoreToken, clearStoreToken } from '../helpers/helper
 const AuthContext = createContext(undefined);
 
 export const AuthProvider = ({ children }) => {
+    const dispatch = useDispatch();
     const [token, setToken] = useState(() => getStoreToken());
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
@@ -26,14 +29,14 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
 
     useEffect(() => {
-        if (profileUser) {
+        if (!token) {
+            setUser(null);
+        } else if (profileUser) {
             setUser(profileUser);
         } else if (isGetMeError) {
             setUser(null);
             setToken(null);
             clearStoreToken();
-        } else if (!token) {
-            setUser(null);
         }
     }, [profileUser, isGetMeError, token]);
 
@@ -111,6 +114,7 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
         setToken(null);
         clearStoreToken();
+        dispatch(baseApi.util.resetApiState());
     };
 
     const updateProfile = async (userData) => {

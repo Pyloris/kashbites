@@ -679,7 +679,8 @@ export const CheckoutPage = () => {
                   </div>
                 )}
 
-                {/* Address Form Fields */}
+                {/* Address Form Fields — only shown for guests, users without saved addresses, or when adding a new address */}
+                {(!activeUser || (!isFetchingUser && savedAddresses.length === 0) || selectedSavedAddrId === 'new') && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     label="Full Name"
@@ -777,6 +778,7 @@ export const CheckoutPage = () => {
                     />
                   </div>
                 </div>
+                )}
 
                 <div className="pt-4 border-t border-brand-sand flex justify-end">
                   <Button
