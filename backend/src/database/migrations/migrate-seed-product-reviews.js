@@ -588,9 +588,10 @@ export async function runMigration() {
                 ? Math.round((allReviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviewCount) * 10) / 10
                 : product.rating;
 
-        product.reviewCount = reviewCount;
-        product.rating = avgRating;
-        await product.save();
+        await Product.updateOne(
+            { _id: product._id },
+            { $set: { reviewCount, rating: avgRating } }
+        );
         seededProducts += 1;
     }
 
