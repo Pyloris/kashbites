@@ -12,23 +12,23 @@ const SITE_URL = 'https://kashbites.com';
 const ROUTE_META = [
   {
     route: 'catalog',
-    title: 'Shop Kashmiri Dry Fruits Catalog | KashBites',
+    title: 'Shop Dryfruits Online: Mix, Combo & Gift Box | KashBites',
     description:
-      'Browse authentic Kashmiri Mamra almonds, snow-white walnut kernels, Ladakhi dried apricots, green raisins, pistachios, and royal dry fruit gift boxes.',
+      'Browse our complete dryfruits list: dryfruits mix, mixed dryfruits, dryfruits combo, dryfruits gift box, and Kashmir-origin dryfruits and nuts in airtight dryfruits packing.',
     canonical: `${SITE_URL}/catalog`,
   },
   {
     route: 'about',
-    title: 'Our Kashmir Heritage & Sourcing Story | KashBites',
+    title: 'Best Kashmiri Dryfruits Brand & Sourcing Story | KashBites',
     description:
-      'Learn how KashBites partners directly with Himalayan orchard growers in Kashmir to deliver lab-tested, preservative-free dry fruits across India.',
+      'Discover why KashBites is trusted as a best dryfruits brand. Direct Himalayan orchard sourcing, hygienic dryfruits packing, and lab-tested dryfruits and nuts delivered across India.',
     canonical: `${SITE_URL}/about`,
   },
   {
     route: 'contact',
-    title: 'Contact KashBites | Customer Support & Wholesale Inquiries',
+    title: 'Contact KashBites | Dryfruits Gift Box & Bulk Orders',
     description:
-      'Get in touch with KashBites for order support, corporate dry fruit gifting, bulk orders, or questions about our Kashmir-origin harvests.',
+      'Contact KashBites for dryfruits online order support, corporate dryfruits gift box inquiries, custom dryfruits box packing, and wholesale dryfruits combo orders.',
     canonical: `${SITE_URL}/contact`,
   },
   {

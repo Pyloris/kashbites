@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 
 const SITE_URL = 'https://kashbites.com';
-const DEFAULT_TITLE = 'KashBites - A Taste of Kashmir | Premium Dry Fruits';
+const DEFAULT_TITLE = 'KashBites - Best Kashmiri Dryfruits Brand | Buy Dryfruits Online';
 const DEFAULT_DESCRIPTION =
-  'Authentic Kashmir-origin dry fruits, walnuts, almonds, dried apricots, and signature gift hampers sourced directly from Himalayan growers.';
+  'Buy authentic Kashmir-origin dryfruits online from KashBites. Explore our dryfruits mix, dryfruits combo, dryfruits gift box, walnuts, Mamra almonds, and premium dryfruits and nuts in nitrogen-flushed packing.';
 
 function upsertMeta(attrName, attrValue, content) {
   if (!content) return;

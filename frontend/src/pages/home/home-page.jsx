@@ -63,8 +63,8 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
   return (
     <div className="bg-brand-canvas">
       <SeoHead
-        title="KashBites - A Taste of Kashmir | Premium Dry Fruits"
-        description="Authentic Kashmir-origin dry fruits, walnuts, almonds, dried apricots, and signature gift hampers sourced directly from Himalayan growers."
+        title="KashBites - Best Kashmiri Dryfruits Brand | Buy Dryfruits Online"
+        description="Buy authentic Kashmir-origin dryfruits online from KashBites. Explore our dryfruits mix, dryfruits combo, dryfruits gift box, walnuts, Mamra almonds, and premium dryfruits and nuts in nitrogen-flushed packing."
         path="/"
       />
       {/* 1. Hero Section */}
