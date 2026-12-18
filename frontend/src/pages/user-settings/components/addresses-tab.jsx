@@ -14,7 +14,7 @@ export const AddressesTab = ({
           Saved Delivery Addresses ({addresses.length})
         </h3>
         <p className="text-xs text-brand-text-muted">
-          Addresses used for 2-3 business day air delivery across India.
+          Addresses used for 3-15 business day air delivery across India.
         </p>
       </div>
 

@@ -15,7 +15,7 @@ const TRUST_ITEMS = [
   },
   {
     icon: Truck,
-    title: '2-3 day delivery',
+    title: '3-15 day delivery',
     subtitle: 'Standard Shipping',
   },
   {

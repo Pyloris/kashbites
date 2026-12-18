@@ -19,7 +19,7 @@ const JOURNEY_STEPS = [
   },
   {
     icon: Plane,
-    title: 'At your door in 2-3 days',
+    title: 'At your door in 3-15 days',
     description: 'Sent out by express air.',
   },
 ];

@@ -16,7 +16,7 @@ const DEFAULT_FAQS = [
   {
     question: 'How long does Standard Shipping take?',
     answer:
-      'Orders ship directly from Srinagar via Standard Shipping and typically arrive within 1–2 days in J&K, 2–3 days in metro cities, and 3–5 days across India.',
+      'Orders ship directly from Srinagar via Standard Shipping and typically arrive within 3–15 days across India.',
   },
   {
     question: 'What if I am not satisfied with the freshness or purity?',

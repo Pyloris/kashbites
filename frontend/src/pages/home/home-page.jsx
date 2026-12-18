@@ -9,16 +9,12 @@ import {
   HeroSectionV2,
   TrustSection,
   CategoryBar,
-  PromoStrip,
   ValuePacksSection,
   HomeTestimonials,
   HarvestNewsletter,
-  KashmirOriginStory,
 } from './components/index.js';
 import {
   ComparisonTable,
-  PurityGuaranteeBanner,
-  ProductFaq,
 } from '../product-detail/components/index.js';
 import { ProductCard } from '../../components/custom/index.js';
 import { Button } from '../../components/ui/index.js';
@@ -114,9 +110,6 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
         )}
       </section>
 
-      {/* 4. Promo & Value Strip */}
-      <PromoStrip />
-
       {/* 5. Buy More, Pay Less Value Packs (Emerald Banner) */}
       <ValuePacksSection products={randomProducts} onSelectProduct={handleSelectProduct} />
 
@@ -125,17 +118,8 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
         <ComparisonTable />
       </div>
 
-      {/* 7. Provenance & Harvest Heritage Story */}
-      <KashmirOriginStory />
-
       {/* 10. Top Customer Testimonials */}
       <HomeTestimonials />
-
-      {/* 11. Purity Guarantee Banner & FAQs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <PurityGuaranteeBanner />
-        <ProductFaq />
-      </div>
 
       {/* 12. Be First to the New Harvest */}
       <HarvestNewsletter />

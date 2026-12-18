@@ -10,9 +10,9 @@ export const HomeTestimonials = () => {
     return (
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-7 w-64 bg-brand-sand/50 rounded animate-pulse mb-6" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-4 -mx-4 px-4 scroll-px-4 sm:-mx-6 sm:px-6 sm:scroll-px-6 pb-2 md:mx-0 md:px-0 md:scroll-px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-44 rounded-2xl bg-white border border-brand-sand animate-pulse" />
+            <div key={n} className="shrink-0 w-[85%] sm:w-[68%] snap-start md:w-auto h-44 rounded-2xl bg-white border border-brand-sand animate-pulse" />
           ))}
         </div>
       </section>
@@ -34,14 +34,14 @@ export const HomeTestimonials = () => {
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-4 -mx-4 px-4 scroll-px-4 sm:-mx-6 sm:px-6 sm:scroll-px-6 pb-2 md:mx-0 md:px-0 md:scroll-px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible">
         {reviews.map((r, idx) => {
           const author = r.author || 'Verified Customer';
           const initial = author.trim().charAt(0).toUpperCase();
           return (
             <Card
               key={r._id || idx}
-              className="p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow"
+              className="shrink-0 w-[85%] sm:w-[68%] snap-start md:w-auto p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">

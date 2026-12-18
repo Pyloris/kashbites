@@ -6,7 +6,7 @@ export const TrustSection = () => {
   const { settings } = useSettings();
   const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 999);
   const currencySymbol = settings?.currencySymbol || '₹';
-  const estimatedDays = settings?.estimatedDeliveryDays || '2-3 business days';
+  const estimatedDays = (settings?.estimatedDeliveryDays || '3-15 business days').replace(/2[-–]3/g, '3-15');
 
   const TRUST_BAR_ITEMS = [
     {

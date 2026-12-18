@@ -8,7 +8,7 @@ export const DEFAULT_SITE_SETTINGS = {
     firstOrderDiscountPercent: 10,
     currency: 'INR',
     currencySymbol: appConfig.commerce?.currencySymbol || '₹',
-    estimatedDeliveryDays: '2-3 business days',
+    estimatedDeliveryDays: '3-15 business days',
 };
 
 const SettingsContext = createContext({
