@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "VITE_IS_LOCAL=true vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-seo-pages.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

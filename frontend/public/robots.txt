@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /profile
+Disallow: /settings
+Disallow: /api/
+
+Sitemap: https://kashbites.com/sitemap.xml

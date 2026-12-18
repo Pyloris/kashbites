@@ -1,5 +1,6 @@
 import React from 'react';
 import { Badge } from '../../components/ui/index.js';
+import { SeoHead } from '../../components/custom/SeoHead.jsx';
 import {
   AboutStory,
   AboutPillars,
@@ -9,6 +10,11 @@ import {
 export const AboutPage = () => {
   return (
     <div className="bg-brand-canvas min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        title="Our Kashmir Heritage & Sourcing Story | KashBites"
+        description="Learn how KashBites partners directly with Himalayan orchard growers in Kashmir to deliver lab-tested, preservative-free dry fruits across India."
+        path="/about"
+      />
       <div className="max-w-6xl mx-auto space-y-16">
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <Badge variant="gold" size="md">

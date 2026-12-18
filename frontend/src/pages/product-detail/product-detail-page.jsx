@@ -23,6 +23,7 @@ import {
   PackagingVideoModal,
 } from '../../components/custom/index.js';
 import { Button } from '../../components/ui/index.js';
+import { SeoHead } from '../../components/custom/SeoHead.jsx';
 import { ChevronLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -74,8 +75,45 @@ const ProductDetailContent = ({ product, onBack }) => {
         )
       : Number(product.rating || 5);
 
+  const productSlug = product.slug || product._id;
+  const seoTitle = `${product.name} | KashBites`;
+  const seoDescription =
+    (product.description || product.tagline || `${product.name} — authentic Kashmir-origin dry fruits from KashBites.`).slice(0, 158);
+  const reviewCount = reviews.length || Number(product.reviewCount || 0);
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: seoDescription,
+    image: product.images?.filter(Boolean) || [],
+    brand: { '@type': 'Brand', name: 'KashBites' },
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'INR',
+      price: unitPrice,
+      availability: product.inStock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      url: `https://kashbites.com/product/${productSlug}`,
+    },
+    ...(reviewCount > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: avgRating,
+            reviewCount,
+          },
+        }
+      : {}),
+  };
+
   return (
     <div className="bg-brand-canvas min-h-screen pb-16">
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        path={`/product/${productSlug}`}
+        image={product.images?.[0]}
+        jsonLd={productJsonLd}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-16 md:pb-0">
         <div id="buy" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-6">

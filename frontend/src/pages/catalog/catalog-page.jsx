@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetProductsQuery, useGetCategoriesQuery } from '../../services/products.api.js';
 import { CatalogHeader, CatalogGrid } from './components/index.js';
 import { Tabs, Select, Badge, Button } from '../../components/ui/index.js';
+import { SeoHead } from '../../components/custom/SeoHead.jsx';
 import { RefreshCw } from 'lucide-react';
 
 export const CatalogPage = () => {
@@ -79,6 +80,11 @@ export const CatalogPage = () => {
 
   return (
     <div className="bg-brand-canvas min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        title="Shop Kashmiri Dry Fruits Catalog | KashBites"
+        description="Browse authentic Kashmiri Mamra almonds, snow-white walnut kernels, Ladakhi dried apricots, green raisins, pistachios, and royal dry fruit gift boxes."
+        path="/catalog"
+      />
       <div className="max-w-7xl mx-auto space-y-8">
         <CatalogHeader
           searchQuery={searchQuery}

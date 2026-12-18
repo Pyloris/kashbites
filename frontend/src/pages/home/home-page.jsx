@@ -17,6 +17,7 @@ import {
   ComparisonTable,
 } from '../product-detail/components/index.js';
 import { ProductCard } from '../../components/custom/index.js';
+import { SeoHead } from '../../components/custom/SeoHead.jsx';
 import { Button } from '../../components/ui/index.js';
 
 export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) => {
@@ -61,6 +62,11 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
 
   return (
     <div className="bg-brand-canvas">
+      <SeoHead
+        title="KashBites - A Taste of Kashmir | Premium Dry Fruits"
+        description="Authentic Kashmir-origin dry fruits, walnuts, almonds, dried apricots, and signature gift hampers sourced directly from Himalayan growers."
+        path="/"
+      />
       {/* 1. Hero Section */}
       <HeroSectionV2
         onExplore={handleHeroExplore}

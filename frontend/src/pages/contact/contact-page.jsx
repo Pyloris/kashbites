@@ -1,5 +1,6 @@
 import React from 'react';
 import { SectionHeader } from '../../components/ui/index.js';
+import { SeoHead } from '../../components/custom/SeoHead.jsx';
 import {
   ContactChannels,
   ContactForm,
@@ -9,6 +10,11 @@ import {
 export const ContactPage = () => {
   return (
     <div className="bg-brand-canvas min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        title="Contact KashBites | Customer Support & Wholesale Inquiries"
+        description="Get in touch with KashBites for order support, corporate dry fruit gifting, bulk orders, or questions about our Kashmir-origin harvests."
+        path="/contact"
+      />
       <div className="max-w-6xl mx-auto space-y-12">
         <div className="text-center max-w-2xl mx-auto">
           <SectionHeader
