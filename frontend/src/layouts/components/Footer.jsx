@@ -25,7 +25,7 @@ export const Footer = ({ onNavigate, onOpenTracking }) => {
   return (
     <footer className="bg-brand-emerald-darker text-brand-sand-medium border-t border-brand-emerald/30 text-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
           {/* Col 1: Brand & Origin Story */}
           <div className="lg:col-span-2 space-y-4">
             <Logo variant="light" size="md" />
@@ -118,31 +118,7 @@ export const Footer = ({ onNavigate, onOpenTracking }) => {
                 </Link>
               </li>
             </ul>
-          </div>
-
-          {/* Col 4: Sourcing & Newsletter */}
-          <div>
-            <h4 className="font-serif-brand text-sm font-bold text-brand-text-light uppercase tracking-wider mb-3">
-              Harvest Updates
-            </h4>
-            <p className="text-[11px] text-brand-sand-light mb-3 leading-relaxed">
-              Subscribe for alerts when fresh autumn walnut & almond batches arrive in Srinagar.
-            </p>
-            <div className="space-y-2">
-              <input
-                type="email"
-                placeholder="Enter email address"
-                className="w-full text-xs p-2 rounded-lg bg-brand-emerald-dark border border-brand-emerald/50 text-white placeholder:text-brand-text-subtle outline-none focus:border-brand-gold"
-              />
-              <button
-                type="button"
-                onClick={() => alert('Thank you for subscribing to KashBites harvest alerts!')}
-                className="w-full py-2 bg-brand-gold hover:bg-brand-gold-light text-brand-emerald-darker font-bold rounded-lg text-xs transition-colors cursor-pointer"
-              >
-                Join Harvest List
-              </button>
             </div>
-          </div>
         </div>
 
         {/* Bottom Bar */}

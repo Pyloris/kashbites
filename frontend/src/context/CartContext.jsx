@@ -38,6 +38,7 @@ export const CartProvider = ({ children }) => {
     const [couponCode, setCouponCode] = useState('');
     const [discountPercent, setDiscountPercent] = useState(0);
     const [flatDiscount, setFlatDiscount] = useState(0);
+    const [maxDiscountAmount, setMaxDiscountAmount] = useState(null);
 
     useEffect(() => {
         try {
@@ -179,7 +180,7 @@ export const CartProvider = ({ children }) => {
 
     const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
-    const applyCoupon = async (code) => {
+    const applyCoupon = async (code, { email, phone } = {}) => {
         const trimmed = String(code || '').trim().toUpperCase();
         if (!trimmed) {
             return { success: false, message: 'Please enter a promo code.' };
@@ -192,6 +193,8 @@ export const CartProvider = ({ children }) => {
             const res = await validateCouponMutation({
                 code: trimmed,
                 subtotal: currentCheckoutSubtotal,
+                email: email || undefined,
+                phone: phone || undefined,
             }).unwrap();
 
             if (res.success && res.data) {
@@ -199,9 +202,13 @@ export const CartProvider = ({ children }) => {
                 if (res.data.discountType === 'FLAT') {
                     setFlatDiscount(Number(res.data.discountValue));
                     setDiscountPercent(0);
+                    setMaxDiscountAmount(null);
                 } else {
                     setDiscountPercent(Number(res.data.discountValue) / 100);
                     setFlatDiscount(0);
+                    setMaxDiscountAmount(
+                        res.data.maxDiscountAmount ? Number(res.data.maxDiscountAmount) : null
+                    );
                 }
                 return { success: true, coupon: res.data };
             }
@@ -218,11 +225,16 @@ export const CartProvider = ({ children }) => {
         setCouponCode('');
         setDiscountPercent(0);
         setFlatDiscount(0);
+        setMaxDiscountAmount(null);
     };
 
+    const rawPercentDiscount = Math.round(subtotal * discountPercent);
+    const cappedPercentDiscount = maxDiscountAmount
+        ? Math.min(rawPercentDiscount, maxDiscountAmount)
+        : rawPercentDiscount;
     const discount = flatDiscount > 0
         ? Math.min(flatDiscount, subtotal)
-        : Math.round(subtotal * discountPercent);
+        : Math.min(cappedPercentDiscount, subtotal);
 
     const shippingFee = subtotal === 0 || subtotal >= freeShippingThreshold ? 0 : standardShippingFee;
     const total = Math.max(0, subtotal - discount + shippingFee);
@@ -273,9 +285,13 @@ export const CartProvider = ({ children }) => {
      */
     const checkoutItems = checkoutSource === 'buy_now' && buyNowItem ? [buyNowItem] : items;
     const checkoutSubtotal = checkoutItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const rawCheckoutPercentDiscount = Math.round(checkoutSubtotal * discountPercent);
+    const cappedCheckoutPercentDiscount = maxDiscountAmount
+        ? Math.min(rawCheckoutPercentDiscount, maxDiscountAmount)
+        : rawCheckoutPercentDiscount;
     const checkoutDiscount = flatDiscount > 0
         ? Math.min(flatDiscount, checkoutSubtotal)
-        : Math.round(checkoutSubtotal * discountPercent);
+        : Math.min(cappedCheckoutPercentDiscount, checkoutSubtotal);
     const checkoutShippingFee = checkoutSubtotal === 0 || checkoutSubtotal >= freeShippingThreshold ? 0 : standardShippingFee;
     const checkoutTotal = Math.max(0, checkoutSubtotal - checkoutDiscount + checkoutShippingFee);
 

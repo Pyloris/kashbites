@@ -228,4 +228,34 @@ const adminAccountIpFailLimiter = createRateLimiter({
 
 export const adminLoginRateLimiter = [adminIpLimiter, adminAccountIpFailLimiter];
 
+/**
+ * Rate limiter for coupon validation to prevent brute-forcing promo codes:
+ * 1. Global IP ceiling (max 20 attempts per 15 min per IP)
+ * 2. Per-actor ceiling (max 10 attempts per 10 min per authenticated user or IP)
+ */
+const couponIpLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    keyPrefix: 'rl:coupon-validate:ip',
+    keyGenerator: (req) => getClientIp(req),
+    message: 'Too many coupon attempts from this IP address. Please wait a few minutes and try again.',
+});
+
+const couponActorLimiter = createRateLimiter({
+    windowMs: 10 * 60 * 1000,
+    max: 10,
+    keyPrefix: 'rl:coupon-validate:actor',
+    keyGenerator: (req) => {
+        if (req.user?.id) return `user:${req.user.id}`;
+        const ip = getClientIp(req);
+        const email = typeof req.body?.email === 'string'
+            ? req.body.email.trim().toLowerCase().slice(0, 100)
+            : '';
+        return email ? `${ip}:${email}` : ip;
+    },
+    message: 'You are trying coupon codes too frequently. Please wait a few minutes before trying again.',
+});
+
+export const couponValidateRateLimiter = [couponIpLimiter, couponActorLimiter];
+
 export default createRateLimiter;

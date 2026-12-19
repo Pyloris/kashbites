@@ -23,6 +23,7 @@ const OrderSchema = new Schema({
         pincode: { type: String, required: true },
     },
     customerId: { type: String },
+    couponCode: { type: String, uppercase: true, default: '' },
     customerEmail: { type: String },
     customerPhone: { type: String },
     paymentMethod: { type: String, enum: ['COD', 'UPI', 'CARD', 'ONLINE'], default: 'COD' },

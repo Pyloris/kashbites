@@ -6,6 +6,7 @@ export { AdminCouponsPage } from './coupons/AdminCouponsPage.jsx';
 export { AdminOrdersPage } from './orders/AdminOrdersPage.jsx';
 export { AdminUsersPage } from './users/AdminUsersPage.jsx';
 export { AdminReviewsPage } from './reviews/AdminReviewsPage.jsx';
+export { AdminReelsPage } from './reels/AdminReelsPage.jsx';
 export { AdminLeadsPage } from './leads/AdminLeadsPage.jsx';
 export { AdminWebhooksPage } from './webhooks/AdminWebhooksPage.jsx';
 export { AdminAuthProvider, useAdminAuth } from './context/AdminAuthContext.jsx';

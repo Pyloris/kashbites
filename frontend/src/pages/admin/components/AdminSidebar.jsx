@@ -10,6 +10,7 @@ import {
   UserCheck,
   Truck,
   Star,
+  Film,
   Store,
   LogOut,
   ShieldCheck,
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { to: '/admin/orders', label: 'Orders & Fulfillment', icon: ShoppingBag },
   { to: '/admin/users', label: 'Customer Accounts', icon: Users },
   { to: '/admin/reviews', label: 'Customer Reviews', icon: Star },
+  { to: '/admin/reels', label: 'Customer Reels', icon: Film },
   { to: '/admin/webhooks', label: 'Shipping Webhooks', icon: Truck },
 ];
 

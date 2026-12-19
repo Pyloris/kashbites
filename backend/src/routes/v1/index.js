@@ -7,6 +7,7 @@ import mediaRoutes from './media.routes.js';
 import adminRoutes from './admin.routes.js';
 import prelaunchRoutes from './prelaunch.routes.js';
 import seoRoutes from './seo.routes.js';
+import reelRoutes from './reel.routes.js';
 
 const router = express.Router();
 
@@ -18,5 +19,6 @@ router.use('/media', mediaRoutes);
 router.use('/admin', adminRoutes);
 router.use('/prelaunch', prelaunchRoutes);
 router.use('/seo', seoRoutes);
+router.use('/reels', reelRoutes);
 
 export default router;

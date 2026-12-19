@@ -12,6 +12,11 @@ const CouponSchema = new Schema({
     purchaseVariantId: { type: String },
     expiryDate: { type: String, required: true },
     usageCount: { type: Number, default: 0 },
+    maxUsagePerUser: { type: Number, default: 1 },
+    maxTotalUsage: { type: Number },
+    usedByUserIds: [{ type: String }],
+    usedByEmails: [{ type: String, lowercase: true }],
+    usedByPhones: [{ type: String }],
 }, { timestamps: true });
 
 export const Coupon = mongoose.models.Coupon || mongoose.model('Coupon', CouponSchema);

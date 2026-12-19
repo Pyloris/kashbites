@@ -32,7 +32,7 @@ const baseQueryWithAuthCheck = async (args, api, extraOptions) => {
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithAuthCheck,
-  tagTypes: ['Product', 'Category', 'Order', 'User', 'Review'],
+  tagTypes: ['Product', 'Category', 'Order', 'User', 'Review', 'Reel'],
   endpoints: () => ({}),
 });
 

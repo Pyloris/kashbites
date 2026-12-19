@@ -40,30 +40,165 @@ const getRazorpayClient = () => {
 
 export class OrderService {
     /**
-     * Calculate discount for a coupon code on given subtotal
+     * Normalize phone numbers for consistent deduplication (keeps last 10 digits for Indian numbers)
      */
-    static calculateCouponDiscount(code, subtotal) {
-        if (!code) return 0;
+    static normalizePhone(phone) {
+        if (!phone) return '';
+        const digits = String(phone).replace(/\D/g, '');
+        if (!digits) return '';
+        return digits.length > 10 ? digits.slice(-10) : digits;
+    }
+
+    static normalizeEmail(email) {
+        if (!email) return '';
+        return String(email).trim().toLowerCase();
+    }
+
+    /**
+     * Look up coupon in MongoDB first, falling back to in-memory couponsStore.
+     */
+    static async findCouponByCode(code) {
+        if (!code) return null;
         const trimmed = String(code).trim().toUpperCase();
-        const coupon = couponsStore.find((c) => c.code === trimmed && c.isActive);
-        if (!coupon) return 0;
-        if (subtotal < coupon.minOrderAmount) return 0;
+        if (!trimmed) return null;
+
+        if (mongoose.connection.readyState === 1) {
+            const dbCoupon = await Coupon.findOne({ code: trimmed }).lean();
+            if (dbCoupon) return dbCoupon;
+        }
+
+        return couponsStore.find((c) => c.code === trimmed) || null;
+    }
+
+    /**
+     * Compute discount amount from a coupon document and subtotal.
+     */
+    static computeCouponDiscount(coupon, subtotal) {
+        if (!coupon || !coupon.isActive || coupon.isInternal) return 0;
+        const safeSubtotal = Number(subtotal || 0);
+        if (safeSubtotal <= 0 || safeSubtotal < Number(coupon.minOrderAmount || 0)) return 0;
 
         if (coupon.expiryDate && new Date(coupon.expiryDate).getTime() < Date.now()) {
+            return 0;
+        }
+        if (coupon.maxTotalUsage && Number(coupon.usageCount || 0) >= Number(coupon.maxTotalUsage)) {
             return 0;
         }
 
         let discount = 0;
         if (coupon.discountType === 'PERCENTAGE') {
-            discount = Math.round((subtotal * coupon.discountValue) / 100);
-            if (coupon.maxDiscountAmount && discount > coupon.maxDiscountAmount) {
-                discount = coupon.maxDiscountAmount;
+            discount = Math.round((safeSubtotal * Number(coupon.discountValue || 0)) / 100);
+            if (coupon.maxDiscountAmount && discount > Number(coupon.maxDiscountAmount)) {
+                discount = Number(coupon.maxDiscountAmount);
             }
         } else {
-            discount = coupon.discountValue;
+            discount = Number(coupon.discountValue || 0);
         }
 
-        return Math.min(discount, subtotal);
+        return Math.min(Math.max(0, discount), safeSubtotal);
+    }
+
+    /**
+     * Calculate discount for a coupon code on given subtotal (sync helper for backward compat)
+     */
+    static calculateCouponDiscount(code, subtotal) {
+        if (!code) return 0;
+        const trimmed = String(code).trim().toUpperCase();
+        const coupon = couponsStore.find((c) => c.code === trimmed && c.isActive);
+        return OrderService.computeCouponDiscount(coupon, subtotal);
+    }
+
+    /**
+     * Check whether a user (by userId, email, or phone) has already redeemed this coupon.
+     */
+    static async hasUserUsedCoupon({ coupon, userId = null, email = null, phone = null }) {
+        if (!coupon || !coupon.code) return false;
+        const normUserId = userId ? String(userId).trim() : '';
+        const normEmail = OrderService.normalizeEmail(email);
+        const normPhone = OrderService.normalizePhone(phone);
+
+        if (!normUserId && !normEmail && !normPhone) return false;
+
+        // 1. Check tracked redemption arrays on the coupon document
+        const usedUserIds = Array.isArray(coupon.usedByUserIds) ? coupon.usedByUserIds.map(String) : [];
+        const usedEmails = Array.isArray(coupon.usedByEmails)
+            ? coupon.usedByEmails.map((e) => OrderService.normalizeEmail(e))
+            : [];
+        const usedPhones = Array.isArray(coupon.usedByPhones)
+            ? coupon.usedByPhones.map((p) => OrderService.normalizePhone(p))
+            : [];
+
+        if (normUserId && usedUserIds.includes(normUserId)) return true;
+        if (normEmail && usedEmails.includes(normEmail)) return true;
+        if (normPhone && usedPhones.includes(normPhone)) return true;
+
+        // 2. Check non-cancelled orders in MongoDB (covers legacy orders before arrays existed)
+        if (mongoose.connection.readyState === 1) {
+            const actorConditions = [];
+            if (normUserId) actorConditions.push({ customerId: normUserId });
+            if (normEmail) actorConditions.push({ 'shippingAddress.email': new RegExp(`^${normEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') });
+            if (normPhone) actorConditions.push({ 'shippingAddress.phone': new RegExp(`${normPhone}$`) });
+
+            if (actorConditions.length > 0) {
+                const existingOrder = await Order.findOne({
+                    couponCode: coupon.code,
+                    orderStatus: { $ne: 'Cancelled' },
+                    $or: actorConditions,
+                }).select('_id').lean();
+                if (existingOrder) return true;
+            }
+        } else {
+            const existingMem = ordersStore.find((o) => {
+                if (String(o.couponCode || '').toUpperCase() !== coupon.code) return false;
+                if (o.orderStatus === 'Cancelled') return false;
+                if (normUserId && String(o.customerId || '') === normUserId) return true;
+                if (normEmail && OrderService.normalizeEmail(o.shippingAddress?.email) === normEmail) return true;
+                if (normPhone && OrderService.normalizePhone(o.shippingAddress?.phone) === normPhone) return true;
+                return false;
+            });
+            if (existingMem) return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Atomically record coupon redemption for deduplication and usage stats.
+     */
+    static async recordCouponRedemption({ code, userId = null, email = null, phone = null }) {
+        if (!code) return;
+        const trimmed = String(code).trim().toUpperCase();
+        const normUserId = userId ? String(userId).trim() : '';
+        const normEmail = OrderService.normalizeEmail(email);
+        const normPhone = OrderService.normalizePhone(phone);
+
+        if (mongoose.connection.readyState === 1) {
+            const addToSet = {};
+            if (normUserId) addToSet.usedByUserIds = normUserId;
+            if (normEmail) addToSet.usedByEmails = normEmail;
+            if (normPhone) addToSet.usedByPhones = normPhone;
+
+            const updateOps = { $inc: { usageCount: 1 } };
+            if (Object.keys(addToSet).length > 0) {
+                updateOps.$addToSet = addToSet;
+            }
+
+            await Coupon.updateOne({ code: trimmed }, updateOps).catch(() => {});
+        }
+
+        const memCoupon = couponsStore.find((c) => c.code === trimmed);
+        if (memCoupon) {
+            memCoupon.usageCount = Number(memCoupon.usageCount || 0) + 1;
+            if (normUserId) {
+                memCoupon.usedByUserIds = Array.from(new Set([...(memCoupon.usedByUserIds || []), normUserId]));
+            }
+            if (normEmail) {
+                memCoupon.usedByEmails = Array.from(new Set([...(memCoupon.usedByEmails || []), normEmail]));
+            }
+            if (normPhone) {
+                memCoupon.usedByPhones = Array.from(new Set([...(memCoupon.usedByPhones || []), normPhone]));
+            }
+        }
     }
 
     /**
@@ -77,25 +212,33 @@ export class OrderService {
     }
 
     /**
-     * Validate coupon code against subtotal
+     * Validate coupon code against subtotal and user deduplication.
      */
-    static async validateCoupon({ code, subtotal = 1000 }) {
+    static async validateCoupon({ code, subtotal = 1000, userId = null, email = null, phone = null }) {
         if (!code) {
             throw ApiError.badRequest('Coupon code is required');
         }
         const trimmed = String(code).trim().toUpperCase();
-        const coupon = couponsStore.find((c) => c.code === trimmed);
-        if (!coupon || !coupon.isActive) {
+        const coupon = await OrderService.findCouponByCode(trimmed);
+        if (!coupon || !coupon.isActive || coupon.isInternal) {
             throw ApiError.notFound('Invalid or inactive coupon code');
         }
         if (coupon.expiryDate && new Date(coupon.expiryDate).getTime() < Date.now()) {
             throw ApiError.badRequest('This coupon has expired');
         }
-        if (Number(subtotal) < coupon.minOrderAmount) {
+        if (coupon.maxTotalUsage && Number(coupon.usageCount || 0) >= Number(coupon.maxTotalUsage)) {
+            throw ApiError.badRequest('This coupon has reached its maximum usage limit');
+        }
+        if (Number(subtotal) < Number(coupon.minOrderAmount || 0)) {
             throw ApiError.badRequest(`Minimum order of ₹${coupon.minOrderAmount} required for ${coupon.code}`);
         }
 
-        const discountAmount = OrderService.calculateCouponDiscount(trimmed, Number(subtotal));
+        const alreadyUsed = await OrderService.hasUserUsedCoupon({ coupon, userId, email, phone });
+        if (alreadyUsed) {
+            throw ApiError.badRequest(`You have already used coupon code ${coupon.code}. Each coupon can only be used once per customer.`);
+        }
+
+        const discountAmount = OrderService.computeCouponDiscount(coupon, Number(subtotal));
 
         return {
             code: coupon.code,
@@ -429,14 +572,30 @@ export class OrderService {
             createIfNotFound: true,
         });
 
-        // 3. Server-side discount calculation (no 5% online discount for COD)
-        const discount = OrderService.calculateCouponDiscount(couponCode, subtotal);
+        // 3. Server-side coupon validation & deduplication (no 5% online discount for COD)
+        let discount = 0;
+        let appliedCouponCode = '';
+        if (couponCode && String(couponCode).trim()) {
+            const validatedCoupon = await OrderService.validateCoupon({
+                code: couponCode,
+                subtotal,
+                userId: customer?._id ? String(customer._id) : authenticatedUserId,
+                email: shippingAddress.email || customer?.email,
+                phone: shippingAddress.phone,
+            });
+            discount = validatedCoupon.discountAmount;
+            appliedCouponCode = validatedCoupon.code;
+        }
         const onlineDiscount = 0;
         const total = Math.max(0, subtotal + shippingFee - discount);
 
-        if (couponCode && discount > 0) {
-            const usedCoupon = couponsStore.find((c) => c.code === String(couponCode).trim().toUpperCase());
-            if (usedCoupon) usedCoupon.usageCount += 1;
+        if (appliedCouponCode && discount > 0) {
+            await OrderService.recordCouponRedemption({
+                code: appliedCouponCode,
+                userId: customer?._id ? String(customer._id) : authenticatedUserId,
+                email: shippingAddress.email || customer?.email,
+                phone: shippingAddress.phone,
+            });
         }
 
         const finalPaymentMethod = 'COD';
@@ -445,6 +604,7 @@ export class OrderService {
         const orderNumber = `KB-${Math.floor(10000 + Math.random() * 90000)}`;
         const newOrder = {
             orderNumber,
+            couponCode: appliedCouponCode,
             items: validatedItems,
             shippingAddress: {
                 fullName: shippingAddress.fullName,
@@ -549,8 +709,20 @@ export class OrderService {
             createIfNotFound: false,
         });
 
-        // 3. Calculate coupon discount + 5% online payment discount server-side
-        const discount = OrderService.calculateCouponDiscount(couponCode, subtotal);
+        // 3. Server-side coupon validation, deduplication + 5% online payment discount
+        let discount = 0;
+        let appliedCouponCode = '';
+        if (couponCode && String(couponCode).trim()) {
+            const validatedCoupon = await OrderService.validateCoupon({
+                code: couponCode,
+                subtotal,
+                userId: customer?._id ? String(customer._id) : authenticatedUserId,
+                email: shippingAddress.email || customer?.email,
+                phone: shippingAddress.phone,
+            });
+            discount = validatedCoupon.discountAmount;
+            appliedCouponCode = validatedCoupon.code;
+        }
         const onlineDiscount = OrderService.calculateOnlinePaymentDiscount({
             subtotal,
             couponDiscount: discount,
@@ -616,7 +788,7 @@ export class OrderService {
             discount,
             onlineDiscount,
             total,
-            couponCode: couponCode || '',
+            couponCode: appliedCouponCode,
             source: source || 'cart',
             status: 'pending',
             expiresAt,
@@ -711,6 +883,7 @@ export class OrderService {
             razorpayPaymentId: razorpayPaymentId || tempOrder.razorpayPaymentId,
             razorpaySignature: razorpaySignature || tempOrder.razorpaySignature,
             temporaryOrderId: tempOrder.temporaryOrderId,
+            couponCode: tempOrder.couponCode || '',
             checkoutSource: tempOrder.source || 'cart',
             statusHistory: [
                 {
@@ -728,10 +901,14 @@ export class OrderService {
             createdAt: new Date().toISOString(),
         };
 
-        // Increment coupon count if coupon was applied
+        // Record coupon redemption if coupon was applied
         if (tempOrder.couponCode && tempOrder.discount > 0) {
-            const usedCoupon = couponsStore.find((c) => c.code === String(tempOrder.couponCode).trim().toUpperCase());
-            if (usedCoupon) usedCoupon.usageCount += 1;
+            await OrderService.recordCouponRedemption({
+                code: tempOrder.couponCode,
+                userId: tempOrder.customerId || null,
+                email: tempOrder.shippingAddress?.email || null,
+                phone: tempOrder.shippingAddress?.phone || null,
+            });
         }
 
         // Dispatch outbound webhook for logistics

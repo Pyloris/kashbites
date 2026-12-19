@@ -27,6 +27,9 @@ import {
   ArrowRight,
   Check,
   Plus,
+  Tag,
+  X,
+  Loader2,
 } from 'lucide-react';
 
 const loadRazorpayScript = () => {
@@ -82,10 +85,17 @@ export const CheckoutPage = () => {
     checkoutShippingFee,
     checkoutTotal,
     couponCode,
+    applyCoupon,
+    removeCoupon,
     handleCheckoutSuccess,
   } = useCart();
 
   const { user, checkoutGuest } = useAuth();
+
+  const [couponInput, setCouponInput] = useState(couponCode || '');
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState('');
+  const [couponSuccess, setCouponSuccess] = useState('');
 
   const { data: freshUser, isFetching: isFetchingUser } = useGetMeQuery(undefined, {
     skip: !user,
@@ -1118,6 +1128,98 @@ export const CheckoutPage = () => {
                       </div>
                     </div>
                   ))}
+                </div>
+
+                <div className="pt-3 border-t border-brand-sand space-y-2">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-brand-text-muted flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-brand-emerald" />
+                    <span>Coupon Code</span>
+                  </label>
+
+                  {couponCode ? (
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-brand-emerald-tint/60 border border-brand-emerald/30 text-xs">
+                      <div className="min-w-0">
+                        <span className="font-mono font-bold text-brand-emerald">{couponCode}</span>
+                        <span className="text-brand-text-muted ml-1.5">applied</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeCoupon();
+                          setCouponInput('');
+                          setCouponError('');
+                          setCouponSuccess('');
+                        }}
+                        aria-label="Remove coupon"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 hover:underline cursor-pointer shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => {
+                          setCouponInput(e.target.value.toUpperCase());
+                          if (couponError) setCouponError('');
+                        }}
+                        onKeyDown={async (e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (!couponInput.trim() || couponLoading) return;
+                            setCouponLoading(true);
+                            setCouponError('');
+                            setCouponSuccess('');
+                            const res = await applyCoupon(couponInput.trim(), {
+                              email: address.email || activeUser?.email,
+                              phone: address.phone || activeUser?.phone,
+                            });
+                            setCouponLoading(false);
+                            if (res?.success) {
+                              setCouponSuccess(`Coupon ${res.coupon?.code || couponInput.trim()} applied!`);
+                            } else {
+                              setCouponError(res?.message || 'Invalid coupon code.');
+                            }
+                          }
+                        }}
+                        placeholder="Enter code (e.g. FIRST10)"
+                        className="flex-1 min-w-0 text-xs uppercase font-mono px-3 py-2 rounded-xl border border-brand-sand bg-brand-canvas focus:outline-none focus:border-brand-emerald"
+                      />
+                      <button
+                        type="button"
+                        disabled={couponLoading || !couponInput.trim()}
+                        onClick={async () => {
+                          setCouponLoading(true);
+                          setCouponError('');
+                          setCouponSuccess('');
+                          const res = await applyCoupon(couponInput.trim(), {
+                            email: address.email || activeUser?.email,
+                            phone: address.phone || activeUser?.phone,
+                          });
+                          setCouponLoading(false);
+                          if (res?.success) {
+                            setCouponSuccess(`Coupon ${res.coupon?.code || couponInput.trim()} applied!`);
+                          } else {
+                            setCouponError(res?.message || 'Invalid coupon code.');
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl text-xs font-bold bg-brand-emerald text-white hover:bg-brand-emerald-dark disabled:opacity-50 transition-colors cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+                      >
+                        {couponLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                        Apply
+                      </button>
+                    </div>
+                  )}
+
+                  {couponError && (
+                    <p className="text-[11px] text-red-600 font-medium">{couponError}</p>
+                  )}
+                  {couponSuccess && !couponError && (
+                    <p className="text-[11px] text-brand-emerald font-medium">{couponSuccess}</p>
+                  )}
                 </div>
 
                 <div className="pt-3 border-t border-brand-sand space-y-2 text-xs">

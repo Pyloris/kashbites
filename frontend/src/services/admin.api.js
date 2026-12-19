@@ -510,5 +510,12 @@ adminApi.updateReview = (id, data) =>
   adminFetch(`/admin/reviews/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 adminApi.deleteReview = (id) =>
   adminFetch(`/admin/reviews/${id}`, { method: 'DELETE' });
+adminApi.getReels = () => adminFetch('/admin/reels');
+adminApi.createReel = (data) =>
+  adminFetch('/admin/reels', { method: 'POST', body: JSON.stringify(data) });
+adminApi.updateReel = (id, data) =>
+  adminFetch(`/admin/reels/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+adminApi.deleteReel = (id) =>
+  adminFetch(`/admin/reels/${id}`, { method: 'DELETE' });
 
 export default adminApi;

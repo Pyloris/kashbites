@@ -25,6 +25,7 @@ import {
   AdminOrdersPage,
   AdminUsersPage,
   AdminReviewsPage,
+  AdminReelsPage,
   AdminLeadsPage,
   AdminWebhooksPage,
   AdminAuthProvider,
@@ -153,6 +154,10 @@ export const routes = [
       {
         path: 'reviews',
         element: <AdminReviewsPage />,
+      },
+      {
+        path: 'reels',
+        element: <AdminReelsPage />,
       },
       {
         path: 'webhooks',

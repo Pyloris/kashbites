@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { AdminController } from '../../controllers/admin.controller.js';
 import { PrelaunchController } from '../../controllers/prelaunch.controller.js';
+import { ReelController } from '../../controllers/reel.controller.js';
 import { auth } from '../../middleware/auth/index.js';
 import { adminLoginRateLimiter } from '../../middleware/rate-limit.js';
 
@@ -63,6 +64,12 @@ router.patch('/leads/:id/status', adminAuth, PrelaunchController.updateLeadStatu
 router.get('/reviews', adminAuth, AdminController.adminGetReviews);
 router.put('/reviews/:id', adminAuth, AdminController.adminUpdateReview);
 router.delete('/reviews/:id', adminAuth, AdminController.adminDeleteReview);
+
+// 11. Customer Reels Management
+router.get('/reels', adminAuth, ReelController.adminGetReels);
+router.post('/reels', adminAuth, ReelController.adminCreateReel);
+router.put('/reels/:id', adminAuth, ReelController.adminUpdateReel);
+router.delete('/reels/:id', adminAuth, ReelController.adminDeleteReel);
 router.delete('/leads/:id', adminAuth, PrelaunchController.deleteLead);
 
 // 10. Global Site Settings

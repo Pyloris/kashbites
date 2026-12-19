@@ -10,14 +10,11 @@ import {
   TrustSection,
   CategoryBar,
   ValuePacksSection,
-  HomeTestimonials,
   HarvestNewsletter,
 } from './components/index.js';
-import {
-  ComparisonTable,
-} from '../product-detail/components/index.js';
 import { ProductCard } from '../../components/custom/index.js';
 import { SeoHead } from '../../components/custom/SeoHead.jsx';
+import { ReelsSection } from './components/reels-section.jsx';
 import { Button } from '../../components/ui/index.js';
 
 export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) => {
@@ -119,13 +116,8 @@ export const HomePage = ({ onSelectProduct, onNavigateToCatalog, searchQuery }) 
       {/* 5. Buy More, Pay Less Value Packs (Emerald Banner) */}
       <ValuePacksSection products={randomProducts} onSelectProduct={handleSelectProduct} />
 
-      {/* 6. Why People Switch to KashBites */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ComparisonTable />
-      </div>
-
-      {/* 10. Top Customer Testimonials */}
-      <HomeTestimonials />
+      {/* 5b. Customer Reels */}
+      <ReelsSection />
 
       {/* 12. Be First to the New Harvest */}
       <HarvestNewsletter />

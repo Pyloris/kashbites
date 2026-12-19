@@ -7,8 +7,14 @@ export class OrderController {
      * Validate coupon code against subtotal
      */
     static validateCoupon = catchError(async (req, res) => {
-        const { code, subtotal = 1000 } = req.body;
-        const result = await OrderService.validateCoupon({ code, subtotal });
+        const { code, subtotal = 1000, email, phone } = req.body;
+        const result = await OrderService.validateCoupon({
+            code,
+            subtotal,
+            userId: req.user?.id || null,
+            email: email || req.user?.email || null,
+            phone: phone || null,
+        });
         return ApiResponse.success(res, result, 'Coupon validated successfully');
     });
 

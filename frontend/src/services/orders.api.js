@@ -108,10 +108,10 @@ export const ordersApi = baseApi.injectEndpoints({
     }),
 
     validateCoupon: builder.mutation({
-      query: ({ code, subtotal }) => ({
+      query: ({ code, subtotal, email, phone }) => ({
         url: '/coupons/validate',
         method: 'POST',
-        body: { code, subtotal },
+        body: { code, subtotal, email, phone },
       }),
     }),
   }),
