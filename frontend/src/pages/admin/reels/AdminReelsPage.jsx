@@ -16,7 +16,6 @@ import {
 import { adminApi } from '../../../services/admin.api.js';
 import { AdminHeader } from '../components/AdminHeader.jsx';
 
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 export const AdminReelsPage = () => {
@@ -122,11 +121,6 @@ export const AdminReelsPage = () => {
     setModalError('');
     if (!file.type.startsWith('video/')) {
       setModalError('Please select a valid video file (MP4, WebM, MOV).');
-      e.target.value = '';
-      return;
-    }
-    if (file.size > MAX_VIDEO_BYTES) {
-      setModalError(`"${file.name}" exceeds the 50MB video limit.`);
       e.target.value = '';
       return;
     }
@@ -525,7 +519,7 @@ export const AdminReelsPage = () => {
               {/* Video Upload */}
               <div className="space-y-2">
                 <label className="text-[11px] font-bold text-brand-text-muted block">
-                  Reel Video * (MP4 / WebM / MOV, max 50MB)
+                  Reel Video * (MP4 / WebM / MOV)
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-brand-canvas hover:bg-brand-sand-light text-brand-emerald rounded-xl text-xs font-semibold cursor-pointer border border-brand-gold/40">
