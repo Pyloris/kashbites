@@ -221,7 +221,7 @@ export class ProductService {
     }
 
     /**
-     * Estimate Air Express delivery window for a 6-digit Indian PIN code
+     * Estimate standard delivery window for a 6-digit Indian PIN code
      */
     static async estimateDelivery({ pincode }) {
         const cleanPin = String(pincode || '').trim();
@@ -229,14 +229,7 @@ export class ProductService {
             throw ApiError.badRequest('Please enter a valid 6-digit Indian PIN code');
         }
 
-        const prefix2 = cleanPin.slice(0, 2);
-        const metroPrefixes = new Set(['11', '12', '20', '40', '41', '50', '56', '60', '70']);
-        let estimatedDays = '3–5 business days';
-        if (prefix2 === '19' || prefix2 === '18') {
-            estimatedDays = '1–2 business days';
-        } else if (metroPrefixes.has(prefix2)) {
-            estimatedDays = '2–3 business days';
-        }
+        const estimatedDays = '3–15 days';
 
         return {
             serviceable: true,
@@ -244,7 +237,7 @@ export class ProductService {
             estimatedDays,
             courier: 'Standard Shipping from Srinagar',
             codAvailable: true,
-            message: `Estimated delivery in ${estimatedDays} via Standard Shipping from Srinagar · COD available`,
+            message: `Estimated delivery in ${estimatedDays} via Standard Delivery · COD available`,
         };
     }
 }
