@@ -1,7 +1,13 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
+import sharp from 'sharp';
 import { Product } from '../../database/models/products.model.js';
 import { productsStore } from '../../data/store.js';
+import {
+    MINIO_BUCKET,
+    getObjectBufferFromMinIO,
+    getFallbackMediaObject,
+} from '../../config/minio.js';
 
 const router = Router();
 
@@ -30,11 +36,39 @@ const stripHtml = (str = '') =>
         .replace(/\s+/g, ' ')
         .trim();
 
+const SITE_HOST_RE = /^http:\/\/((?:www\.)?kashbites\.com)(\/|$)/i;
+const ALLOWED_KEY_PREFIX_RE = /^(products|reviews|reels)\//;
+
 const toAbsoluteUrl = (url = '') => {
     const trimmed = String(url || '').trim();
     if (!trimmed) return '';
-    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^https?:\/\//i.test(trimmed)) {
+        return trimmed.replace(SITE_HOST_RE, 'https://$1$2');
+    }
     return `${SITE_URL}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
+};
+
+const extractMinioObjectKey = (url = '') => {
+    const marker = `/${MINIO_BUCKET}/`;
+    const idx = url.indexOf(marker);
+    if (idx === -1) return '';
+    const key = decodeURIComponent(url.slice(idx + marker.length).split('?')[0].split('#')[0]);
+    if (!key || key.includes('..') || !ALLOWED_KEY_PREFIX_RE.test(key)) return '';
+    return key;
+};
+
+/**
+ * Meta Catalog / Pixel reliably fetches HTTPS JPEG/PNG images and frequently rejects WebP or HTTP URLs.
+ * Rewrites MinIO WebP image URLs to a cached HTTPS JPEG conversion endpoint.
+ */
+const toMetaImageUrl = (url = '') => {
+    const absolute = toAbsoluteUrl(url);
+    if (!absolute) return '';
+    const isWebp = /\.webp(\?|#|$)/i.test(absolute);
+    if (!isWebp) return absolute;
+    const objectKey = extractMinioObjectKey(absolute);
+    if (!objectKey) return absolute;
+    return `${SITE_URL}/api/seo/meta-image.jpg?key=${encodeURIComponent(objectKey)}`;
 };
 
 const formatInrPrice = (amount) => `${Math.max(0, Number(amount || 0)).toFixed(2)} INR`;
@@ -51,7 +85,7 @@ const buildCatalogItemXml = ({
     availability = 'in stock',
     category = 'Dry Fruits',
 }) => {
-    const cleanImages = images.map(toAbsoluteUrl).filter(Boolean);
+    const cleanImages = [...new Set(images.map(toMetaImageUrl).filter(Boolean))];
     if (!id || !title || !link || cleanImages.length === 0) return '';
 
     const primaryImage = cleanImages[0];
@@ -86,6 +120,38 @@ const buildCatalogItemXml = ({
 
     return lines.join('\n');
 };
+
+router.get('/meta-image.jpg', async (req, res) => {
+    try {
+        const rawKey = String(req.query.key || '').trim();
+        if (!rawKey || rawKey.includes('..') || !ALLOWED_KEY_PREFIX_RE.test(rawKey)) {
+            return res.status(400).type('text/plain').send('Invalid media key');
+        }
+
+        let sourceBuffer = null;
+        try {
+            sourceBuffer = await getObjectBufferFromMinIO(rawKey);
+        } catch {
+            const fallback = getFallbackMediaObject(rawKey);
+            sourceBuffer = fallback?.buffer || null;
+        }
+
+        if (!sourceBuffer) {
+            return res.status(404).type('text/plain').send('Image not found');
+        }
+
+        const jpegBuffer = await sharp(sourceBuffer)
+            .jpeg({ quality: 88, mozjpeg: true })
+            .toBuffer();
+
+        res.setHeader('Content-Type', 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        return res.status(200).send(jpegBuffer);
+    } catch (err) {
+        console.error('[SEO] Failed to convert image for Meta catalog:', err);
+        return res.status(500).type('text/plain').send('Failed to process image');
+    }
+});
 
 router.get('/meta-catalog.xml', async (_req, res) => {
     try {
