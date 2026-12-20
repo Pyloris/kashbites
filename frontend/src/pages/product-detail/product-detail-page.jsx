@@ -23,6 +23,7 @@ import {
 } from '../../components/custom/index.js';
 import { Button } from '../../components/ui/index.js';
 import { SeoHead } from '../../components/custom/SeoHead.jsx';
+import { trackViewContent } from '../../helpers/analytics.js';
 import { ChevronLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -50,6 +51,15 @@ const ProductDetailContent = ({ product, onBack }) => {
   const unitOriginal = Number(activeWeightObj?.originalPrice || Math.round(unitPrice * 1.25));
   const discountPercent =
     unitOriginal > unitPrice ? Math.round(((unitOriginal - unitPrice) / unitOriginal) * 100) : 0;
+
+  useEffect(() => {
+    trackViewContent({
+      id: product._id,
+      name: product.name,
+      category: product.category,
+      price: Number(product.netWeights?.[0]?.price || product.price || 0),
+    });
+  }, [product._id, product.name, product.category, product.netWeights, product.price]);
 
   const handleReviewSubmit = async (reviewData) => {
     try {

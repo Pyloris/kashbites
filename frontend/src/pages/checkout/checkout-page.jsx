@@ -10,7 +10,7 @@ import {
 } from '../../services/orders.api.js';
 import { useGetMeQuery } from '../../services/auth.api.js';
 import { appConfig } from '../../config/app-config.js';
-import { trackPurchase } from '../../helpers/analytics.js';
+import { trackInitiateCheckout, trackPurchase } from '../../helpers/analytics.js';
 import { Input, Button, Badge, Alert } from '../../components/ui/index.js';
 import { RaisinConfetti } from './RaisinConfetti.jsx';
 import {
@@ -148,16 +148,28 @@ export const CheckoutPage = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentStep]);
 
+  const hasTrackedCheckoutRef = React.useRef(false);
+
   useEffect(() => {
-    if (currentStep === 3 && completedOrder?.orderNumber) {
-      trackPurchase({
-        orderNumber: completedOrder.orderNumber,
-        total: completedOrder.total,
-        shippingFee: completedOrder.shippingFee,
-        items: completedOrder.items || [],
+    if (!hasTrackedCheckoutRef.current && currentStep === 1 && checkoutItems.length > 0) {
+      hasTrackedCheckoutRef.current = true;
+      trackInitiateCheckout({
+        total: payableTotal,
+        items: checkoutItems,
       });
     }
-  }, [currentStep, completedOrder]);
+  }, [currentStep, checkoutItems, payableTotal]);
+
+  useEffect(() => {
+    const orderNumber = completedOrder?.orderNumber || completedOrder?.orderId || completedOrder?._id;
+    if (currentStep === 3 && orderNumber) {
+      trackPurchase({
+        orderNumber,
+        total: completedOrder.total ?? completedOrder.totalAmount ?? payableTotal,
+        items: completedOrder.items || checkoutItems,
+      });
+    }
+  }, [currentStep, completedOrder, payableTotal, checkoutItems]);
 
   useEffect(() => {
     if (selectedSavedAddrId === 'new') return;
