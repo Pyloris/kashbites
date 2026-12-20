@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../../../services/admin.api.js';
 import { AdminHeader } from '../components/AdminHeader.jsx';
+import { normalizeMediaUrl } from '../../../components/ui/OptimizedImage.jsx';
 
 const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 
@@ -336,7 +337,7 @@ export const AdminReviewsPage = () => {
                             onClick={() => setPreviewMedia({ kind: 'image', url: img })}
                             className="w-12 h-12 rounded-lg overflow-hidden border border-brand-sand cursor-zoom-in"
                           >
-                            <img src={img} alt="Review" className="w-full h-full object-cover" />
+                            <img src={normalizeMediaUrl(img)} alt="Review" className="w-full h-full object-cover" />
                           </button>
                         ))}
                         {r.videos?.map((vid, idx) => (
@@ -347,7 +348,7 @@ export const AdminReviewsPage = () => {
                             className="relative w-14 h-12 rounded-lg overflow-hidden border border-brand-sand bg-black cursor-pointer"
                           >
                             <video
-                              src={vid}
+                              src={normalizeMediaUrl(vid)}
                               muted
                               playsInline
                               preload="metadata"
@@ -562,7 +563,7 @@ export const AdminReviewsPage = () => {
                           onClick={() => setPreviewMedia({ kind: 'image', url: img })}
                           className="w-full h-full block cursor-zoom-in"
                         >
-                          <img src={img} alt="Review" className="w-full h-full object-cover" />
+                          <img src={normalizeMediaUrl(img)} alt="Review" className="w-full h-full object-cover" />
                         </button>
                         <button
                           type="button"
@@ -585,7 +586,7 @@ export const AdminReviewsPage = () => {
                           className="relative w-full h-full block cursor-pointer"
                         >
                           <video
-                            src={vid}
+                            src={normalizeMediaUrl(vid)}
                             muted
                             playsInline
                             preload="metadata"
@@ -654,7 +655,7 @@ export const AdminReviewsPage = () => {
             </div>
             {previewMedia.kind === 'video' ? (
               <video
-                src={previewMedia.url}
+                src={normalizeMediaUrl(previewMedia.url)}
                 controls
                 autoPlay
                 playsInline
@@ -662,7 +663,7 @@ export const AdminReviewsPage = () => {
               />
             ) : (
               <img
-                src={previewMedia.url}
+                src={normalizeMediaUrl(previewMedia.url)}
                 alt="Review media preview"
                 className="max-h-[82vh] max-w-full object-contain rounded-2xl shadow-2xl"
               />

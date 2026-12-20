@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Card, Badge, Button, Alert, OptimizedImage } from '../../../components/ui/index.js';
+import { Card, Badge, Button, Alert, OptimizedImage, normalizeMediaUrl } from '../../../components/ui/index.js';
 import { Star, CheckCircle2, MessageSquarePlus, MapPin, ChevronLeft, ChevronRight, X, Play } from 'lucide-react';
 
 export const ReviewSection = ({
@@ -347,7 +347,7 @@ export const ReviewSection = ({
                                 className="relative w-20 h-16 rounded-xl overflow-hidden border border-brand-sand hover:border-brand-emerald transition-colors bg-black cursor-pointer shrink-0 group"
                               >
                                 <video
-                                  src={vid}
+                                  src={normalizeMediaUrl(vid)}
                                   muted
                                   playsInline
                                   preload="metadata"
@@ -463,7 +463,7 @@ export const ReviewSection = ({
               {lightbox.items[lightbox.index].kind === 'video' ? (
                 <video
                   key={lightbox.items[lightbox.index].url}
-                  src={lightbox.items[lightbox.index].url}
+                  src={normalizeMediaUrl(lightbox.items[lightbox.index].url)}
                   controls
                   autoPlay
                   playsInline
@@ -471,7 +471,7 @@ export const ReviewSection = ({
                 />
               ) : (
                 <img
-                  src={lightbox.items[lightbox.index].url}
+                  src={normalizeMediaUrl(lightbox.items[lightbox.index].url)}
                   alt="Review media full view"
                   className="max-h-[82vh] max-w-full object-contain rounded-2xl shadow-2xl"
                 />

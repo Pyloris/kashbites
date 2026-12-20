@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../../../services/admin.api.js';
 import { AdminHeader } from '../components/AdminHeader.jsx';
+import { normalizeMediaUrl } from '../../../components/ui/OptimizedImage.jsx';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
@@ -326,13 +327,13 @@ export const AdminReelsPage = () => {
                 >
                   {reel.thumbnailUrl ? (
                     <img
-                      src={reel.thumbnailUrl}
+                      src={normalizeMediaUrl(reel.thumbnailUrl)}
                       alt={reel.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
                     <video
-                      src={reel.videoUrl}
+                      src={normalizeMediaUrl(reel.videoUrl)}
                       muted
                       playsInline
                       preload="metadata"
@@ -546,7 +547,7 @@ export const AdminReelsPage = () => {
 
                 {videoUrl && (
                   <div className="relative w-28 aspect-[9/16] rounded-xl overflow-hidden border border-brand-gold/60 bg-black mt-2">
-                    <video src={videoUrl} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                    <video src={normalizeMediaUrl(videoUrl)} muted playsInline preload="metadata" className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => setVideoUrl('')}
@@ -582,7 +583,7 @@ export const AdminReelsPage = () => {
                   </label>
                   {thumbnailUrl && (
                     <div className="relative w-12 h-16 rounded-lg overflow-hidden border border-brand-sand">
-                      <img src={thumbnailUrl} alt="Cover" className="w-full h-full object-cover" />
+                      <img src={normalizeMediaUrl(thumbnailUrl)} alt="Cover" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setThumbnailUrl('')}
@@ -661,7 +662,7 @@ export const AdminReelsPage = () => {
               </button>
             </div>
             <video
-              src={previewReel.videoUrl}
+              src={normalizeMediaUrl(previewReel.videoUrl)}
               controls
               autoPlay
               loop

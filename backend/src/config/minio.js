@@ -56,9 +56,16 @@ export const getMinIOStatus = () => ({
     provider: isMinioReady ? 'MinIO S3 Object Storage' : 'Express Static Media Proxy (MinIO Fallback)',
 });
 
+const ABSOLUTE_LOCALHOST_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i;
+
 const buildObjectUrl = (objectKey) => {
     if (isMinioReady) {
-        return `${appConfig.MINIO_PUBLIC_URL}/${MINIO_BUCKET}/${objectKey}`;
+        const publicBase = String(appConfig.MINIO_PUBLIC_URL || '').replace(/\/+$/, '');
+        const normalizedBase =
+            publicBase && !ABSOLUTE_LOCALHOST_RE.test(publicBase)
+                ? publicBase.replace(/^http:\/\//i, 'https://')
+                : publicBase;
+        return `${normalizedBase}/${MINIO_BUCKET}/${objectKey}`;
     }
     return `/api/media/file/${objectKey}`;
 };

@@ -9,6 +9,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useGetReelsQuery } from '../../../services/reels.api.js';
+import { normalizeMediaUrl } from '../../../components/ui/OptimizedImage.jsx';
 
 export const ReelsSection = ({
   className = 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6',
@@ -113,8 +114,8 @@ export const ReelsSection = ({
             className="group relative w-[260px] sm:w-[300px] lg:w-[310px] shrink-0 snap-start rounded-2xl overflow-hidden bg-black aspect-[9/16] text-left border border-brand-sand/60 shadow-sm hover:shadow-xl transition-all cursor-pointer"
           >
             <video
-              src={reel.videoUrl}
-              poster={reel.thumbnailUrl || undefined}
+              src={normalizeMediaUrl(reel.videoUrl)}
+              poster={normalizeMediaUrl(reel.thumbnailUrl) || undefined}
               autoPlay
               loop
               muted
@@ -193,7 +194,7 @@ export const ReelsSection = ({
             <div className="relative h-[58dvh] sm:h-[64dvh] md:h-auto md:w-[360px] md:max-h-[82vh] aspect-[9/16] rounded-2xl overflow-hidden bg-black shadow-2xl shrink-0">
               <video
                 key={activeReel.videoUrl}
-                src={activeReel.videoUrl}
+                src={normalizeMediaUrl(activeReel.videoUrl)}
                 controls
                 autoPlay
                 loop
