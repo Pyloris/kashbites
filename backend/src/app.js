@@ -6,6 +6,7 @@ import { initMinIO } from './config/minio.js';
 import setupApp from './setup/setup-app.js';
 import { checkIfDataSeeded, dispatchSeedJob, SEED_QUEUE_NAME } from './queues/seed.queue.js';
 import { startSeedWorker, executeSeed } from './workers/seed.worker.js';
+import { runPendingMigrations } from './workers/migration.worker.js';
 import { QueueEvents } from 'bullmq';
 import { redisConnection } from './config/redis.js';
 
@@ -38,6 +39,11 @@ export const createApp = () => {
             } catch (seedErr) {
                 console.warn('[Startup] BullMQ dispatch issue, attempting direct seed fallback:', seedErr?.message || seedErr);
                 await executeSeed().catch((err) => console.error('[Startup] Direct seed fallback note:', err?.message || err));
+            }
+            try {
+                await runPendingMigrations();
+            } catch (migErr) {
+                console.error('[Startup] Pending migrations note:', migErr?.message || migErr);
             }
         }
     }).catch((err) => {
