@@ -92,6 +92,8 @@ const ProductDetailContent = ({ product, onBack }) => {
   const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
+    sku: String(product._id),
+    productID: String(product._id),
     name: product.name,
     description: seoDescription,
     image: product.images?.filter(Boolean) || [],
@@ -122,6 +124,14 @@ const ProductDetailContent = ({ product, onBack }) => {
         path={`/product/${productSlug}`}
         image={product.images?.[0]}
         jsonLd={productJsonLd}
+        productMeta={{
+          id: product._id,
+          price: unitPrice,
+          currency: 'INR',
+          availability: product.inStock === false ? 'out of stock' : 'in stock',
+          brand: 'KashBites',
+          category: product.category,
+        }}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-16 md:pb-0">
         <div id="buy" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">

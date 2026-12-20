@@ -8,6 +8,7 @@ import mediaRoutes from './v1/media.routes.js';
 import adminRoutes from './v1/admin.routes.js';
 import prelaunchRoutes from './v1/prelaunch.routes.js';
 import reelRoutes from './v1/reel.routes.js';
+import seoRoutes from './v1/seo.routes.js';
 import { getDBStatus } from '../database/connect.js';
 import { getMinIOStatus } from '../config/minio.js';
 import { OrderController } from '../controllers/order.controller.js';
@@ -32,6 +33,7 @@ router.use('/media', mediaRoutes);
 router.use('/admin', adminRoutes);
 router.use('/prelaunch', prelaunchRoutes);
 router.use('/reels', reelRoutes);
+router.use('/seo', seoRoutes);
 
 // Backward compatible coupon validate endpoint (/api/coupons/validate)
 router.post('/coupons/validate', optionalAuth, couponValidateRateLimiter, OrderController.validateCoupon);

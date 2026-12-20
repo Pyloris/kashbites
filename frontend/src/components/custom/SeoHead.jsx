@@ -34,6 +34,7 @@ export const SeoHead = ({
   image,
   noIndex = false,
   jsonLd = null,
+  productMeta = null,
 }) => {
   useEffect(() => {
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
@@ -44,10 +45,28 @@ export const SeoHead = ({
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonicalUrl);
+    upsertMeta('property', 'og:type', productMeta ? 'product' : 'website');
     if (image) {
-      upsertMeta('property', 'og:image', image);
+      const absoluteImage = /^https?:\/\//i.test(image)
+        ? image
+        : `${SITE_URL}${image.startsWith('/') ? image : `/${image}`}`;
+      upsertMeta('property', 'og:image', absoluteImage);
     }
     upsertCanonical(canonicalUrl);
+
+    if (productMeta) {
+      upsertMeta('property', 'product:brand', productMeta.brand || 'KashBites');
+      upsertMeta('property', 'product:availability', productMeta.availability || 'in stock');
+      upsertMeta('property', 'product:condition', productMeta.condition || 'new');
+      upsertMeta('property', 'product:price:amount', String(Number(productMeta.price || 0).toFixed(2)));
+      upsertMeta('property', 'product:price:currency', productMeta.currency || 'INR');
+      if (productMeta.id) {
+        upsertMeta('property', 'product:retailer_item_id', String(productMeta.id));
+      }
+      if (productMeta.category) {
+        upsertMeta('property', 'product:category', productMeta.category);
+      }
+    }
 
     const existingRobots = document.head.querySelector('meta[name="robots"]');
     if (noIndex) {
@@ -69,7 +88,7 @@ export const SeoHead = ({
     } else if (existingScript) {
       existingScript.remove();
     }
-  }, [title, description, path, image, noIndex, jsonLd]);
+  }, [title, description, path, image, noIndex, jsonLd, productMeta]);
 
   return null;
 };

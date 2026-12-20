@@ -24,6 +24,162 @@ const escapeXml = (str = '') =>
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&apos;');
 
+const stripHtml = (str = '') =>
+    String(str)
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+const toAbsoluteUrl = (url = '') => {
+    const trimmed = String(url || '').trim();
+    if (!trimmed) return '';
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return `${SITE_URL}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
+};
+
+const formatInrPrice = (amount) => `${Math.max(0, Number(amount || 0)).toFixed(2)} INR`;
+
+const buildCatalogItemXml = ({
+    id,
+    itemGroupId,
+    title,
+    description,
+    link,
+    images = [],
+    price,
+    originalPrice,
+    availability = 'in stock',
+    category = 'Dry Fruits',
+}) => {
+    const cleanImages = images.map(toAbsoluteUrl).filter(Boolean);
+    if (!id || !title || !link || cleanImages.length === 0) return '';
+
+    const primaryImage = cleanImages[0];
+    const additionalImages = cleanImages
+        .slice(1, 10)
+        .map((img) => `      <g:additional_image_link>${escapeXml(img)}</g:additional_image_link>`)
+        .join('\n');
+
+    const sellingPrice = Number(price || 0);
+    const listPrice = Number(originalPrice || sellingPrice);
+    const hasSale = listPrice > sellingPrice && sellingPrice > 0;
+    const basePrice = hasSale ? listPrice : sellingPrice;
+
+    const lines = [
+        '    <item>',
+        `      <g:id>${escapeXml(id)}</g:id>`,
+        ...(itemGroupId ? [`      <g:item_group_id>${escapeXml(itemGroupId)}</g:item_group_id>`] : []),
+        `      <g:title>${escapeXml(String(title).slice(0, 150))}</g:title>`,
+        `      <g:description>${escapeXml(stripHtml(description || title).slice(0, 5000))}</g:description>`,
+        `      <g:link>${escapeXml(link)}</g:link>`,
+        `      <g:image_link>${escapeXml(primaryImage)}</g:image_link>`,
+        ...(additionalImages ? [additionalImages] : []),
+        `      <g:availability>${escapeXml(availability)}</g:availability>`,
+        '      <g:condition>new</g:condition>',
+        `      <g:price>${escapeXml(formatInrPrice(basePrice))}</g:price>`,
+        ...(hasSale ? [`      <g:sale_price>${escapeXml(formatInrPrice(sellingPrice))}</g:sale_price>`] : []),
+        '      <g:brand>KashBites</g:brand>',
+        `      <g:product_type>${escapeXml(category)}</g:product_type>`,
+        '      <g:identifier_exists>no</g:identifier_exists>',
+        '    </item>',
+    ];
+
+    return lines.join('\n');
+};
+
+router.get('/meta-catalog.xml', async (_req, res) => {
+    try {
+        let products = [];
+        if (mongoose.connection.readyState === 1) {
+            products = await Product.find({}).sort({ updatedAt: -1 }).lean();
+        } else {
+            products = productsStore;
+        }
+
+        const items = [];
+
+        for (const product of products) {
+            if (!product?._id || !product?.slug) continue;
+
+            const productLink = `${SITE_URL}/product/${product.slug}`;
+            const firstWeight = Array.isArray(product.netWeights) ? product.netWeights[0] : null;
+            const sellingPrice = Number(firstWeight?.price ?? product.price ?? 0);
+            const originalPrice = Number(firstWeight?.originalPrice ?? product.originalPrice ?? sellingPrice);
+            const hasInStockWeight =
+                Array.isArray(product.netWeights) && product.netWeights.length > 0
+                    ? product.netWeights.some((w) => w?.inStock !== false)
+                    : product.inStock !== false;
+
+            const productImages = [
+                ...(Array.isArray(firstWeight?.images) ? firstWeight.images : []),
+                ...(product.primaryImage ? [product.primaryImage] : []),
+                ...(Array.isArray(product.images) ? product.images : []),
+            ];
+
+            const baseItem = buildCatalogItemXml({
+                id: String(product._id),
+                title: product.name,
+                description: product.description || product.tagline || product.name,
+                link: productLink,
+                images: productImages,
+                price: sellingPrice,
+                originalPrice,
+                availability: hasInStockWeight ? 'in stock' : 'out of stock',
+                category: product.category || 'Dry Fruits',
+            });
+            if (baseItem) items.push(baseItem);
+
+            // Include combo/purchase variants because Meta Pixel AddToCart uses variant._id
+            if (Array.isArray(product.purchaseVariants)) {
+                for (const variant of product.purchaseVariants) {
+                    const variantId = variant?._id ? String(variant._id) : null;
+                    if (!variantId || !variant?.name) continue;
+                    const variantImages = [
+                        ...(Array.isArray(variant.images) ? variant.images : []),
+                        ...(Array.isArray(variant.linkedProducts)
+                            ? variant.linkedProducts.map((lp) => lp?.image).filter(Boolean)
+                            : []),
+                        ...productImages,
+                    ];
+                    const variantSelling = Number(variant.discountedPrice ?? variant.originalPrice ?? sellingPrice);
+                    const variantOriginal = Number(variant.originalPrice ?? variantSelling);
+                    const variantItem = buildCatalogItemXml({
+                        id: variantId,
+                        itemGroupId: String(product._id),
+                        title: variant.name,
+                        description: variant.description || product.description || variant.name,
+                        link: productLink,
+                        images: variantImages,
+                        price: variantSelling,
+                        originalPrice: variantOriginal,
+                        availability: hasInStockWeight ? 'in stock' : 'out of stock',
+                        category: product.category || 'Dry Fruits',
+                    });
+                    if (variantItem) items.push(variantItem);
+                }
+            }
+        }
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:g="http://base.google.com/ns/1.0" version="2.0">
+  <channel>
+    <title>KashBites Product Catalog</title>
+    <link>${escapeXml(SITE_URL)}</link>
+    <description>Authentic Kashmir-origin dry fruits and gift combos from KashBites.</description>
+${items.join('\n')}
+  </channel>
+</rss>
+`;
+
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=1800');
+        return res.status(200).send(xml);
+    } catch (err) {
+        console.error('[SEO] Failed to generate meta-catalog.xml:', err);
+        return res.status(500).type('text/plain').send('Failed to generate Meta catalog feed');
+    }
+});
+
 router.get('/sitemap.xml', async (_req, res) => {
     try {
         let products = [];
