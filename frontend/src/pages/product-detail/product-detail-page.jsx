@@ -10,14 +10,13 @@ import {
   ProductInfo,
   PurchaseVariantsSection,
   TrustStrip,
-  ComparisonTable,
-  PurityGuaranteeBanner,
   ProductFaq,
   RelatedProducts,
   StickyCartBar,
   ReviewSection,
   ReviewForm,
 } from './components/index.js';
+import { ReelsSection } from '../home/components/reels-section.jsx';
 import {
   CertificateModal,
   PackagingVideoModal,
@@ -142,11 +141,9 @@ const ProductDetailContent = ({ product, onBack }) => {
 
         <TrustStrip />
 
-        <ComparisonTable product={product} />
+        <ReelsSection className="mt-10 sm:mt-12 pt-10 sm:pt-12 pb-6 sm:pb-8 border-t border-brand-sand/70 space-y-6" />
 
         <PurchaseVariantsSection product={product} />
-
-        <PurityGuaranteeBanner />
 
         <ReviewSection
           reviews={reviews}
