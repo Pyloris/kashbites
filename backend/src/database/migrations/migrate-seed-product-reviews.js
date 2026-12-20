@@ -495,6 +495,21 @@ function randomInt(min, max) {
     return min + Math.floor(Math.random() * (max - min + 1));
 }
 
+const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+function formatRelativeDate(timestampMs, nowMs) {
+    const diffDays = Math.max(1, Math.floor((nowMs - timestampMs) / ONE_DAY_MS));
+    if (diffDays === 1) return '1 day ago';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    const diffWeeks = Math.floor(diffDays / 7);
+    if (diffWeeks === 1) return '1 week ago';
+    if (diffDays < 30) return `${diffWeeks} weeks ago`;
+    const diffMonths = Math.floor(diffDays / 30);
+    if (diffMonths === 1) return '1 month ago';
+    return `${diffMonths} months ago`;
+}
+
 function buildReviewsForProduct(product, targetCount) {
     const poolKey = detectPoolKey(product);
     const pool = REVIEW_POOLS[poolKey];
@@ -507,6 +522,9 @@ function buildReviewsForProduct(product, targetCount) {
     const fullPositivePool = shuffle(pool.fullPositive);
 
     const reviews = [];
+    const nowMs = Date.now();
+    const minMs = nowMs - NINETY_DAYS_MS;
+    const maxMs = nowMs - ONE_DAY_MS;
     let bIdx = 0;
     let fIdx = 0;
 
@@ -528,7 +546,9 @@ function buildReviewsForProduct(product, targetCount) {
         if (i === 1 && targetCount >= 5) rating = 4;
 
         const reviewer = reviewers[i];
-        const date = REVIEW_DATES[randomInt(0, REVIEW_DATES.length - 1)];
+        const tsMs = minMs + Math.floor(Math.random() * (maxMs - minMs));
+        const createdAt = new Date(tsMs);
+        const date = formatRelativeDate(tsMs, nowMs);
 
         reviews.push({
             productId: product._id.toString(),
@@ -540,6 +560,8 @@ function buildReviewsForProduct(product, targetCount) {
             images: [],
             verifiedBuyer: true,
             date,
+            createdAt,
+            updatedAt: createdAt,
         });
     }
 
